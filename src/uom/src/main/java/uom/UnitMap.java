@@ -23,5 +23,5 @@
 package uom;
 
 public interface UnitMap<A extends Base, B extends Base> {
-    public Unit<B> map(A base);
+    public B apply(A base);
 }
