@@ -21,6 +21,7 @@
 import testing;
     
 include base/base_tests;
+include base/bignum_tests;
 include standard/standard_tests;
 include geometry/geometry_tests;
 include comprehensions/comprehension_tests;
@@ -44,6 +45,7 @@ define all_suite_collections = [
     statement_suites,
     funcall_suites,
     fourier_motzkin_suites,
-    metric_suites
+    metric_suites,
+    bignum_suites
 #    geometric_algebra_suites
 ];
