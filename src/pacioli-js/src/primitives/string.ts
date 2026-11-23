@@ -238,6 +238,8 @@ export function _base_string_format(formatter: RawValue, ...args: RawValue[]) {
                 size = null;
               }
 
+              const kind = match[3] as "e" | "f";
+
               const mat = args[argumentIndex++];
 
               if (typeof mat !== "object") {
@@ -264,7 +266,7 @@ export function _base_string_format(formatter: RawValue, ...args: RawValue[]) {
                 //   const txt = mat.value.toFormat(nrDecs);
                 //   out += size === null ? txt : txt.padStart(size, " ");
               } else if (mat.kind === "custom") {
-                const txt = mat.format("f", nrDecs);
+                const txt = mat.format(kind, nrDecs);
                 out += size === null ? txt : txt.padStart(size, " ");
               } else {
                 throw new Error(

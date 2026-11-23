@@ -28,7 +28,7 @@ include shells/shells_tests;
 # include shock_tube/shock_tube_tests;
 include net/net_tests;
 include numpy/numpy_tests;
-
+include bignum/bignum_tests;
 
 run_test_suites(all_suites);
 
@@ -43,5 +43,6 @@ define all_suite_collections = [
     # commodity_suites,
     # shock_tube_suites,
     net_suites,
-    numpy_suites 
+    numpy_suites,
+    bignum_suites
 ];
