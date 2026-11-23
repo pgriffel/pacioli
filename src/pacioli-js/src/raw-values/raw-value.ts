@@ -28,11 +28,11 @@ import {
   type RawMatrixStorage,
 } from "./raw-matrix";
 import { _base_system__adjoin_mut } from "../primitives/system";
-import { PacioliBigNum } from "../values/bignum";
-import { MatrixShape } from "../values/matrix-shape";
-import { PacioliKind } from "../values/pacioli-value";
-import { IndexSet } from "../values/index-set";
-import { CustomPacioliValue } from "../values/custom";
+import type { PacioliBigNum } from "../values/bignum";
+import type { MatrixShape } from "../values/matrix-shape";
+import type { PacioliKind } from "../values/pacioli-value";
+import type { IndexSet } from "../values/index-set";
+import type { CustomPacioliValue } from "../values/custom";
 
 /**
  * All possible raw Pacioli values. The unboxed values used by the primitive
@@ -158,10 +158,6 @@ export function tagMatrix(
   matrix.kind = "matrix";
   matrix.shape = shape;
 
-  if (shape.nrRows() !== nrRows || shape.nrColumns() !== nrColumns) {
-    debugger;
-  }
-
   return matrix;
 }
 
@@ -187,10 +183,8 @@ export function tagArray(value: RawValue[]): RawArray {
   return { kind: "array", items: value };
 }
 
-export function tagRef(value: Array<RawValue>): RawRef {
-  debugger;
-  (value as RawRef).kind = "ref";
-  return value as RawRef;
+export function tagRef(_: Array<RawValue>): RawRef {
+  throw new Error("refs are obsolete");
 }
 
 /**
@@ -203,12 +197,15 @@ export function tagRef(value: Array<RawValue>): RawRef {
  */
 export function rawValueLabel(value: RawValue): PacioliKind {
   switch (typeof value) {
-    case "string":
+    case "string": {
       return "string";
-    case "boolean":
+    }
+    case "boolean": {
       return "boole";
-    case "function":
+    }
+    case "function": {
       return "function";
+    }
     default: {
       return value.kind;
     }

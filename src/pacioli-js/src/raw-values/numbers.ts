@@ -76,7 +76,7 @@ export function getFullNumbers(numbers: RawMatrix): NumericFullMatrix {
   const fullFromDOK = function (
     nums: RawDOKMatrix | NumericDOKMatrix,
   ): NumericFullMatrix {
-    const array = Array.from({ length: m }) as NumericFullMatrix;
+    const array = Array.from({ length: m });
     for (let i = 0; i < m; i++) {
       const inner = Array.from<number>({ length: n });
       for (let j = 0; j < n; j++) {
@@ -86,7 +86,7 @@ export function getFullNumbers(numbers: RawMatrix): NumericFullMatrix {
       array[i] = inner;
     }
     // return tagNumbers(array, m, n, "full");
-    return array;
+    return array as NumericFullMatrix;
   };
 
   switch (numbers.storage) {
@@ -97,13 +97,13 @@ export function getFullNumbers(numbers: RawMatrix): NumericFullMatrix {
       return fullFromDOK(numbers);
     }
     case "COO": {
-      return fullFromDOK(sscatter(numbers) as NumericDOKMatrix);
+      return fullFromDOK(sscatter(numbers));
     }
     // or:
     // return numeric.ccsFull(numeric.ccsScatter(this.numbers))
     case "CCS": {
       // Let numeric create a full matrix, although it might be too small
-      const full = ccsFull(numbers as unknown as numericCCSMatrix);
+      const full = ccsFull(numbers);
 
       // Fill the missing rows and columns with zeros
       for (let i = full.length; i < m; i++) {
@@ -172,10 +172,10 @@ export function getCOONumbers(numbers: RawMatrix): NumericCOOMatrix {
       return DOK2COO(numbers);
     }
     case "COO": {
-      return numbers as unknown as NumericCOOMatrix;
+      return numbers;
     }
     case "CCS": {
-      const ccsNumbers = ccsGather(numbers as unknown as numericCCSMatrix);
+      const ccsNumbers = ccsGather(numbers);
       const rows = ccsNumbers[0];
       const columns = ccsNumbers[1];
       const values = ccsNumbers[2];
@@ -219,12 +219,12 @@ export function getCCSNumbers(numbers: RawMatrix): numericCCSMatrix {
       if (numbers[0].length === 0) {
         ccsNumbers = ccsScatter([[0], [0], [0]]);
       } else {
-        ccsNumbers = ccsScatter(numbers as unknown as NumericCOOMatrix);
+        ccsNumbers = ccsScatter(numbers);
       }
       break;
     }
     case "CCS": {
-      return numbers as unknown as numericCCSMatrix;
+      return numbers;
     }
     default: {
       throw new Error("unknown number kind");

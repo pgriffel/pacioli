@@ -27,7 +27,7 @@ import { testContext } from "./test-context.js";
 import type { IndexSet } from "../src/values/index-set.js";
 import { MatrixDimension } from "../src/values/matrix-dimension.js";
 import { SIUnit } from "uom-ts";
-import { initialNumbers } from "../src/cache.js";
+import { initialNumbers } from "../src/internals.js";
 
 /**
  * A fast check Arbitrary for the {@link Shape} class.
@@ -50,11 +50,16 @@ describe("DOM", () => {
         new MatrixDimension([]),
         SIVector.ONE,
       );
-      const numbers = initialNumbers(personSet.size(), 1, [
-        [0, 0, 1],
-        [1, 0, 1.234567890123456789],
-        [2, 0, 1234567890.123456789],
-      ]);
+      const numbers = initialNumbers(
+        personSet.size(),
+        1,
+        [
+          [0, 0, 1],
+          [1, 0, 1.234567890123456789],
+          [2, 0, 1234567890.123456789],
+        ],
+        shape,
+      );
 
       const matrix = new PacioliMatrix(shape, numbers);
 

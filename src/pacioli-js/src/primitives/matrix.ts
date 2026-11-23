@@ -58,7 +58,7 @@ import {
 } from "../raw-values/raw-matrix";
 import { MatrixShape, SIVector } from "../values/matrix-shape";
 import { MatrixDimension } from "../values/matrix-dimension";
-import { PacioliCoordinates } from "../values/coordinates";
+import type { PacioliCoordinates } from "../values/coordinates";
 
 // See note in numbers.ts
 const FLAG_USE_CCS: boolean = false;

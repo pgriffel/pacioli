@@ -20,13 +20,13 @@
  * SOFTWARE.
  */
 
-import { DimNum, SIUnit } from "uom-ts";
-import { IndexSet } from "./values/index-set";
+import type { DimNum, SIUnit } from "uom-ts";
+import type { IndexSet } from "./values/index-set";
 import { PacioliContext } from "./context";
 import type { RawValue } from "./raw-values/raw-value";
 import { unboxPacioliValue } from "./values/pacioli-value";
 import type { PacioliValue } from "./values/pacioli-value";
-import { UnitVector } from "./values/unit-vector";
+import type { UnitVector } from "./values/unit-vector";
 
 declare global {
   var Pacioli: object;

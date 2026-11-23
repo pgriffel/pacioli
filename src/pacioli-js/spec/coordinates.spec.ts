@@ -103,7 +103,7 @@ describe("PacioliCoordinates", () => {
 
           const fromPostion = PacioliCoordinates.fromIndex(
             indexSets,
-            coordinates.position(),
+            coordinates.position,
           );
 
           // console.log('yo', coordinates, fromPostion)
@@ -133,13 +133,19 @@ describe("PacioliCoordinates", () => {
     it("should create coordinates with correctly projected dimensions", () => {
       fc.assert(
         fc.property(
-          arbitraryCoordinatesParams().chain(([indexSets, elements]) =>
-            fc.tuple(
-              fc.constant(indexSets),
-              fc.constant(elements),
-              fc.array(fc.integer({ min: 0, max: indexSets.length })),
-            ),
-          ),
+          arbitraryCoordinatesParams()
+            .chain(([indexSets, elements]) =>
+              fc.tuple(
+                fc.constant(indexSets),
+                fc.constant(elements),
+                fc.constant(
+                  indexSets
+                    .map((_, i) => (Math.random() < 0.5 ? undefined : i))
+                    .filter((i) => i !== undefined),
+                ),
+              ),
+            )
+            .filter(([_1, _2, indices]) => indices.length > 0),
           ([indexSets, elements, indices]) => {
             // Given some coordinates from some index sets and some elements
             const coordinates = new PacioliCoordinates(elements, indexSets);
@@ -210,7 +216,7 @@ describe("PacioliCoordinates", () => {
 
           expect(
             indexSets.map((set) => set.size()).reduce((x, y) => x * y, 1),
-          ).toEqual(coordinates.size());
+          ).toEqual(coordinates.size);
         }),
       );
     });

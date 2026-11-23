@@ -1,11 +1,10 @@
 import { dimlessScalar } from "../internals";
 import { PacioliError } from "../pacioli-error";
 import { NR_DECIMALS } from "../primitives/system";
-import { getNumber, RawMatrix } from "../raw-values/raw-matrix";
+import type { RawMatrix } from "../raw-values/raw-matrix";
+import { getNumber } from "../raw-values/raw-matrix";
+import type { RawList, RawString, RawValue } from "../raw-values/raw-value";
 import {
-  RawList,
-  RawString,
-  RawValue,
   rawValueLabel,
   stringifyRawValue,
   tagList,

@@ -21,7 +21,7 @@
  */
 
 import { PacioliIterable } from "./iterable";
-import { PacioliValue } from "./pacioli-value";
+import type { PacioliValue } from "./pacioli-value";
 
 export class PacioliArray extends PacioliIterable {
   readonly kind = "array";

@@ -27,7 +27,8 @@ import type { PacioliMatrix } from "../values/matrix";
 import type { PacioliMaybe } from "../values/maybe";
 import { getNumber } from "../raw-values/raw-matrix";
 import type { PacioliString } from "../values/string";
-import { moveObject, rotateObject, Rotation, vector2THREE } from "./threejs";
+import type { Rotation } from "./threejs";
+import { moveObject, rotateObject, vector2THREE } from "./threejs";
 import { VertexNormalsHelper } from "three/examples/jsm/helpers/VertexNormalsHelper.js";
 
 /**

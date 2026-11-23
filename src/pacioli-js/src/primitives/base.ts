@@ -1,17 +1,20 @@
 import { PacioliError } from "../pacioli-error";
-import { RawMatrix, findNonZero } from "../raw-values/raw-matrix";
-import {
+import type { RawMatrix } from "../raw-values/raw-matrix";
+import { findNonZero } from "../raw-values/raw-matrix";
+import type {
   RawValue,
   RawTuple,
-  tagTuple,
   RawFunction,
   RawRef,
-  tagRef,
-  makeRawMaybe,
   RawString,
-  NOTHING,
   RawMaybe,
   RawBoole,
+} from "../raw-values/raw-value";
+import {
+  tagTuple,
+  tagRef,
+  makeRawMaybe,
+  NOTHING,
 } from "../raw-values/raw-value";
 
 /**
@@ -32,7 +35,6 @@ export function _base_base_identity(x: RawMatrix): RawMatrix {
 }
 
 export function _base_base__new_ref(value: RawValue): RawRef {
-  debugger;
   return tagRef([value]);
 }
 
@@ -46,7 +48,6 @@ export function _base_base__ref_set(ref: RawRef, value: RawValue): RawRef {
 }
 
 export function _base_base__ref_get(ref: RawRef): RawValue {
-  debugger;
   return ref[0];
 }
 

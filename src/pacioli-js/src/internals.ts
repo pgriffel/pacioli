@@ -25,16 +25,15 @@ import { createMatrixShape, parseSIUnit } from "./api";
 import { defaultContext, fetchIndex } from "./cache";
 import { DimNum, SIUnit } from "uom-ts";
 import { UnitVector } from "./values/unit-vector";
-import {
+import type {
   RawCoordinates,
   RawList,
   RawString,
   RawValue,
-  stringifyRawValue,
-  tagMatrix,
 } from "./raw-values/raw-value";
+import { stringifyRawValue, tagMatrix } from "./raw-values/raw-value";
 import { IndexSet } from "./values/index-set";
-import { PacioliContext } from "./context";
+import type { PacioliContext } from "./context";
 import { MatrixShape } from "./values/matrix-shape";
 
 // -----------------------------------------------------------------------------
@@ -229,9 +228,6 @@ export function initialNumbers(
   data: number[][],
   shape: MatrixShape,
 ): RawMatrix {
-  if (shape === undefined) {
-    debugger;
-  }
   // Use an efficient representation. DOK!? And probably there is already
   // some function to do this. See e.g. the make_matrix implementation.
   const numbers = tagMatrix(

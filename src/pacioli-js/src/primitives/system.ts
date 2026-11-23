@@ -1,20 +1,22 @@
 import numeric from "numeric";
 import { getCOONumbers, getFullNumbers } from "../raw-values/numbers";
-import { getNumber, RawMatrix, set } from "../raw-values/raw-matrix";
-import {
+import type { RawMatrix } from "../raw-values/raw-matrix";
+import { getNumber, set } from "../raw-values/raw-matrix";
+import type {
   RawFunction,
   RawList,
   RawSet,
   RawString,
   RawValue,
-  tagMatrix,
 } from "../raw-values/raw-value";
+import { tagMatrix } from "../raw-values/raw-value";
 import { dimlessScalar, zeroNumbers } from "../internals";
 import { _base_base_equal } from "../primitives/base";
 import { MatrixShape } from "../values/matrix-shape";
 import { PacioliError } from "../pacioli-error";
 import { PacioliMatrix } from "../values/matrix";
-import { PacioliVoid, VOID } from "../values/void";
+import type { PacioliVoid } from "../values/void";
+import { VOID } from "../values/void";
 import { SIUnit } from "uom-ts";
 
 const DIMLESS_SCALAR = MatrixShape.scalar(SIUnit.ONE);
