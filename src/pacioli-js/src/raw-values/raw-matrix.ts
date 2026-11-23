@@ -22,7 +22,7 @@
 
 import { DimNum, SIUnit } from "uom-ts";
 import { TableBuilder } from "../table/table-builder";
-import { NR_DECIMALS, ONE } from "../primitives";
+import { NR_DECIMALS } from "../primitives/system";
 import { MatrixShape } from "../values/matrix-shape";
 import type {
   NumericFullMatrix,
@@ -85,7 +85,7 @@ export function getNum(numbers: RawMatrix, i: number, j: number) {
     1,
     1,
     "full",
-    MatrixShape.scalar(ONE),
+    MatrixShape.scalar(SIUnit.ONE),
   );
 }
 
