@@ -20,14 +20,14 @@
  * SOFTWARE.
  */
 
-import { dimlessScalar } from "./internals";
-import { RawMap } from "./raw-values/raw-value";
-import type { RawBigNum, RawList, RawString } from "./raw-values/raw-value";
-import type { PacioliVoid } from "./values/void";
-import { VOID } from "./values/void";
-import type { RawMatrix } from "./raw-values/raw-matrix";
-import { getNumber } from "./raw-values/raw-matrix";
-import { PacioliBigNum } from "./values/bignum";
+import { dimlessScalar } from "../internals";
+import { RawMap } from "../raw-values/raw-value";
+import type { RawBigNum, RawList, RawString } from "../raw-values/raw-value";
+import type { PacioliVoid } from "../values/void";
+import { VOID } from "../values/void";
+import type { RawMatrix } from "../raw-values/raw-matrix";
+import { getNumber } from "../raw-values/raw-matrix";
+import { PacioliBigNum } from "../values/bignum";
 import { BigNumber } from "bignumber.js";
 
 // -----------------------------------------------------------------------------

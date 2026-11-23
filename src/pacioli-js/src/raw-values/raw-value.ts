@@ -27,7 +27,7 @@ import {
   type RawMatrix,
   type RawMatrixStorage,
 } from "./raw-matrix";
-import { _base_system__adjoin_mut } from "../primitives";
+import { _base_system__adjoin_mut } from "../primitives/system";
 import { PacioliBigNum } from "../values/bignum";
 import { MatrixShape } from "../values/matrix-shape";
 import { PacioliKind } from "../values/pacioli-value";

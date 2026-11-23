@@ -22,7 +22,7 @@
 
 import type { SIUnit } from "uom-ts";
 import { DimNum } from "uom-ts";
-import { NR_DECIMALS } from "../primitives";
+import { NR_DECIMALS } from "../primitives/system";
 import { stringifyCell } from "./util";
 import type { PacioliMatrix } from "../values/matrix";
 import type { MatrixShape } from "../values/matrix-shape";

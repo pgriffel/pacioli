@@ -21,7 +21,7 @@
  */
 
 import type { DimNum } from "uom-ts";
-import { NR_DECIMALS } from "../primitives";
+import { NR_DECIMALS } from "../primitives/system";
 import type { TableColumn } from "./table-column";
 import { defaultContext } from "../cache";
 import { stringifyCell } from "./util";
