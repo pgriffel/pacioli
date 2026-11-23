@@ -29,7 +29,7 @@ import {
   tagTuple,
   type RawValue,
 } from "../raw-values/raw-value";
-import { type CustomPacioliValue } from "./custom";
+import type { CustomPacioliValue } from "./custom";
 import { PacioliBoole } from "./boole";
 import { PacioliFunction } from "./function";
 import { PacioliString } from "./string";
@@ -193,7 +193,7 @@ export function unboxPacioliValue(value: PacioliValue): RawValue {
       return VOID;
     }
     case "ref": {
-      throw Error("ref is deprecated?!");
+      throw new Error("ref is deprecated?!");
     }
     case "coordinates": {
       return {

@@ -1,14 +1,14 @@
 import { dimlessScalar } from "../internals";
 import { _base_base_equal } from "../primitives/base";
-import { RawMatrix, getNumber } from "../raw-values/raw-matrix";
-import {
+import type { RawMatrix } from "../raw-values/raw-matrix";
+import { getNumber } from "../raw-values/raw-matrix";
+import type {
   RawList,
   RawValue,
-  tagTuple,
-  tagList,
   RawFunction,
   RawBoole,
 } from "../raw-values/raw-value";
+import { tagTuple, tagList } from "../raw-values/raw-value";
 
 export function _base_list_zip(x: RawList, y: RawList): RawList {
   const list = Array.from<RawValue>({

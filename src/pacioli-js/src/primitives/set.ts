@@ -1,6 +1,7 @@
 import { dimlessScalar } from "../internals";
-import { RawMatrix } from "../raw-values/raw-matrix";
-import { RawSet, tagSet, RawValue, RawFunction } from "../raw-values/raw-value";
+import type { RawMatrix } from "../raw-values/raw-matrix";
+import type { RawSet, RawValue, RawFunction } from "../raw-values/raw-value";
+import { tagSet } from "../raw-values/raw-value";
 
 export function _base_set_empty_set(): RawSet {
   return tagSet([]);

@@ -1,6 +1,7 @@
 import { printValue } from "../internals";
-import { RawValue } from "../raw-values/raw-value";
-import { PacioliVoid, VOID } from "../values/void";
+import type { RawValue } from "../raw-values/raw-value";
+import type { PacioliVoid } from "../values/void";
+import { VOID } from "../values/void";
 
 export function _base_io_print(x: RawValue): PacioliVoid {
   printValue(x);

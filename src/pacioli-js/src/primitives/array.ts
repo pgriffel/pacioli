@@ -1,7 +1,10 @@
 import { dimlessScalar } from "../internals";
-import { RawMatrix, getNumber } from "../raw-values/raw-matrix";
-import { RawArray, tagArray, RawValue } from "../raw-values/raw-value";
-import { PacioliVoid, VOID } from "../values/void";
+import type { RawMatrix } from "../raw-values/raw-matrix";
+import { getNumber } from "../raw-values/raw-matrix";
+import type { RawArray, RawValue } from "../raw-values/raw-value";
+import { tagArray } from "../raw-values/raw-value";
+import type { PacioliVoid } from "../values/void";
+import { VOID } from "../values/void";
 
 export function _base_array_make_array(n: RawMatrix): RawArray {
   return tagArray(Array.from({ length: getNumber(n, 0, 0) }));

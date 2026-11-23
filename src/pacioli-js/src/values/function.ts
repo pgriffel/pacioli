@@ -20,7 +20,7 @@
  * SOFTWARE.
  */
 
-import { RawValue } from "../raw-values/raw-value";
+import type { RawValue } from "../raw-values/raw-value";
 import {
   boxRawValue,
   unboxPacioliValue,

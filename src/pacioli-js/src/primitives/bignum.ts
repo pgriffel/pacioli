@@ -21,7 +21,7 @@
  */
 
 import { dimlessScalar } from "../internals";
-import { RawMap } from "../raw-values/raw-value";
+import type { RawMap } from "../raw-values/raw-value";
 import type { RawBigNum, RawList, RawString } from "../raw-values/raw-value";
 import type { PacioliVoid } from "../values/void";
 import { VOID } from "../values/void";

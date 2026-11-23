@@ -269,7 +269,7 @@ function asciiFromTable(data: TableBuilder) {
 
     // Add the values
     for (const value of row.values) {
-      arow.push(value.magnitude, value.unit);
+      arow.push(value.magnitude, value.unit === "1" ? "" : value.unit);
     }
 
     for (const [j, element] of arow.entries()) {

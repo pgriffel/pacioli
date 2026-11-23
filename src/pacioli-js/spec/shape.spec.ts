@@ -116,15 +116,15 @@ describe("Shape", () => {
       );
 
       expect(shapeA.toText()).toEqual(
-        "(|Person||Geom3 % Geom3|Geom3!standard:0*Geom3!standard:1|)",
+        "(1|Person|1|Geom3 % Geom3|Geom3!standard:0*Geom3!standard:1|)",
       );
 
       expect(shapeB.toText()).toEqual(
-        "(|Person % Geom3|/Geom3!standard:1|Geom3|Geom3!standard:0|)",
+        "(1|Person % Geom3|/Geom3!standard:1|Geom3|Geom3!standard:0|)",
       );
 
       expect(shapeA.reorder(2, 1).toText()).toEqual(
-        "(|Person % Geom3|/Geom3!standard:1|Geom3|Geom3!standard:0|)",
+        "(1|Person % Geom3|/Geom3!standard:1|Geom3|Geom3!standard:0|)",
       );
 
       expect(shapeA.reorder(2, 1).equals(shapeB)).toEqual(true);

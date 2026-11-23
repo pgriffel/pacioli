@@ -31,7 +31,7 @@ import type { IndexSet } from "./index-set";
 import type { TableBuilderOptions } from "../table/table-builder";
 import { TableBuilder } from "../table/table-builder";
 import { TableColumn } from "../table/table-column";
-import { PacioliCoordinates } from "./coordinates";
+import type { PacioliCoordinates } from "./coordinates";
 
 /**
  * A matrix combines a shape and numbers.

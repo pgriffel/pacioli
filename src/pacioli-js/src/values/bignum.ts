@@ -19,8 +19,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import BigNumber from "bignumber.js";
-import { CustomPacioliValue } from "./custom";
+import type BigNumber from "bignumber.js";
+import type { CustomPacioliValue } from "./custom";
 
 export class PacioliBigNum implements CustomPacioliValue {
   readonly kind = "custom";
@@ -30,9 +30,9 @@ export class PacioliBigNum implements CustomPacioliValue {
 
   compare(other: CustomPacioliValue): number {
     if (other instanceof PacioliBigNum) {
-      return this.value.comparedTo(other.value) ?? NaN;
+      return this.value.comparedTo(other.value) ?? Number.NaN;
     } else {
-      throw Error("oeps");
+      throw new Error("invalid comparison");
     }
   }
 
