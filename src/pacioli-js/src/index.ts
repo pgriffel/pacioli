@@ -36,7 +36,7 @@ export {
   string,
 } from "./api";
 
-export { fetchIndex, fetchValue, storePacioliValue } from "./cache";
+export { fetchIndex, fetchValue } from "./cache";
 
 export {
   _mat,

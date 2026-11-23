@@ -22,92 +22,30 @@
 
 import type { DimNum } from "uom-ts";
 import { SIUnit } from "uom-ts";
-import { UOM, parseDimNum as uomParseDimNum } from "uom-ts";
+import { parseDimNum as uomParseDimNum } from "uom-ts";
 import { PacioliMatrix } from "./values/matrix";
-import { MatrixShape, SIVector } from "./values/matrix-shape";
-import type { PacioliContext } from "./context";
+import { MatrixShape } from "./values/matrix-shape";
 import { PacioliFunction } from "./values/function";
 import type { PacioliValue } from "./values/pacioli-value";
 import { boxRawValue } from "./values/pacioli-value";
-import {
-  defaultContext,
-  fetchIndex,
-  fetchUnit,
-  fetchUnitVector,
-  lookupValue,
-} from "./cache";
+import { defaultContext, fetchUnit, fetchValue } from "./cache";
 import { PacioliTuple } from "./values/tuple";
 import { PacioliList } from "./values/list";
 import type BigNumber from "bignumber.js";
-import { MatrixDimension } from "./values/matrix-dimension";
-import { VectorBase } from "./values/vector-base";
 import { PacioliString } from "./values/string";
 import { initialNumbers } from "./internals";
 
 // -----------------------------------------------------------------------------
-// New
-// -----------------------------------------------------------------------------
-
-export function createMatrixShape(
-  multiplier: [string, number][],
-  rowSets: string[],
-  rowUnit: [string, number, number][],
-  columnSets: string[],
-  columnUnit: [string, number, number][],
-): MatrixShape {
-  const rowDim = new MatrixDimension(
-    rowSets.map((name) => fetchIndex(name, defaultContext)),
-  );
-  const columnDim = new MatrixDimension(
-    columnSets.map((name) => fetchIndex(name, defaultContext)),
-  );
-  return new MatrixShape(
-    parseSIUnit(multiplier),
-    rowDim,
-    parseVectorShapeUnit(rowDim, rowUnit),
-    columnDim,
-    parseVectorShapeUnit(columnDim, columnUnit),
-  );
-}
-
-export function parseSIUnit(parts: [string, number][]): SIUnit {
-  let uni = SIUnit.ONE;
-  for (const [base, power] of parts) {
-    uni = uni.mult(unit(base).expt(power));
-  }
-  return uni;
-}
-
-function parseVectorShapeUnit(
-  dimension: MatrixDimension,
-  parts: [string, number, number][],
-): SIVector {
-  let unit = SIVector.ONE;
-
-  for (const [id, position, power] of parts) {
-    const unitVector = fetchUnitVector(
-      id,
-      dimension.indexSets[position].id,
-      defaultContext,
-    );
-    unit = unit.mult(
-      UOM.fromBase(new VectorBase(unitVector, position, id)).expt(power),
-    );
-  }
-  return unit;
-}
-
-// -----------------------------------------------------------------------------
-// Upgrade
+// External API.
 // -----------------------------------------------------------------------------
 
 export function value(module: string, name: string): PacioliValue {
-  return boxRawValue(lookupValue(module + "_" + name));
+  return boxRawValue(fetchValue(module, name));
 }
 
 // Just a synonym for value
 export function fun(module: string, name: string): PacioliFunction {
-  const box = boxRawValue(lookupValue(module + "_" + name));
+  const box = boxRawValue(fetchValue(module, name));
 
   if (box instanceof PacioliFunction) {
     return box;
@@ -144,22 +82,17 @@ export function num(
 ): PacioliMatrix {
   const shape = MatrixShape.scalar(unit);
   const numbers = initialNumbers(
-    1,
-    1,
     [[0, 0, typeof num === "string" ? Number.parseFloat(num) : num]],
     shape,
   );
   return new PacioliMatrix(shape, numbers);
 }
 
-export function parseUnit(
-  input: string,
-  context: PacioliContext = defaultContext,
-): SIUnit {
+export function parseUnit(input: string): SIUnit {
   return uomParseDimNum(
     input,
-    (x) => fetchUnit("", x, context),
-    (x, y) => fetchUnit(x, y, context),
+    (x) => fetchUnit("", x),
+    (x, y) => fetchUnit(x, y),
   ).unit;
 }
 
@@ -172,14 +105,11 @@ export function stringifyUnit(unit: SIUnit): string {
   );
 }
 
-export function parseDimNum(
-  input: string,
-  context: PacioliContext = defaultContext,
-): DimNum {
+export function parseDimNum(input: string): DimNum {
   return uomParseDimNum(
     input,
-    (x) => fetchUnit("", x, context),
-    (x, y) => fetchUnit(x, y, context),
+    (x) => fetchUnit("", x),
+    (x, y) => fetchUnit(x, y),
   );
 }
 
