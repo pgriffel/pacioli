@@ -34,10 +34,6 @@ import { BigNumber } from "bignumber.js";
 // 1. Primitive Units Unit Prefixes
 // -----------------------------------------------------------------------------
 
-// export const ONE = SIUnit.ONE;
-
-// export let NR_DECIMALS = 2;
-
 let BIGNUM_PRECISION = initializeBigNum(14);
 
 function initializeBigNum(precision: number) {
@@ -57,50 +53,46 @@ export function _bignum_bignum_bignum_add(
   x: RawBigNum,
   y: RawBigNum,
 ): RawBigNum {
-  return new PacioliBigNum(new BigNumber(x.value.plus(y.value)));
+  return new PacioliBigNum(x.value.plus(y.value));
 }
 
 export function _bignum_bignum_bignum_subtract(
   x: RawBigNum,
   y: RawBigNum,
 ): RawBigNum {
-  return new PacioliBigNum(new BigNumber(x.value.minus(y.value)));
+  return new PacioliBigNum(x.value.minus(y.value));
 }
 
 export function _bignum_bignum_bignum_multiply(
   x: RawBigNum,
   y: RawBigNum,
 ): RawBigNum {
-  return new PacioliBigNum(new BigNumber(x.value.multipliedBy(y.value)));
+  return new PacioliBigNum(x.value.multipliedBy(y.value));
 }
 
 export function _bignum_bignum_bignum_divide(
   x: RawBigNum,
   y: RawBigNum,
 ): RawBigNum {
-  return new PacioliBigNum(new BigNumber(x.value.dividedBy(y.value)));
+  return new PacioliBigNum(x.value.dividedBy(y.value));
 }
 
 export function _bignum_bignum_bignum_sqrt(x: RawBigNum): RawBigNum {
-  return new PacioliBigNum(new BigNumber(x.value.sqrt()));
+  return new PacioliBigNum(x.value.sqrt());
 }
 
 export function _bignum_bignum_bignum_power(
   x: RawBigNum,
   p: RawMatrix,
 ): RawBigNum {
-  // BigNumber.config({ DECIMAL_PLACES: getNumber(dp, 0, 0) });
-  return new PacioliBigNum(
-    new BigNumber(x.value.exponentiatedBy(getNumber(p, 0, 0))),
-  );
+  return new PacioliBigNum(x.value.exponentiatedBy(getNumber(p, 0, 0)));
 }
 
 export function _bignum_bignum_bignum_compare(
   x: RawBigNum,
   y: RawBigNum,
 ): RawMatrix {
-  const comparison = x.value.comparedTo(y.value) as number;
-  return dimlessScalar(comparison);
+  return dimlessScalar(x.value.comparedTo(y.value) as number);
 }
 
 export function _bignum_bignum__bignum_precision(): RawMatrix {
@@ -111,6 +103,8 @@ export function _bignum_bignum__set_bignum_precision(
   precision: RawMatrix,
 ): PacioliVoid {
   BIGNUM_PRECISION = getNumber(precision, 0, 0);
+
   BigNumber.config({ DECIMAL_PLACES: BIGNUM_PRECISION });
+
   return VOID;
 }

@@ -161,16 +161,16 @@ export function unboxPacioliValue(value: PacioliValue): RawValue {
       return value.numbers;
     }
     case "tuple": {
-      return tagTuple(value.map((element) => unboxPacioliValue(element)));
+      return tagTuple(value.items.map((element) => unboxPacioliValue(element)));
     }
     case "list": {
-      return tagList(value.map((element) => unboxPacioliValue(element)));
+      return tagList(value.items.map((element) => unboxPacioliValue(element)));
     }
     case "set": {
-      return tagSet(value.map((element) => unboxPacioliValue(element)));
+      return tagSet(value.items.map((element) => unboxPacioliValue(element)));
     }
     case "array": {
-      return tagArray(value.map((element) => unboxPacioliValue(element)));
+      return tagArray(value.items.map((element) => unboxPacioliValue(element)));
     }
     case "string": {
       return value.value;
