@@ -36,11 +36,21 @@ export class PacioliBigNum implements CustomPacioliValue {
     }
   }
 
-  format(_: "e" | "f" | "d", decimals: number): string {
-    return this.value.toFormat(decimals);
+  format(kind: "e" | "f" | "d", decimals: number): string {
+    switch (kind) {
+      case "e": {
+        return "e" + this.value.toExponential(decimals);
+      }
+      case "f": {
+        return this.value.toFormat(decimals);
+      }
+      case "d": {
+        return this.value.toFormat(decimals);
+      }
+    }
   }
 
   stringify(): string {
-    throw new Error("Method not implemented.");
+    return this.value.toString();
   }
 }
