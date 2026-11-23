@@ -21,9 +21,9 @@
  */
 
 import { set, type RawMatrix } from "./raw-values/raw-matrix";
-import { createMatrixShape, parseSIUnit } from "./api";
-import { defaultContext, fetchIndex } from "./cache";
-import { DimNum, SIUnit } from "uom-ts";
+import { unit } from "./api";
+import { fetchIndex, fetchUnitVector } from "./cache";
+import { DimNum, SIUnit, UOM } from "uom-ts";
 import { UnitVector } from "./values/unit-vector";
 import type {
   RawCoordinates,
@@ -33,41 +33,35 @@ import type {
 } from "./raw-values/raw-value";
 import { stringifyRawValue, tagMatrix } from "./raw-values/raw-value";
 import { IndexSet } from "./values/index-set";
-import type { PacioliContext } from "./context";
-import { MatrixShape } from "./values/matrix-shape";
+import { MatrixShape, SIVector } from "./values/matrix-shape";
+import { MatrixDimension } from "./values/matrix-dimension";
+import { VectorBase } from "./values/vector-base";
 
 // -----------------------------------------------------------------------------
 // Functions used by generated code
 //
-// Inspection
+// WIP
 //
 // General:
-// - tagList                                          _list
-// - tagSet                                           _set
+// - tagList                                          _list       won't do?
+// - tagSet                                           _set        won't do?
 //
 // JSTranspiler:
-// - IndexSet             makeIndexSet                _index
-// - ScalarBase           DimNum.fromNumber (and {})  _dimnum
-// - VectorBase           vectorBase                  _uvec
+// - IndexSet             makeIndexSet                _index           done
+// - ScalarBase           DimNum.fromNumber (and {})  _dimnum          done
+// - VectorBase           vectorBase                  _uvec            done
 //
 // JSGenerator:
-// - ConstNode            dimlessScalar               _const
+// - ConstNode            dimlessScalar               _const           done
 // - ConversionNode       conversionNumbers           _conv
-// - IdentifierNode       fetchValue                  _get
-// - KeyNode              createCoordinates           _coords
-// - MatrixLiteralNode    initialNumbersFromType      _mat
-// - MatrixTypeNode       oneNumbersFromShape         _unitmat
+// - IdentifierNode       fetchValue                  _get        won't do?
+// - KeyNode              createCoordinates           _coords          done
+// - MatrixLiteralNode    initialNumbersFromType      _mat             done
+// - MatrixTypeNode       oneNumbersFromShape         _unitmat         done
 // - ProjectionNode       projectNumbers              _proj
 //
 // conversionNumbers is NOT USED!, uses initialNumbersFromType instead. We can
 //  now fix this!? Conversion is currently only compile time!?
-//
-// conventions for generated code:
-// - fetch functions in generated code get values via cache based on id. If not in cache it computes. Functions for accessing the context.
-// - intern functions are for constructing interned values from strings, booleans, etc. in compute functions
-// - parse functions parse strings
-// the rest is for use from user code (html, etc.)
-//
 // -----------------------------------------------------------------------------
 
 export function _const(value: number): RawMatrix {
@@ -93,18 +87,9 @@ export function _mat(
   columnSets: string[],
   columnUnit: [string, number, number][],
 ): RawMatrix {
-  const shape = createMatrixShape(
-    multiplier,
-    rowSets,
-    rowUnit,
-    columnSets,
-    columnUnit,
-  );
-  return initialNumbersFromType(
-    shape.nrRows(),
-    shape.nrColumns(),
+  return initialNumbers(
     values,
-    shape,
+    createMatrixShape(multiplier, rowSets, rowUnit, columnSets, columnUnit),
   );
 }
 
@@ -115,7 +100,7 @@ export function _unitmat(
   columnSets: string[],
   columnUnit: [string, number, number][],
 ): RawMatrix {
-  return oneNumbersFromShape(
+  return oneNumbers(
     createMatrixShape(multiplier, rowSets, rowUnit, columnSets, columnUnit),
   );
 }
@@ -130,7 +115,7 @@ export function _uvec(
   indexId: string,
   spec: [string, [string, number][]][],
 ): UnitVector {
-  const indexSet = fetchIndex(indexId, defaultContext);
+  const indexSet = fetchIndex(indexId);
 
   const unitMap = new Map<string, SIUnit>();
 
@@ -171,91 +156,41 @@ export function _index(id: string, name: string, items: RawList): IndexSet {
 //     return result;
 // }
 
-export function zeroNumbers(
-  m: number,
-  n: number,
-  shape: MatrixShape,
-): RawMatrix {
+export function zeroNumbers(shape: MatrixShape): RawMatrix {
+  const m = shape.nrRows();
+  const n = shape.nrColumns();
+
   return tagMatrix([], m, n, "DOK", shape);
 }
 
-// No longer needs to export this since oneNumbersFromShape is used.
-export function oneNumbers(
-  m: number,
-  n: number,
-  shape: MatrixShape,
-): RawMatrix {
+export function oneNumbers(shape: MatrixShape): RawMatrix {
+  const m = shape.nrRows();
+  const n = shape.nrColumns();
+
   const numbers = tagMatrix([], m, n, "DOK", shape);
+
   for (let i = 0; i < m; i++) {
     for (let j = 0; j < n; j++) {
       set(numbers, i, j, 1);
     }
   }
+
   return numbers;
 }
-
-/**
- * Runtime function used for literal unit nodes. The compiler generates type information for literal
- * unit nodes (class MatrixTypeNode). This is done for num2string and unit2string. These functions
- * require a literal unit as argument. In this way we can print units.
- *
- * @param type
- * @param context
- * @returns
- */
-export function oneNumbersFromShape(
-  shape: MatrixShape, // TODO: change to MatrixShape!?
-  _context: PacioliContext = defaultContext,
-): RawMatrix {
-  const numbers = oneNumbers(shape.nrRows(), shape.nrColumns(), shape);
-  numbers.shape = shape;
-  return numbers;
-}
-
-// Pacioli.oneMatrix = function (shape) {
-//     return new Pacioli.Box(new Pacioli.Type("matrix", shape),
-//                            Pacioli.oneNumbers(shape.nrRows(), shape.nrColumns()))
-// }
-
-// Pacioli.initialMatrix = function (shape, data) {
-//     return new Pacioli.Box(new Pacioli.Type("matrix", shape),
-//                            Pacioli.initialNumbers(shape.nrRows(), shape.nrColumns(), data))
-// }
 
 export function initialNumbers(
-  m: number,
-  n: number,
   data: number[][],
   shape: MatrixShape,
 ): RawMatrix {
-  // Use an efficient representation. DOK!? And probably there is already
-  // some function to do this. See e.g. the make_matrix implementation.
-  const numbers = tagMatrix(
-    [],
-    m,
-    n,
-    "DOK",
-    shape, //matrixShapeFromType(type, defaultContext), // How to get context?
-  );
-  for (const datum of data) {
-    set(numbers, datum[0], datum[1], datum[2]);
-  }
-  return numbers;
-}
+  const m = shape.nrRows();
+  const n = shape.nrColumns();
 
-export function initialNumbersFromType(
-  m: number,
-  n: number,
-  data: number[][],
-  shape: MatrixShape,
-  _context: PacioliContext = defaultContext,
-): RawMatrix {
-  // Use an efficient representation. DOK!? And probably there is already
-  // some function to do this. See e.g. the make_matrix implementation.
   const numbers = tagMatrix([], m, n, "DOK", shape);
+
   for (const datum of data) {
     set(numbers, datum[0], datum[1], datum[2]);
   }
+
   return numbers;
 }
 
@@ -307,3 +242,44 @@ export function printValue(x: RawValue) {
 // Pacioli.dimNum = function (a, b) {
 //     return new Pacioli.DimensionedNumber(a, b);
 // }
+
+function createMatrixShape(
+  multiplier: [string, number][],
+  rowSets: string[],
+  rowUnit: [string, number, number][],
+  columnSets: string[],
+  columnUnit: [string, number, number][],
+): MatrixShape {
+  const rowDim = new MatrixDimension(rowSets.map((id) => fetchIndex(id)));
+  const columnDim = new MatrixDimension(columnSets.map((id) => fetchIndex(id)));
+
+  return new MatrixShape(
+    parseSIUnit(multiplier),
+    rowDim,
+    parseVectorShapeUnit(rowUnit),
+    columnDim,
+    parseVectorShapeUnit(columnUnit),
+  );
+}
+
+function parseSIUnit(parts: [string, number][]): SIUnit {
+  let uni = SIUnit.ONE;
+  for (const [base, power] of parts) {
+    uni = uni.mult(unit(base).expt(power));
+  }
+  return uni;
+}
+
+function parseVectorShapeUnit(parts: [string, number, number][]): SIVector {
+  let unit = SIVector.ONE;
+
+  for (const [id, position, power] of parts) {
+    const unitVector = fetchUnitVector(id);
+
+    unit = unit.mult(
+      UOM.fromBase(new VectorBase(unitVector, position, id)).expt(power),
+    );
+  }
+
+  return unit;
+}

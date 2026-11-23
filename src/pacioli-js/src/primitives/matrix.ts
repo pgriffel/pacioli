@@ -99,7 +99,7 @@ export function _base_matrix_is_zero(x: RawMatrix): RawBoole {
 }
 
 export function _base_matrix_scalar_unit(x: RawMatrix): RawMatrix {
-  return oneNumbers(1, 1, MatrixShape.scalar(x.shape.multiplier));
+  return oneNumbers(MatrixShape.scalar(x.shape.multiplier));
 }
 
 export function _base_matrix_magnitude(x: RawMatrix): RawMatrix {
@@ -119,7 +119,7 @@ export function _base_matrix_row(
     x.shape.columnDimension,
     x.shape.columnUnit,
   );
-  const matrix = zeroNumbers(1, x.nrColumns, shape);
+  const matrix = zeroNumbers(shape);
   const numbers = getCOONumbers(x);
   const rows = numbers[0];
   const columns = numbers[1];
@@ -133,7 +133,7 @@ export function _base_matrix_row(
 }
 
 export function _base_matrix_row_unit(x: RawMatrix): RawMatrix {
-  return oneNumbers(x.nrRows, 1, x.shape.row());
+  return oneNumbers(x.shape.row());
 }
 
 export function _base_matrix_row_domain(matrix: RawMatrix): RawList {
@@ -172,7 +172,7 @@ export function _base_matrix_column_domain(matrix: RawMatrix): RawList {
 }
 
 export function _base_matrix_column_unit(x: RawMatrix): RawMatrix {
-  return oneNumbers(x.nrColumns, 1, x.shape.column());
+  return oneNumbers(x.shape.column());
 }
 
 export function _base_matrix_get_num(
@@ -206,7 +206,7 @@ export function _base_matrix_make_matrix(tuples: {
     SIVector.ONE,
   );
 
-  const numbers = zeroNumbers(first[0].size, first[1].size, shape);
+  const numbers = zeroNumbers(shape);
   for (const tuple of tuples.items) {
     const tup = tuple.items;
     set(numbers, tup[0].position, tup[1].position, getNumber(tup[2], 0, 0));
@@ -259,10 +259,10 @@ export function _base_matrix_top(cnt: RawMatrix, x: RawMatrix): RawMatrix {
   const n = getNumber(cnt, 0, 0);
 
   if (n === 0) {
-    return zeroNumbers(x.nrRows, x.nrColumns, x.shape);
+    return zeroNumbers(x.shape);
   }
 
-  const matrix = zeroNumbers(x.nrRows, x.nrColumns, x.shape);
+  const matrix = zeroNumbers(x.shape);
 
   const top = [];
   let count = 0;
@@ -300,10 +300,10 @@ export function _base_matrix_bottom(cnt: RawMatrix, x: RawMatrix): RawMatrix {
   const n = getNumber(cnt, 0, 0);
 
   if (n === 0) {
-    return zeroNumbers(x.nrRows, x.nrColumns, x.shape);
+    return zeroNumbers(x.shape);
   }
 
-  const matrix = zeroNumbers(x.nrRows, x.nrColumns, x.shape);
+  const matrix = zeroNumbers(x.shape);
 
   const bottom = [];
   let count = 0;
@@ -338,7 +338,7 @@ export function _base_matrix_bottom(cnt: RawMatrix, x: RawMatrix): RawMatrix {
 }
 
 export function _base_matrix_left_identity(x: RawMatrix): RawMatrix {
-  const numbers = zeroNumbers(x.nrRows, x.nrRows, x.shape.leftIdentity());
+  const numbers = zeroNumbers(x.shape.leftIdentity());
   for (let i = 0; i < x.nrRows; i++) {
     set(numbers, i, i, 1);
   }
@@ -346,11 +346,7 @@ export function _base_matrix_left_identity(x: RawMatrix): RawMatrix {
 }
 
 export function _base_matrix_right_identity(x: RawMatrix): RawMatrix {
-  const numbers = zeroNumbers(
-    x.nrColumns,
-    x.nrColumns,
-    x.shape.rightIdentity(),
-  );
+  const numbers = zeroNumbers(x.shape.rightIdentity());
   for (let i = 0; i < x.nrColumns; i++) {
     set(numbers, i, i, 1);
   }
@@ -368,7 +364,7 @@ export function _base_matrix_reciprocal(x: RawMatrix): RawMatrix {
 }
 
 export function _base_matrix_transpose(x: RawMatrix): RawMatrix {
-  const result = zeroNumbers(x.nrColumns, x.nrRows, x.shape.transpose());
+  const result = zeroNumbers(x.shape.transpose());
   const numbers = getCOONumbers(x);
   const rows = numbers[0];
   const columns = numbers[1];
@@ -573,7 +569,7 @@ export function _base_matrix_total(x: RawMatrix): RawMatrix {
   for (const value of values) {
     total += value;
   }
-  const result = zeroNumbers(1, 1, MatrixShape.scalar(x.shape.multiplier));
+  const result = zeroNumbers(MatrixShape.scalar(x.shape.multiplier));
   set(result, 0, 0, total);
   return result;
 }
@@ -876,8 +872,8 @@ export function _base_matrix_qr_decomposition(A: RawMatrix): RawTuple {
   const m = A.nrRows;
   const n = A.nrColumns;
 
-  const Qmat = zeroNumbers(m, n, A.shape.leftIdentity());
-  const Rmat = zeroNumbers(n, n, A.shape);
+  const Qmat = zeroNumbers(A.shape.leftIdentity());
+  const Rmat = zeroNumbers(A.shape);
 
   for (let i = 0; i < m; i++) {
     for (let j = 0; j < n; j++) {
@@ -904,9 +900,9 @@ export function _base_matrix_plu_decomposition(x: RawMatrix): RawTuple {
   const m = x.nrRows;
   const n = x.nrColumns;
 
-  const Pmat = zeroNumbers(m, m, x.shape.leftIdentity());
-  const Lmat = zeroNumbers(m, n, x.shape.leftIdentity());
-  const Umat = zeroNumbers(n, n, x.shape);
+  const Pmat = zeroNumbers(x.shape.leftIdentity());
+  const Lmat = zeroNumbers(x.shape.leftIdentity());
+  const Umat = zeroNumbers(x.shape);
 
   for (let i = 0; i < m; i++) {
     for (let j = 0; j < n; j++) {
@@ -947,8 +943,8 @@ export function _base_matrix_eigenvalue_decomposition(A: RawMatrix): RawTuple {
 
   const n = A.nrRows;
 
-  const Dmat = zeroNumbers(n, n, A.shape);
-  const Vmat = zeroNumbers(n, n, A.shape);
+  const Dmat = zeroNumbers(A.shape);
+  const Vmat = zeroNumbers(A.shape);
 
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
@@ -983,19 +979,15 @@ export function _base_matrix_eigenvalue_list(A: RawMatrix): RawList {
 
   for (let j = 0; j < n; j++) {
     const realEv = initialNumbers(
-      1,
-      1,
       [[0, 0, d[j]]],
       MatrixShape.scalar(A.shape.multiplier),
     );
     const imagEv = initialNumbers(
-      1,
-      1,
       [[0, 0, e[j]]],
       MatrixShape.scalar(A.shape.multiplier),
     );
 
-    const vec = zeroNumbers(n, 1, A.shape.row());
+    const vec = zeroNumbers(A.shape.row());
 
     for (let i = 0; i < n; i++) {
       set(vec, i, 0, V[i][j]);
@@ -1026,7 +1018,7 @@ export function _base_matrix_solve(x: RawMatrix, y: RawMatrix): RawMatrix {
       Math.max(x.nrRows, x.nrColumns),
   );
 
-  let inv = zeroNumbers(x.nrColumns, x.nrRows, x.shape.dim_inv());
+  let inv = zeroNumbers(x.shape.dim_inv());
   for (const elt of svd) {
     // This loop swaps storage 2 and 3
     const tup = elt;
@@ -1095,19 +1087,17 @@ export function _base_matrix_singular_value_list(A: RawMatrix): RawList {
 
     for (let j = 0; j < r; j++) {
       const sv = initialNumbers(
-        1,
-        1,
         [[0, 0, s[j]]],
         MatrixShape.scalar(A.shape.multiplier),
       );
 
-      const left = zeroNumbers(m, 1, lShape);
+      const left = zeroNumbers(lShape);
 
       for (let i = 0; i < m; i++) {
         set(left, i, 0, U[i][j]);
       }
 
-      const right = zeroNumbers(n, 1, rShape);
+      const right = zeroNumbers(rShape);
 
       for (let i = 0; i < n; i++) {
         set(right, i, 0, V[i][j]);
@@ -1128,19 +1118,17 @@ export function _base_matrix_singular_value_list(A: RawMatrix): RawList {
 
     for (let j = 0; j < r; j++) {
       const sv = initialNumbers(
-        1,
-        1,
         [[0, 0, trip.S[j]]],
         MatrixShape.scalar(A.shape.multiplier),
       );
 
-      const left = zeroNumbers(m, 1, lShape);
+      const left = zeroNumbers(lShape);
 
       for (let i = 0; i < m; i++) {
         set(left, i, 0, trip.U[i][j]);
       }
 
-      const right = zeroNumbers(n, 1, rShape);
+      const right = zeroNumbers(rShape);
 
       for (let i = 0; i < n; i++) {
         set(right, i, 0, trip.V[i][j]);
@@ -1193,7 +1181,7 @@ export function _base_matrix_random(): RawMatrix {
 }
 
 export function _base_matrix_ranking(x: RawMatrix): RawMatrix {
-  const result = zeroNumbers(x.nrRows, x.nrColumns, x.shape.dimensionless());
+  const result = zeroNumbers(x.shape.dimensionless());
   const numbers = getCOONumbers(x);
   const rows = numbers[0];
   const columns = numbers[1];
