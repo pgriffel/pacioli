@@ -13,7 +13,7 @@
     "lint:fix": "npx eslint src --fix",
     "build": "node esbuild.js && tsc --emitDeclarationOnly",
     "build:tsc": "tsc",
-    "bundle": "npm run build:tsc && node esbundle.js production",
+    "bundle": "npm run build:tsc && webpack --mode production && node copy-bundle.js",
     "bundle:dev": "npm run build:tsc && node esbundle.js development --copy",
     "package": "npm run build && npm pack",
     "package:tsc": "npm run build:tsc && npm pack",
@@ -37,6 +37,7 @@
     "@types/node": "^18.15.10",
     "@types/numeric": "^1.2.2",
     "@types/three": "^0.181.0",
+    "@types/webpack": "^5.28.0",
     "esbuild": "~0.25.8",
     "eslint": "^9.39.2",
     "eslint-plugin-unicorn": "^62.0.0",
@@ -44,8 +45,11 @@
     "jasmine": "^4.6.0",
     "jasmine-spec-reporter": "^7.0.0",
     "prettier": "3.6.0",
+    "ts-loader": "^9.4.2",
     "ts-node": "^10.4.0",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.50.1"
+    "typescript-eslint": "^8.50.1",
+    "webpack": "^5.76.2",
+    "webpack-cli": "^5.0.1"
   }
 }

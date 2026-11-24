@@ -7,10 +7,10 @@ A runtime system for the Pacioli language.
 - `npm run test` tests the library
 - `npm run lint` lints the library
 - `npm run package` packages (= build and pack) the library (.tgz)
-- `npm run bundle` creates a minified browser bundle
-- `npm run bundle:dev` creates a development browser bundle with a source map and copies it to the `/js` directory
+- `npm run bundle` creates a production browser bundle with webpack and copies it to the `/js` directory
+- `npm run bundle:dev` creates a development browser bundle with esbuild, a source map, and copies it to the `/js` directory
 
-Requires Node.js 18 or above. The browser bundle is built with esbuild.
+Requires Node.js 18 or above.
 
 ## Testing and linting the library
 
@@ -58,9 +58,10 @@ On the command line run
 npm run bundle
 ```
 
-This produces `dist/browser/pacioli-<version>.bundle.js`.
+This produces `dist/browser/pacioli-<version>.bundle.js` and copies it to
+`js/pacioli.bundle.js`.
 
-The bundle includes its browser dependencies and targets ES2020.
+The webpack bundle exposes the library as the `Pacioli` global and targets ES2020.
 
 ## Building a development bundle
 
@@ -70,8 +71,8 @@ On the command line run
 npm run bundle:dev
 ```
 
-This produces a development version of the bundle in the `dist` directory and copies
-it to the `/js` directory.
+This produces a development version of the bundle with esbuild in the `dist` directory and
+copies it to the `/js` directory.
 
 The same command works on Windows.
 
