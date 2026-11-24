@@ -54,6 +54,8 @@ module.exports = (_env, argv) => {
 
     performance: {
       hints: "warning",
+      maxAssetSize: 1000000,
+      maxEntrypointSize: 1000000
     },
 
     optimization: { minimize: mode === "production" },
