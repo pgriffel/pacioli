@@ -39,13 +39,13 @@ export class PacioliBigNum implements CustomPacioliValue {
   format(kind: "e" | "f" | "d", decimals: number): string {
     switch (kind) {
       case "e": {
-        return "e" + this.value.toExponential(decimals);
+        return this.value.toExponential(decimals);
       }
       case "f": {
         return this.value.toFormat(decimals);
       }
       case "d": {
-        return this.value.toFormat(decimals);
+        return this.value.toFormat(0);
       }
     }
   }
