@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
     "outDir": "test",
-    "target": "es6",
-    "module": "CommonJS",
-    "moduleResolution": "node",
+    "target": "es2020",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "esModuleInterop": true,
     "sourceMap": true,
     "strict": true,
@@ -21,10 +21,4 @@
   },
   "include": ["src/**/*", "spec/**/*"],
   "exclude": ["node_modules", "dist", "test"],
-  "ts-node": {
-    "esm": false,
-    "compilerOptions": {
-      "module": "CommonJS"
-    }
-  }
 }
