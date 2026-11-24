@@ -37,6 +37,7 @@ async function build() {
     target: "es2020",
     format: "iife",
     globalName: "Pacioli",
+    define: { global: "globalThis" },
     minify: mode === "production",
     sourcemap: mode === "development",
   });
