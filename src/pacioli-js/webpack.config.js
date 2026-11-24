@@ -1,5 +1,26 @@
+const fs = require("node:fs/promises");
 const path = require("node:path");
 const pkg = require("./package.json");
+
+class CopyBundlePlugin {
+  apply(compiler) {
+    compiler.hooks.afterEmit.tapPromise(
+      "CopyBundlePlugin",
+      async (compilation) => {
+        const source = path.resolve(
+          compilation.outputOptions.path,
+          `pacioli-${pkg.version}.bundle.js`,
+        );
+        const destination = path.resolve(
+          __dirname,
+          "../../js/pacioli.bundle.js",
+        );
+
+        await fs.copyFile(source, destination);
+      },
+    );
+  }
+}
 
 module.exports = (_env, argv) => {
   const mode = argv.mode ?? "production";
@@ -36,5 +57,7 @@ module.exports = (_env, argv) => {
     },
 
     optimization: { minimize: mode === "production" },
+
+    plugins: [new CopyBundlePlugin()],
   };
 };
