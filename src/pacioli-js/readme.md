@@ -6,6 +6,8 @@ A runtime system for the Pacioli language.
 
 - `npm run test` tests the library
 - `npm run lint` lints the library
+- `npm run build` compiles the library with TypeScript
+- `npm run build:dev` creates a fast esbuild bundle for local development
 - `npm run package` packages (= build and pack) the library (.tgz)
 - `npm run bundle` creates a production browser bundle with webpack and copies it to the `/js` directory
 - `npm run bundle:dev` creates a development browser bundle with esbuild, a source map, and copies it to the `/js` directory
@@ -47,6 +49,11 @@ npm run package
 This builds the library and packs it. It should produce a file `pacioli-test-x.x.x.tgz`.
 
 Update the version in `package.json` if necessary.
+
+For faster local iteration, run `npm run build:dev`. This bundles the runtime into
+`dist/index.js` with a source map. It also runs TypeScript to check the code and emit
+declarations. The bundled output has a different module layout from the normal TypeScript
+build, so use `npm run build` for package builds and compatibility checks.
 
 ## Bundling the library
 
