@@ -29,7 +29,7 @@ This extension contributes the following settings:
 - `pacioli.libdir`: directory containing the Pacioli libraries.
 - `pacioli.output.autoReveal`: automatically reveal the Pacioli Output webview panel when running a file, checking its types, or compiling it (default: `true`).
 
-Run, Types, and Compile menu output is streamed to the Pacioli Output webview panel and retained between commands, with a header marking each command. Use **Clear** in the panel to clear it. VS Code tasks continue to use the integrated terminal. If auto-reveal is disabled, use **Pacioli: Show Output** to open the panel and view the buffered output.
+Run, Types, and Compile menu output is streamed to the Pacioli Output webview panel and retained between commands, with a header marking each command. Use **Clear** in the panel to clear it. VS Code tasks continue to use the integrated terminal. To open or reopen the panel, run **Pacioli: Show Output Panel** from the Command Palette or the Pacioli editor context menu. If auto-reveal is disabled, this command also opens the panel with buffered output.
 
 The output panel opens beside the active editor and preserves editor focus. You can move its tab to the Secondary Side Bar; VS Code remembers the panel's location.
 
