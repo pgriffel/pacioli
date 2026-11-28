@@ -139,12 +139,12 @@ export class PacioliOutputPanel implements Disposable {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
   <style>
-    body { padding: 0; color: var(--vscode-editor-foreground); font-family: var(--vscode-font-family); }
-    .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    body { box-sizing: border-box; height: 100vh; margin: 0; padding: 0; display: flex; flex-direction: column; color: var(--vscode-editor-foreground); font-family: var(--vscode-font-family); }
+    .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex: none; }
     #status { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vscode-descriptionForeground); }
     button { color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; padding: 4px 8px; cursor: pointer; }
     button:hover { background: var(--vscode-button-hoverBackground); }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+    #output { flex: 1; min-height: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
   </style>
 </head>
 <body>
@@ -162,6 +162,7 @@ export class PacioliOutputPanel implements Disposable {
     document.getElementById("clear").addEventListener("click", () => vscode.postMessage({ type: "clear" }));
     window.addEventListener("message", event => {
       const message = event.data;
+      const followOutput = output.scrollHeight - output.clientHeight - output.scrollTop <= 2;
       if (message.type === "clear") output.textContent = "";
       if (message.type === "append") output.textContent += message.text;
       if (message.type === "status") status.textContent = message.status;
@@ -169,7 +170,7 @@ export class PacioliOutputPanel implements Disposable {
         output.textContent = message.output;
         status.textContent = message.status;
       }
-      output.scrollTop = output.scrollHeight;
+      if (followOutput) output.scrollTop = output.scrollHeight;
     });
     vscode.postMessage({ type: "ready" });
   </script>
