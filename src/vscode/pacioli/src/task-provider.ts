@@ -82,14 +82,11 @@ export class PacioliTaskProvider implements TaskProvider {
   ) {}
 
   private jarFile(): string {
-    return path.join(String(this.context.extensionPath), "pacioli.jar");
+    return pacioliJarFile(this.context);
   }
 
   private libDir(): string {
-    const libdirConfig = workspace.getConfiguration("pacioli").get("libdir") as
-      | string
-      | null;
-    return libdirConfig ?? path.join(String(this.context.extensionPath), "lib");
+    return pacioliLibDir(this.context);
   }
 
   public async provideTasks(): Promise<Task[]> {
@@ -129,6 +126,17 @@ export class PacioliTaskProvider implements TaskProvider {
 
     return resolved;
   }
+}
+
+export function pacioliJarFile(context: ExtensionContext): string {
+  return path.join(context.extensionPath, "pacioli.jar");
+}
+
+export function pacioliLibDir(context: ExtensionContext): string {
+  const libdirConfig = workspace
+    .getConfiguration("pacioli")
+    .get<string | null>("libdir");
+  return libdirConfig ?? path.join(context.extensionPath, "lib");
 }
 
 function predefinedTasks(jarFile: string, libDir: string) {
