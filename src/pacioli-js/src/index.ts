@@ -36,7 +36,7 @@ export {
   string,
 } from "./api";
 
-export { fetchIndex, fetchValue } from "./cache";
+export { fetchIndex, fetchValue, storePacioliValue } from "./cache";
 
 export {
   _mat,
@@ -48,7 +48,7 @@ export {
   _const,
 } from "./internals";
 
-export { findNonZero } from "./raw-values/raw-matrix";
+export { deserializeValue } from "./serialization";
 
 export { Space } from "./graphics/space";
 
@@ -60,8 +60,7 @@ export { PacioliValue } from "./values/pacioli-value";
 
 export { IndexSet } from "./values/index-set";
 
-// TODO: remove rename. Is not necessary!
-export { PacioliMatrix as Matrix } from "./values/matrix";
+export { PacioliMatrix } from "./values/matrix";
 
 export { PacioliList } from "./values/list";
 
@@ -75,21 +74,28 @@ export { PacioliCoordinates } from "./values/coordinates";
 
 export { RawValue, tagList, tagSet } from "./raw-values/raw-value";
 
-export { MatrixShape as Shape } from "./values/matrix-shape";
+export { MatrixShape } from "./values/matrix-shape";
 
 export { BarChart, BarChartOptions } from "./charts/d3-bar-chart";
-
 export { LineChart, LineChartOptions } from "./charts/d3-line-chart";
-
 export { PieChart, PieChartOptions } from "./charts/d3-pie-chart";
-
 export { ScatterPlot, ScatterPlotOptions } from "./charts/d3-scatter-plot";
-
 export { Histogram, HistogramOptions } from "./charts/d3-histogram";
-
 export { WordCloud, WordCloudOptions } from "./charts/d3-wordcloud";
 
-// export { PacioliBase } from "./types/bases";
+export { PacioliSceneComponent } from "./web-components/components/pacioli-scene";
+export { PacioliControlsComponent } from "./web-components/components/pacioli-controls";
+export { PacioliInputsComponent } from "./web-components/components/pacioli-inputs";
+export { PacioliLineChartComponent } from "./web-components/components/pacioli-line-chart";
+export { PacioliBarChartComponent } from "./web-components/components/pacioli-bar-chart";
+export { PacioliHistogramComponent } from "./web-components/components/pacioli-histogram";
+export { PacioliHistogramOptionsComponent } from "./web-components/components/pacioli-histogram-options";
+export { PacioliPieChartComponent } from "./web-components/components/pacioli-pie-chart";
+export { PacioliScatterPlotComponent } from "./web-components/components/pacioli-scatter-plot";
+export { PacioliWordCloudComponent } from "./web-components/components/pacioli-wordcloud";
+export { PacioliValueComponent } from "./web-components/components/pacioli-value";
+export { PacioliTableComponent } from "./web-components/components/pacioli-table";
+export { PacioliMatrixComponent } from "./web-components/components/pacioli-matrix";
 
 export {
   _base_matrix_abs,
@@ -267,17 +273,3 @@ export {
   _bignum_bignum__bignum_precision,
   _bignum_bignum__set_bignum_precision,
 } from "./primitives/bignum";
-
-export { PacioliSceneComponent } from "./web-components/components/pacioli-scene";
-export { PacioliControlsComponent } from "./web-components/components/pacioli-controls";
-export { PacioliInputsComponent } from "./web-components/components/pacioli-inputs";
-export { PacioliLineChartComponent } from "./web-components/components/pacioli-line-chart";
-export { PacioliBarChartComponent } from "./web-components/components/pacioli-bar-chart";
-export { PacioliHistogramComponent } from "./web-components/components/pacioli-histogram";
-export { PacioliHistogramOptionsComponent } from "./web-components/components/pacioli-histogram-options";
-export { PacioliPieChartComponent } from "./web-components/components/pacioli-pie-chart";
-export { PacioliScatterPlotComponent } from "./web-components/components/pacioli-scatter-plot";
-export { PacioliWordCloudComponent } from "./web-components/components/pacioli-wordcloud";
-export { PacioliValueComponent } from "./web-components/components/pacioli-value";
-export { PacioliTableComponent } from "./web-components/components/pacioli-table";
-export { PacioliMatrixComponent } from "./web-components/components/pacioli-matrix";

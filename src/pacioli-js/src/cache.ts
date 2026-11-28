@@ -25,6 +25,8 @@ import type { IndexSet } from "./values/index-set";
 import { PacioliContext } from "./context";
 import type { RawValue } from "./raw-values/raw-value";
 import type { UnitVector } from "./values/unit-vector";
+import type { PacioliValue } from "./values/pacioli-value";
+import { unboxPacioliValue } from "./values/pacioli-value";
 
 declare global {
   var Pacioli: object;
@@ -128,4 +130,12 @@ function findFunction<T>(name: string): () => T {
       `Expected a function to compute Pacioli item '${name}', but found a ${typeof fun}`,
     );
   }
+}
+
+export function storePacioliValue(
+  module: string,
+  name: string,
+  value: PacioliValue,
+) {
+  cache.set(module + "_" + name, unboxPacioliValue(value));
 }

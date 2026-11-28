@@ -22,7 +22,6 @@
 
 import type { PacioliValue } from "../../values/pacioli-value";
 import { ScatterPlot } from "../../charts/d3-scatter-plot";
-import { PacioliContext } from "../../context";
 import { NUMBER_ATTRIBUTES } from "../pacioli-number-component";
 import { COMMON_ATTRIBUTES } from "../pacioli-web-component";
 import {
@@ -31,8 +30,7 @@ import {
   optionsFromScript,
   optionsFromAttributes,
 } from "../utils/attributes";
-import type {
-  ChartsAttributes} from "../pacioli-chart-component";
+import type { ChartsAttributes } from "../pacioli-chart-component";
 import {
   CHART_ATTRIBUTES,
   PacioliChartComponent,
@@ -205,7 +203,7 @@ export class PacioliScatterPlotComponent extends PacioliChartComponent {
       ),
     };
 
-    this.chart = new ScatterPlot(data, PacioliContext.si(), options);
+    this.chart = new ScatterPlot(data, options);
 
     // intercept click handler and dispatch as event
     const defaultHandler = this.chart.clickHandler;

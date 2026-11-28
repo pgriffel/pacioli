@@ -20,7 +20,6 @@
  * SOFTWARE.
  */
 
-import { PacioliContext } from "../../context";
 import { Histogram } from "../../charts/d3-histogram";
 import { NUMBER_ATTRIBUTES } from "../pacioli-number-component";
 import type { PacioliValue } from "../../values/pacioli-value";
@@ -31,8 +30,7 @@ import {
   optionsFromScript,
   optionsFromAttributes,
 } from "../utils/attributes";
-import type {
-  ChartsAttributes} from "../pacioli-chart-component";
+import type { ChartsAttributes } from "../pacioli-chart-component";
 import {
   CHART_ATTRIBUTES,
   PacioliChartComponent,
@@ -228,7 +226,7 @@ export class PacioliHistogramComponent extends PacioliChartComponent {
       ...optionsFromAttributes<HistogramAttributes>(this, SUPPORTED_ATTRIBUTES),
     };
 
-    this.chart = new Histogram(data, PacioliContext.si(), options);
+    this.chart = new Histogram(data, options);
 
     // Intercept the click handler and dispatch the clicks as events.
     // The default click handler can be turned of by the 'nopopup'

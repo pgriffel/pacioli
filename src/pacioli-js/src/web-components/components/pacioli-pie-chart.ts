@@ -22,7 +22,6 @@
 
 import type { PieChartOptions } from "../../charts/d3-pie-chart";
 import { PieChart } from "../../charts/d3-pie-chart";
-import { PacioliContext } from "../../context";
 import { NUMBER_ATTRIBUTES } from "../pacioli-number-component";
 import type { PacioliValue } from "../../values/pacioli-value";
 import { COMMON_ATTRIBUTES } from "../pacioli-web-component";
@@ -32,8 +31,7 @@ import {
   optionsFromScript,
   optionsFromAttributes,
 } from "../utils/attributes";
-import type {
-  ChartsAttributes} from "../pacioli-chart-component";
+import type { ChartsAttributes } from "../pacioli-chart-component";
 import {
   CHART_ATTRIBUTES,
   PacioliChartComponent,
@@ -138,7 +136,7 @@ export class PacioliPieChartComponent extends PacioliChartComponent {
       ...optionsFromAttributes<PieChartOptions>(this, SUPPORTED_ATTRIBUTES),
     };
 
-    this.chart = new PieChart(data, PacioliContext.si(), options);
+    this.chart = new PieChart(data, options);
 
     // Intercept the click handler and dispatch the clicks as events.
     // The default click handler can be turned of by the 'nopopup'

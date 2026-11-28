@@ -20,7 +20,6 @@
  * SOFTWARE.
  */
 
-import { PacioliContext } from "../../context";
 import { BarChart } from "../../charts/d3-bar-chart";
 import { NUMBER_ATTRIBUTES } from "../pacioli-number-component";
 import type { PacioliValue } from "../../values/pacioli-value";
@@ -31,8 +30,7 @@ import {
   optionsFromScript,
   optionsFromAttributes,
 } from "../utils/attributes";
-import type {
-  ChartsAttributes} from "../pacioli-chart-component";
+import type { ChartsAttributes } from "../pacioli-chart-component";
 import {
   CHART_ATTRIBUTES,
   PacioliChartComponent,
@@ -173,7 +171,7 @@ export class PacioliBarChartComponent extends PacioliChartComponent {
       ...optionsFromAttributes<BarChartsAttributes>(this, SUPPORTED_ATTRIBUTES),
     };
 
-    const chart = new BarChart(data, PacioliContext.si(), options);
+    const chart = new BarChart(data, options);
 
     // Intercept the click handler and dispatch the clicks as events.
     // The default click handler can be turned of by the 'nopopup'

@@ -32,11 +32,11 @@ import {
 } from "./chart-utils";
 import type { LinearChartData } from "./chart-data";
 import { linearChartData } from "./chart-data";
-import type { PacioliContext } from "./../context";
 import type { PacioliCoordinates } from "../values/coordinates";
 import type { DefaultChartOptions } from "./chart-utils";
 
 import { parseUnit } from "../api";
+import { defaultContext } from "../cache";
 
 /**
  * Options for Pacioli's ScatterPlot.
@@ -108,7 +108,6 @@ export class ScatterPlot {
 
   constructor(
     private readonly data: PacioliValue,
-    private readonly context: PacioliContext,
     options: Partial<ScatterPlotOptions>,
   ) {
     this.options = { ...DEFAULT_SCATTER_PLOT_OPTIONS, ...options };
@@ -117,7 +116,7 @@ export class ScatterPlot {
   public draw(parent: HTMLElement) {
     // Determine the data
     const data = linearChartData(
-      this.context,
+      defaultContext,
       this.data,
       this.options.convert && this.options.xunit !== undefined
         ? parseUnit(this.options.xunit)
