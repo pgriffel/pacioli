@@ -98,7 +98,7 @@ export function activate(context: ExtensionContext) {
     }
 
     runningProcess?.kill();
-    outputPanel.clear();
+    outputPanel.append(`\n\n> ${command}: ${file.fsPath}\n`);
     outputPanel.setStatus(`Running ${command}: ${file.fsPath}`);
 
     const args = [
