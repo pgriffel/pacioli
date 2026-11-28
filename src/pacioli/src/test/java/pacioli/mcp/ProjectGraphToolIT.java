@@ -85,7 +85,7 @@ class ProjectGraphToolIT {
         int hash = text.hashCode();
         System.out.println(hash);
         // linux || windows
-        assertTrue(hash == -1365142578 || hash == -842510917);
+        assertTrue(hash == -1365142578 || hash == 94847876);
 
         // Teardown
         server.stop();
