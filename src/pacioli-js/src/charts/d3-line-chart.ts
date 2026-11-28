@@ -32,9 +32,9 @@ import {
 } from "./chart-utils";
 import type { LinearChartData } from "./chart-data";
 import { linearChartData } from "./chart-data";
-import type { PacioliContext } from "./../context";
 import { DimNum } from "uom-ts";
 import { parseUnit } from "../api";
+import { defaultContext } from "../cache";
 
 /**
  * Options for the Pacioli line chart
@@ -104,7 +104,6 @@ export class LineChart {
 
   constructor(
     public readonly data: PacioliValue,
-    private readonly context: PacioliContext,
     options: Partial<LineChartOptions>,
   ) {
     this.options = { ...DEFAULT_LINE_CHART_OPTIONS, ...options };
@@ -128,7 +127,7 @@ export class LineChart {
 
     // Transform the data to a usable format
     const data = linearChartData(
-      this.context,
+      defaultContext,
       this.data,
       xunit || unit,
       yunit || unit,

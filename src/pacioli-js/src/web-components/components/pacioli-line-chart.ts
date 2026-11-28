@@ -21,7 +21,6 @@
  */
 
 import { LineChart } from "../../charts/d3-line-chart";
-import { PacioliContext } from "../../context";
 import { NUMBER_ATTRIBUTES } from "../pacioli-number-component";
 import type { PacioliValue } from "../../values/pacioli-value";
 import { COMMON_ATTRIBUTES } from "../pacioli-web-component";
@@ -31,8 +30,7 @@ import {
   optionsFromScript,
   optionsFromAttributes,
 } from "../utils/attributes";
-import type {
-  ChartsAttributes} from "../pacioli-chart-component";
+import type { ChartsAttributes } from "../pacioli-chart-component";
 import {
   CHART_ATTRIBUTES,
   PacioliChartComponent,
@@ -208,7 +206,7 @@ export class PacioliLineChartComponent extends PacioliChartComponent {
       ...optionsFromAttributes<LineChartAttributes>(this, SUPPORTED_ATTRIBUTES),
     };
 
-    this.chart = new LineChart(data, PacioliContext.si(), options);
+    this.chart = new LineChart(data, options);
 
     // intercept click handler and dispatch as event
     const defaultHandler = this.chart.clickHandler;

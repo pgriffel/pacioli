@@ -23,7 +23,6 @@
 import * as d3 from "d3";
 import type { PieArcDatum } from "d3";
 import type { PacioliValue } from "../values/pacioli-value";
-import type { PacioliContext } from "../context";
 import type { DefaultChartOptions } from "./chart-utils";
 import {
   appendChartCaption,
@@ -36,6 +35,7 @@ import type { BandChartData } from "./chart-data";
 import { bandChartData } from "./chart-data";
 import { DimNum } from "uom-ts";
 import { parseUnit } from "../api";
+import { defaultContext } from "../cache";
 
 export interface PieChartOptions extends DefaultChartOptions {
   radius?: number;
@@ -107,7 +107,6 @@ export class PieChart {
 
   constructor(
     public readonly data: PacioliValue,
-    private readonly context: PacioliContext,
     options: Partial<PieChartOptions>,
   ) {
     this.options = { ...DEFAULT_PIE_CHART_OPTIONS, ...options };
@@ -120,7 +119,7 @@ export class PieChart {
         : undefined;
 
     const input = bandChartData(
-      this.context,
+      defaultContext,
       this.data,
       this.options.zeros,
       unit,

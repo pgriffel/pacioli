@@ -31,11 +31,11 @@ import {
 import type { SIUnit } from "uom-ts";
 import { DimNum } from "uom-ts";
 import type { PacioliValue } from "../values/pacioli-value";
-import type { PacioliContext } from "../context";
 import type { BandChartData } from "./chart-data";
 import { bandChartData } from "./chart-data";
 import * as d3 from "d3";
 import { parseUnit } from "../api";
+import { defaultContext } from "../cache";
 
 export interface HistogramOptions extends DefaultChartOptions {
   unit?: string;
@@ -106,7 +106,6 @@ export class Histogram {
 
   constructor(
     private readonly data: PacioliValue,
-    public readonly context: PacioliContext,
     options: Partial<HistogramOptions>,
   ) {
     this.options = { ...DEFAULT_HISTOGRAM_OPTIONS, ...options };
@@ -120,7 +119,7 @@ export class Histogram {
         : undefined;
 
     const data = bandChartData(
-      this.context,
+      defaultContext,
       this.data,
       this.options.zeros,
       unit,

@@ -23,7 +23,6 @@
 import * as d3 from "d3";
 import { DimNum } from "uom-ts";
 import type { PacioliValue } from "../values/pacioli-value";
-import type { PacioliContext } from "../context";
 import type { DefaultChartOptions, Margin } from "./chart-utils";
 import {
   appendChartCaption,
@@ -35,6 +34,7 @@ import {
 import type { BandChartData, BandChartEntry } from "./chart-data";
 import { bandChartData } from "./chart-data";
 import { parseUnit } from "../api";
+import { defaultContext } from "../cache";
 
 /**
  * Options for Pacioli's BarChart.
@@ -156,7 +156,6 @@ export class BarChart {
 
   constructor(
     public readonly data: PacioliValue,
-    private readonly context: PacioliContext,
     options: Partial<BarChartOptions>,
   ) {
     this.options = { ...DEFAULT_BAR_CHART_OPTIONS, ...options };
@@ -180,7 +179,7 @@ export class BarChart {
 
     // Transform the data to a usable format
     const input = bandChartData(
-      this.context,
+      defaultContext,
       this.data,
       this.options.zeros,
       unit,

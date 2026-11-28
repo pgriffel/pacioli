@@ -76,7 +76,7 @@ export function _const(value: number): RawMatrix {
  * See fetchUnit
  */
 export function _dimnum(factor: number, spec: [string, number][]): DimNum {
-  return DimNum.fromNumber(factor, parseSIUnit(spec));
+  return DimNum.fromNumber(factor, siUnitFromPrimitives(spec));
 }
 
 export function _mat(
@@ -89,7 +89,13 @@ export function _mat(
 ): RawMatrix {
   return initialNumbers(
     values,
-    createMatrixShape(multiplier, rowSets, rowUnit, columnSets, columnUnit),
+    matrixShapeFromPrimitives(
+      multiplier,
+      rowSets,
+      rowUnit,
+      columnSets,
+      columnUnit,
+    ),
   );
 }
 
@@ -101,7 +107,13 @@ export function _unitmat(
   columnUnit: [string, number, number][],
 ): RawMatrix {
   return oneNumbers(
-    createMatrixShape(multiplier, rowSets, rowUnit, columnSets, columnUnit),
+    matrixShapeFromPrimitives(
+      multiplier,
+      rowSets,
+      rowUnit,
+      columnSets,
+      columnUnit,
+    ),
   );
 }
 
@@ -120,7 +132,7 @@ export function _uvec(
   const unitMap = new Map<string, SIUnit>();
 
   for (const [key, unitSpec] of spec) {
-    unitMap.set(key, parseSIUnit(unitSpec));
+    unitMap.set(key, siUnitFromPrimitives(unitSpec));
   }
 
   return UnitVector.fromMap(vectorId, indexSet, unitMap);
@@ -243,7 +255,7 @@ export function printValue(x: RawValue) {
 //     return new Pacioli.DimensionedNumber(a, b);
 // }
 
-function createMatrixShape(
+export function matrixShapeFromPrimitives(
   multiplier: [string, number][],
   rowSets: string[],
   rowUnit: [string, number, number][],
@@ -254,15 +266,15 @@ function createMatrixShape(
   const columnDim = new MatrixDimension(columnSets.map((id) => fetchIndex(id)));
 
   return new MatrixShape(
-    parseSIUnit(multiplier),
+    siUnitFromPrimitives(multiplier),
     rowDim,
-    parseVectorShapeUnit(rowUnit),
+    siVectorFromPrimitives(rowUnit),
     columnDim,
-    parseVectorShapeUnit(columnUnit),
+    siVectorFromPrimitives(columnUnit),
   );
 }
 
-function parseSIUnit(parts: [string, number][]): SIUnit {
+function siUnitFromPrimitives(parts: [string, number][]): SIUnit {
   let uni = SIUnit.ONE;
   for (const [base, power] of parts) {
     uni = uni.mult(unit(base).expt(power));
@@ -270,7 +282,7 @@ function parseSIUnit(parts: [string, number][]): SIUnit {
   return uni;
 }
 
-function parseVectorShapeUnit(parts: [string, number, number][]): SIVector {
+function siVectorFromPrimitives(parts: [string, number, number][]): SIVector {
   let unit = SIVector.ONE;
 
   for (const [id, position, power] of parts) {
