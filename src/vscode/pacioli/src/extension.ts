@@ -23,9 +23,23 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 // import * as vscode from "vscode";
-import { commands, ExtensionContext, languages, tasks, window } from "vscode";
+import { ChildProcess, spawn } from "child_process";
+import {
+  commands,
+  ExtensionContext,
+  languages,
+  tasks,
+  Uri,
+  window,
+  workspace,
+} from "vscode";
 import { PacioliClient } from "./client";
-import { PacioliTaskProvider } from "./task-provider";
+import {
+  pacioliJarFile,
+  pacioliLibDir,
+  PacioliTaskProvider,
+} from "./task-provider";
+import { PacioliOutputPanel } from "./output-panel";
 
 /**
  * These commands are used by the menus to call the required tasks. Directly
@@ -34,9 +48,7 @@ import { PacioliTaskProvider } from "./task-provider";
  *
  * Must match the "commands" section in package.json.
  */
-const MENU_COMMANDS = [
-  { id: "pacioli.run", task: "pacioli: Run pacioli file" },
-  { id: "pacioli.types", task: "pacioli: Types pacioli file" },
+const MENU_TASK_COMMANDS = [
   { id: "pacioli.compilemvm", task: "pacioli: Compile pacioli file to mvm" },
   { id: "pacioli.compilejs", task: "pacioli: Compile pacioli file to js" },
   { id: "pacioli.compilelean", task: "pacioli: Compile pacioli file to lean" },
@@ -65,12 +77,97 @@ export function activate(context: ExtensionContext) {
   // Now provide the implementation of the command with registerCommand
   // The commandId parameter must match the command field in package.json
 
-  for (let command of MENU_COMMANDS) {
+  let runningProcess: ChildProcess | undefined;
+  const outputPanel = new PacioliOutputPanel(() => {
+    runningProcess?.kill();
+  });
+  context.subscriptions.push(outputPanel);
+
+  const runPacioliCommand = async (
+    command: "run" | "types",
+    resource?: Uri,
+  ) => {
+    const file = resource ?? window.activeTextEditor?.document.uri;
+    if (!file || file.scheme !== "file") {
+      window.showErrorMessage("Open a Pacioli file before running this command.");
+      return;
+    }
+
+    if (workspace.getConfiguration("pacioli").get("output.autoReveal", true)) {
+      await outputPanel.reveal();
+    }
+
+    runningProcess?.kill();
+    outputPanel.clear();
+    outputPanel.setStatus(`Running ${command}: ${file.fsPath}`);
+
+    const args = [
+      "-jar",
+      pacioliJarFile(context),
+      command,
+      file.fsPath,
+      ...(command === "run" ? ["-debug"] : []),
+      "-lib",
+      pacioliLibDir(context),
+    ];
+    const child = spawn("java", args, {
+      cwd: workspace.workspaceFolders?.[0]?.uri.fsPath,
+    });
+    runningProcess = child;
+
+    child.stdout.on("data", (data: Buffer) => {
+      if (runningProcess === child) {
+        outputPanel.append(data.toString());
+      }
+    });
+    child.stderr.on("data", (data: Buffer) => {
+      if (runningProcess === child) {
+        outputPanel.append(data.toString());
+      }
+    });
+    child.on("error", (error) => {
+      if (runningProcess !== child) {
+        return;
+      }
+      runningProcess = undefined;
+      outputPanel.append(`\nFailed to start Pacioli: ${error.message}\n`);
+      outputPanel.setStatus("Failed to start");
+    });
+    child.on("close", (code, signal) => {
+      if (runningProcess !== child) {
+        return;
+      }
+      runningProcess = undefined;
+      outputPanel.setStatus(
+        signal
+          ? `Stopped (${signal})`
+          : code === 0
+            ? "Finished successfully"
+            : `Finished with exit code ${code}`,
+      );
+    });
+  };
+
+  context.subscriptions.push(
+    commands.registerCommand("pacioli.run", (resource?: Uri) =>
+      runPacioliCommand("run", resource),
+    ),
+    commands.registerCommand("pacioli.types", (resource?: Uri) =>
+      runPacioliCommand("types", resource),
+    ),
+    commands.registerCommand("pacioli.showOutput", () => outputPanel.reveal()),
+  );
+
+  for (let command of MENU_TASK_COMMANDS) {
     const disposable = commands.registerCommand(command.id, (args) => {
       commands.executeCommand("workbench.action.tasks.runTask", command.task);
     });
     context.subscriptions.push(disposable);
   }
+
+  context.subscriptions.push({
+    dispose: () => runningProcess?.kill(),
+  });
 
   let channel = window.createOutputChannel("Pacioli Language Client");
 
