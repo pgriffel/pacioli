@@ -82,7 +82,8 @@
       },
       {
         "command": "pacioli.showOutput",
-        "title": "Pacioli: Show Output"
+        "title": "Show Output Panel",
+        "category": "Pacioli"
       },
       {
         "command": "pacioli.compilejs",
@@ -120,6 +121,11 @@
         {
           "when": "resourceLangId == pacioli",
           "command": "pacioli.run",
+          "group": "z_commands"
+        },
+        {
+          "when": "resourceLangId == pacioli",
+          "command": "pacioli.showOutput",
           "group": "z_commands"
         }
       ],
