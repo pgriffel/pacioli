@@ -49,7 +49,7 @@
         "pacioli.output.autoReveal": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically reveal the Pacioli Output panel when running or checking types."
+          "description": "Automatically reveal the Pacioli Output panel when running, checking types, or compiling."
         }
       }
     },

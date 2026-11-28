@@ -41,24 +41,27 @@ import {
 } from "./task-provider";
 import { PacioliOutputPanel } from "./output-panel";
 
-/**
- * These commands are used by the menus to call the required tasks. Directly
- * coupling the tasks with the menu declarations in package.json does not
- * seem possible.
- *
- * Must match the "commands" section in package.json.
- */
-const MENU_TASK_COMMANDS = [
-  { id: "pacioli.compilemvm", task: "pacioli: Compile pacioli file to mvm" },
-  { id: "pacioli.compilejs", task: "pacioli: Compile pacioli file to js" },
-  { id: "pacioli.compilelean", task: "pacioli: Compile pacioli file to lean" },
+type CompileTarget = "mvm" | "javascript" | "lean" | "leaner" | "leanest";
+
+type MenuCommand =
+  | { id: string; command: "run" | "types" }
+  | { id: string; command: "compile"; target: CompileTarget };
+
+const MENU_COMMANDS: MenuCommand[] = [
+  { id: "pacioli.run", command: "run" },
+  { id: "pacioli.types", command: "types" },
+  { id: "pacioli.compilemvm", command: "compile", target: "mvm" },
+  { id: "pacioli.compilejs", command: "compile", target: "javascript" },
+  { id: "pacioli.compilelean", command: "compile", target: "lean" },
   {
     id: "pacioli.compileleaner",
-    task: "pacioli: Compile pacioli file to leaner",
+    command: "compile",
+    target: "leaner",
   },
   {
     id: "pacioli.compileleanest",
-    task: "pacioli: Compile pacioli file to leanest",
+    command: "compile",
+    target: "leanest",
   },
 ];
 
@@ -84,7 +87,7 @@ export function activate(context: ExtensionContext) {
   context.subscriptions.push(outputPanel);
 
   const runPacioliCommand = async (
-    command: "run" | "types",
+    menuCommand: MenuCommand,
     resource?: Uri,
   ) => {
     const file = resource ?? window.activeTextEditor?.document.uri;
@@ -98,15 +101,22 @@ export function activate(context: ExtensionContext) {
     }
 
     runningProcess?.kill();
-    outputPanel.append(`\n\n> ${command}: ${file.fsPath}\n`);
-    outputPanel.setStatus(`Running ${command}: ${file.fsPath}`);
+    const description =
+      menuCommand.command === "compile"
+        ? `compile to ${menuCommand.target}`
+        : menuCommand.command;
+    outputPanel.append(`\n\n> ${description}: ${file.fsPath}\n`);
+    outputPanel.setStatus(`Running ${description}: ${file.fsPath}`);
 
     const args = [
       "-jar",
       pacioliJarFile(context),
-      command,
+      menuCommand.command,
       file.fsPath,
-      ...(command === "run" ? ["-debug"] : []),
+      ...(menuCommand.command === "run" ? ["-debug"] : []),
+      ...(menuCommand.command === "compile"
+        ? ["-target", menuCommand.target]
+        : []),
       "-lib",
       pacioliLibDir(context),
     ];
@@ -148,22 +158,16 @@ export function activate(context: ExtensionContext) {
     });
   };
 
+  for (const menuCommand of MENU_COMMANDS) {
+    context.subscriptions.push(
+      commands.registerCommand(menuCommand.id, (resource?: Uri) =>
+        runPacioliCommand(menuCommand, resource),
+      ),
+    );
+  }
   context.subscriptions.push(
-    commands.registerCommand("pacioli.run", (resource?: Uri) =>
-      runPacioliCommand("run", resource),
-    ),
-    commands.registerCommand("pacioli.types", (resource?: Uri) =>
-      runPacioliCommand("types", resource),
-    ),
     commands.registerCommand("pacioli.showOutput", () => outputPanel.reveal()),
   );
-
-  for (let command of MENU_TASK_COMMANDS) {
-    const disposable = commands.registerCommand(command.id, (args) => {
-      commands.executeCommand("workbench.action.tasks.runTask", command.task);
-    });
-    context.subscriptions.push(disposable);
-  }
 
   context.subscriptions.push({
     dispose: () => runningProcess?.kill(),
