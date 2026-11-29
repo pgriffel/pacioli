@@ -87,6 +87,7 @@ public class Bundle {
             "Maybe",
             "Array",
             "BigNum",
+            "BigNumContext",
             "Map",
             "File",
             "Data");
