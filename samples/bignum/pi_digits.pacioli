@@ -42,15 +42,13 @@ define pi_to_n_digits(n) =
         three := make_bignum("3");
         four := make_bignum("4");
 
-        # Set the BigNum precision. Remember the current value to restore it later.
-        # (this fails when an error is thrown!)
+        # Set the BigNum precision.
         digits := (n+1)*|digits|;
-        current_precision := bignum_precision();
-        set_bignum_precision(digits);
+        context := set_rounding_mode("half_even", make_bignum_context(digits));
 
         # The algorithm's loop variables.
         a := one;
-        b := bignum_divide(one, bignum_sqrt(two));
+        b := bignum_divide(one, bignum_sqrt(two, context), context);
         t := make_bignum("0.25");
         p := one;
 
@@ -66,8 +64,8 @@ define pi_to_n_digits(n) =
         while bignum_compare(diff, treshold) > 0 do
             i := i + 1;
 
-            a_new := bignum_divide(bignum_add(a, b), two); # arithmetic mean
-            b_new := bignum_sqrt(bignum_multiply(a, b));   # geometric mean
+            a_new := bignum_divide(bignum_add(a, b), two, context); # arithmetic mean
+            b_new := bignum_sqrt(bignum_multiply(a, b), context);   # geometric mean
 
             d := bignum_subtract(a, a_new);
             t := bignum_subtract(t, bignum_multiply(p, bignum_multiply(d, d)));
@@ -83,12 +81,15 @@ define pi_to_n_digits(n) =
 
         pi_digits := 
             let s = bignum_add(a, b) in
-                bignum_divide(bignum_divide(bignum_multiply(s, s), four), t)
+                bignum_divide(
+                    bignum_divide(bignum_multiply(s, s), four, context),
+                    t,
+                    context)
             end;
 
         printf("Done in %d steps", i);
 
-        set_bignum_precision(current_precision);
+        # set_bignum_precision(current_precision);
 
         return pi_digits;
     end;

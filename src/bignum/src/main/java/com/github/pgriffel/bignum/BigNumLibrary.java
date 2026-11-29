@@ -22,6 +22,8 @@
 
 package com.github.pgriffel.bignum;
 
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,6 +47,38 @@ public class BigNumLibrary implements PrimitiveProvider {
     public List<Primitive> primitives() {
         var bignumPrimitives = new ArrayList<Primitive>();
 
+        bignumPrimitives.add(new Primitive("make_bignum_context") {
+            public PacioliValue apply(List<PacioliValue> params) throws MVMException {
+                Matrix d = (Matrix) params.get(0);
+                return new PacioliBigNum.Context(new MathContext((int) d.SingletonNumber()));
+            }
+        });
+
+        bignumPrimitives.add(new Primitive("set_rounding_mode") {
+            public PacioliValue apply(List<PacioliValue> params) throws MVMException {
+                PacioliString modeString = (PacioliString) params.get(0);
+                PacioliBigNum.Context context = (PacioliBigNum.Context) params.get(1);
+
+                int precision = context.mathContext().getPrecision();
+
+                RoundingMode mode = switch (modeString.value()) {
+                    case "up" -> RoundingMode.UP;
+                    case "down" -> RoundingMode.DOWN;
+                    case "ceiling" -> RoundingMode.CEILING;
+                    case "floor" -> RoundingMode.FLOOR;
+                    case "half_up" -> RoundingMode.HALF_UP;
+                    case "half_down" -> RoundingMode.HALF_DOWN;
+                    case "half_even" -> RoundingMode.HALF_EVEN;
+                    case "unnecessary" -> RoundingMode.UNNECESSARY;
+                    default -> throw new MVMException(
+                            "Invalid BigNum roudning mode: %s. Allowed values are 'up', 'down', 'ceiling', 'floor', 'half_up', 'half_down', 'half_even' and 'unnecessary'",
+                            modeString.value());
+                };
+
+                return new PacioliBigNum.Context(new MathContext(precision, mode));
+            }
+        });
+
         bignumPrimitives.add(new Primitive("make_bignum") {
             public PacioliValue apply(List<PacioliValue> params) throws MVMException {
                 PacioliString input = (PacioliString) params.get(0);
@@ -55,7 +89,8 @@ public class BigNumLibrary implements PrimitiveProvider {
         bignumPrimitives.add(new Primitive("bignum_sqrt") {
             public PacioliValue apply(List<PacioliValue> params) throws MVMException {
                 PacioliBigNum input = (PacioliBigNum) params.get(0);
-                return input.sqrt(PacioliBigNum.precision);
+                PacioliBigNum.Context context = (PacioliBigNum.Context) params.get(1);
+                return input.sqrt(context);
             }
         });
 
@@ -90,8 +125,9 @@ public class BigNumLibrary implements PrimitiveProvider {
             public PacioliValue apply(List<PacioliValue> params) throws MVMException {
                 PacioliBigNum x = (PacioliBigNum) params.get(0);
                 PacioliBigNum y = (PacioliBigNum) params.get(1);
+                PacioliBigNum.Context context = (PacioliBigNum.Context) params.get(2);
 
-                return x.divide(y, PacioliBigNum.precision);
+                return x.divide(y, context);
             }
         });
 
@@ -112,20 +148,6 @@ public class BigNumLibrary implements PrimitiveProvider {
                 PacioliBigNum y = (PacioliBigNum) params.get(1);
                 int val = x.value.compareTo(y.value);
                 return new Matrix(val);
-            }
-        });
-
-        bignumPrimitives.add(new Primitive("_bignum_precision") {
-            public PacioliValue apply(List<PacioliValue> params) throws MVMException {
-                return new Matrix(PacioliBigNum.precision);
-            }
-        });
-
-        bignumPrimitives.add(new Primitive("_set_bignum_precision") {
-            public PacioliValue apply(List<PacioliValue> params) throws MVMException {
-                Matrix n = (Matrix) params.get(0);
-                PacioliBigNum.precision = (int) n.SingletonNumber();
-                return VOID;
             }
         });
 

@@ -20,15 +20,15 @@
 
 export
     make_bignum,
+    make_bignum_context,
+    set_rounding_mode,
     bignum_add,
     bignum_subtract,
     bignum_multiply,
     bignum_divide,
     bignum_power,
     bignum_sqrt,
-    bignum_compare,
-    bignum_precision,
-    set_bignum_precision;
+    bignum_compare;
 
 defunit digits "digits";
 
@@ -43,6 +43,23 @@ doc make_bignum
 
 declare_primitive make_bignum(input) ::
     (String) -> BigNum;
+
+# ----------------------------------------------------------------------------
+
+doc make_bignum_context
+    "Contains the precision and rounding mode for the divide and sqrt 
+    operations. See set_rounding_mode.";
+
+declare_primitive make_bignum_context(decimals) ::
+    (digits) -> BigNumContext;
+
+# ----------------------------------------------------------------------------
+doc set_rounding_mode
+    "Sets the rounding mode. Possible values are 'up', 'down', 'ceiling', 
+    'floor', 'half_up', 'half_down', 'half_even' and 'unnecessary'";
+
+declare_primitive set_rounding_mode(mode, context) ::
+    (String, BigNumContext) -> BigNumContext;
 
 # ----------------------------------------------------------------------------
 
@@ -71,10 +88,10 @@ declare_primitive bignum_multiply(x, y) ::
 # ----------------------------------------------------------------------------
 
 doc bignum_divide
-    "System function. Dimensionless primitive for dimensioned bignum_divide";
+    "Divides two big numbers. Uses precision and rounding from the context.";
 
-declare_primitive bignum_divide(x, y) ::
-    (BigNum, BigNum) -> BigNum;
+declare_primitive bignum_divide(x, y, context) ::
+    (BigNum, BigNum, BigNumContext) -> BigNum;
 
 # ----------------------------------------------------------------------------
 
@@ -87,10 +104,11 @@ declare_primitive bignum_power(x, n) ::
 # ----------------------------------------------------------------------------
 
 doc bignum_sqrt
-    "System function. Dimensionless primitive for dimensioned bignum_sqrt";
+    "The square root of a big number. Uses precision and rounding from the 
+    context.";
 
-declare_primitive bignum_sqrt(num) ::
-    (BigNum) -> BigNum;
+declare_primitive bignum_sqrt(num, context) ::
+    (BigNum, BigNumContext) -> BigNum;
 
 # ----------------------------------------------------------------------------
 
@@ -99,37 +117,3 @@ doc bignum_compare
 
 declare_primitive bignum_compare(x, y) ::
     (BigNum, BigNum) -> 1;
-
-# ----------------------------------------------------------------------------
-
-declare_primitive _set_bignum_precision(n) ::
-    (1) -> Void;
-
-# ----------------------------------------------------------------------------
-
-declare_primitive _bignum_precision() ::
-    () -> 1;
-
-# ----------------------------------------------------------------------------
-
-doc bignum_precision
-    "The BigNum precision. Used by square root and division to round the
-    result.";
-
-declare bignum_precision ::
-    () -> digits;
-
-define bignum_precision() =
-    _bignum_precision() * |digits|;
-
-# ----------------------------------------------------------------------------
-
-doc set_bignum_precision
-    "Set the BigNum precision. Used by square root and division to round the
-    result.";
-
-declare_primitive set_bignum_precision(n) ::
-    (digits) -> Void;
-
-define set_bignum_precision(n) =
-    _set_bignum_precision(n / |digits|);

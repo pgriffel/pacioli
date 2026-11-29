@@ -35,7 +35,18 @@ import com.github.pgriffel.mvm_api.values.PacioliValue;
  */
 public class PacioliBigNum implements PacioliValue {
 
-    static public int precision = 14;
+    /**
+     * Context
+     */
+    public record Context(MathContext mathContext) implements PacioliValue {
+
+        @Override
+        public void printText(PrintWriter out) {
+            out.format("|BigNumContext %s %s|",
+                    mathContext.getPrecision(),
+                    mathContext.getRoundingMode());
+        }
+    }
 
     public final BigDecimal value;
 
@@ -97,17 +108,15 @@ public class PacioliBigNum implements PacioliValue {
         return new PacioliBigNum(value.multiply(other.value));
     }
 
-    public PacioliBigNum divide(PacioliBigNum other, int precision) {
-        MathContext mc = new MathContext(precision);
-        return new PacioliBigNum(value.divide(other.value, mc));
+    public PacioliBigNum divide(PacioliBigNum other, Context context) {
+        return new PacioliBigNum(value.divide(other.value, context.mathContext()));
     }
 
     public PacioliBigNum power(int n) {
         return new PacioliBigNum(value.pow(n));
     }
 
-    public PacioliBigNum sqrt(int precision) {
-        MathContext mc = new MathContext(precision);
-        return new PacioliBigNum(value.sqrt(mc));
+    public PacioliBigNum sqrt(Context context) {
+        return new PacioliBigNum(value.sqrt(context.mathContext()));
     }
 }
