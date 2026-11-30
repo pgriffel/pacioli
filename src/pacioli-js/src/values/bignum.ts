@@ -22,6 +22,13 @@
 import type BigNumber from "bignumber.js";
 import type { CustomPacioliValue } from "./custom";
 
+export class BigNumContext {
+  constructor(
+    public readonly precision: number,
+    public readonly roundingMode: string,
+  ) {}
+}
+
 export class PacioliBigNum implements CustomPacioliValue {
   readonly kind = "custom";
   readonly subkind = "bignum";

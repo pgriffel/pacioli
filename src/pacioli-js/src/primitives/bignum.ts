@@ -21,32 +21,31 @@
  */
 
 import { dimlessScalar } from "../internals";
-import type { RawMap } from "../raw-values/raw-value";
-import type { RawBigNum, RawList, RawString } from "../raw-values/raw-value";
-import type { PacioliVoid } from "../values/void";
-import { VOID } from "../values/void";
+import type { RawBigNum, RawString } from "../raw-values/raw-value";
 import type { RawMatrix } from "../raw-values/raw-matrix";
 import { getNumber } from "../raw-values/raw-matrix";
-import { PacioliBigNum } from "../values/bignum";
+import { BigNumContext, PacioliBigNum } from "../values/bignum";
 import { BigNumber } from "bignumber.js";
 
 // -----------------------------------------------------------------------------
 // 1. Primitive Units Unit Prefixes
 // -----------------------------------------------------------------------------
 
-let BIGNUM_PRECISION = initializeBigNum(14);
-
-function initializeBigNum(precision: number) {
-  BigNumber.config({ DECIMAL_PLACES: precision });
-  return precision;
-}
-
-export function _base_map_keys(map: RawMap): RawList {
-  return map.keys();
-}
-
 export function _bignum_bignum_make_bignum(x: RawString): RawBigNum {
   return new PacioliBigNum(new BigNumber(x));
+}
+
+export function _bignum_bignum_make_bignum_context(
+  precision: RawMatrix,
+): BigNumContext {
+  return new BigNumContext(getNumber(precision, 0, 0), "half_up");
+}
+
+export function _bignum_bignum_set_rounding_mode(
+  mode: RawString,
+  context: BigNumContext,
+): BigNumContext {
+  return new BigNumContext(context.precision, mode);
 }
 
 export function _bignum_bignum_bignum_add(
@@ -73,11 +72,23 @@ export function _bignum_bignum_bignum_multiply(
 export function _bignum_bignum_bignum_divide(
   x: RawBigNum,
   y: RawBigNum,
+  context: BigNumContext,
 ): RawBigNum {
+  BigNumber.config({
+    DECIMAL_PLACES: context.precision,
+    ROUNDING_MODE: roundingMode(context.roundingMode),
+  });
   return new PacioliBigNum(x.value.dividedBy(y.value));
 }
 
-export function _bignum_bignum_bignum_sqrt(x: RawBigNum): RawBigNum {
+export function _bignum_bignum_bignum_sqrt(
+  x: RawBigNum,
+  context: BigNumContext,
+): RawBigNum {
+  BigNumber.config({
+    DECIMAL_PLACES: context.precision,
+    ROUNDING_MODE: roundingMode(context.roundingMode),
+  });
   return new PacioliBigNum(x.value.sqrt());
 }
 
@@ -95,16 +106,47 @@ export function _bignum_bignum_bignum_compare(
   return dimlessScalar(x.value.comparedTo(y.value) as number);
 }
 
-export function _bignum_bignum__bignum_precision(): RawMatrix {
-  return dimlessScalar(BIGNUM_PRECISION);
-}
+// export function _bignum_bignum__bignum_precision(): RawMatrix {
+//   return dimlessScalar(BIGNUM_PRECISION);
+// }
 
-export function _bignum_bignum__set_bignum_precision(
-  precision: RawMatrix,
-): PacioliVoid {
-  BIGNUM_PRECISION = getNumber(precision, 0, 0);
+// export function _bignum_bignum__set_bignum_precision(
+//   precision: RawMatrix,
+// ): PacioliVoid {
+//   BIGNUM_PRECISION = getNumber(precision, 0, 0);
 
-  BigNumber.config({ DECIMAL_PLACES: BIGNUM_PRECISION });
+//   BigNumber.config({ DECIMAL_PLACES: BIGNUM_PRECISION });
 
-  return VOID;
+//   return VOID;
+// }
+
+function roundingMode(mode: string): BigNumber.RoundingMode {
+  switch (mode) {
+    case "up": {
+      return BigNumber.ROUND_UP;
+    }
+    case "down": {
+      return BigNumber.ROUND_DOWN;
+    }
+    case "ceiling": {
+      return BigNumber.ROUND_CEIL;
+    }
+    case "floor": {
+      return BigNumber.ROUND_FLOOR;
+    }
+    case "half_up": {
+      return BigNumber.ROUND_HALF_UP;
+    }
+    case "half_down": {
+      return BigNumber.ROUND_HALF_DOWN;
+    }
+    case "half_even": {
+      return BigNumber.ROUND_HALF_EVEN;
+    }
+    default: {
+      throw new Error(
+        "Invalid BigNum roudning mode: ${mode}. Allowed values are 'up', 'down', 'ceiling', 'floor', 'half_up', 'half_down', 'half_even' and 'unnecessary'",
+      );
+    }
+  }
 }

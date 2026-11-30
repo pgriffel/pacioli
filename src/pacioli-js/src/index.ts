@@ -270,6 +270,6 @@ export {
   _bignum_bignum_bignum_power,
   _bignum_bignum_bignum_sqrt,
   _bignum_bignum_bignum_compare,
-  _bignum_bignum__bignum_precision,
-  _bignum_bignum__set_bignum_precision,
+  _bignum_bignum_make_bignum_context,
+  _bignum_bignum_set_rounding_mode,
 } from "./primitives/bignum";
