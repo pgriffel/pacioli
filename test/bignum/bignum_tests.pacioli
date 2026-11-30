@@ -117,19 +117,20 @@ define bignum_divide_suite = test_suite("bignum_divide", [
     test("should give for ", () ->
         bignum_divide(
             make_bignum("12345.6789"),
-            make_bignum("12345.6789")) = 
+            make_bignum("12345.6789"),
+            make_bignum_context(10*|digits|)) = 
         make_bignum("152415787.50190521"))
 ]);
 
 
 # ------------------------------------------------------------------------------
 
-define sqrt2 = bignum_sqrt(make_bignum("2"));
+define sqrt2 = bignum_sqrt(make_bignum("2"), make_bignum_context(52*|digits|));
 
 define bignum_sqrt_suite = test_suite("bignum_sqrt", [
     test("should compute sqrt of 2 for 50 decimals", () ->
         begin
-            set_bignum_precision(52*|digits|);
+            context := make_bignum_context(52*|digits|);
 
             return
                 let formatted = format("%.50f", sqrt2) in
@@ -150,6 +151,4 @@ bignum_multiply(
             make_bignum("12345.6789"),
             make_bignum("12345.6789"));
 
-set_bignum_precision(5*|digits|);
-
-bignum_sqrt(make_bignum("2"));
+bignum_sqrt(make_bignum("2"), make_bignum_context(2*|digits|));
