@@ -19,25 +19,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import type BigNumber from "bignumber.js";
+import type { BigDecimal } from "bigdecimal.js";
 import type { CustomPacioliValue } from "./custom";
-
-export class BigNumContext {
-  constructor(
-    public readonly precision: number,
-    public readonly roundingMode: string,
-  ) {}
-}
 
 export class PacioliBigNum implements CustomPacioliValue {
   readonly kind = "custom";
   readonly subkind = "bignum";
 
-  constructor(public value: BigNumber) {}
+  constructor(public value: BigDecimal) {}
 
   compare(other: CustomPacioliValue): number {
     if (other instanceof PacioliBigNum) {
-      return this.value.comparedTo(other.value) ?? Number.NaN;
+      return this.value.compareTo(other.value) ?? Number.NaN;
     } else {
       throw new Error("invalid comparison");
     }
@@ -49,10 +42,10 @@ export class PacioliBigNum implements CustomPacioliValue {
         return this.value.toExponential(decimals);
       }
       case "f": {
-        return this.value.toFormat(decimals);
+        return this.value.toFixed(decimals);
       }
       case "d": {
-        return this.value.toFormat(0);
+        return this.value.toFixed(0);
       }
     }
   }

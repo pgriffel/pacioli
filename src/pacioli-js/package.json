@@ -20,6 +20,7 @@
   "author": "Paul Griffioen",
   "license": "MIT",
   "dependencies": {
+    "bigdecimal.js": "^1.7.2",
     "bignumber.js": "^9.3.1",
     "d3": "^7.4.4",
     "d3-cloud": "^1.2.5",

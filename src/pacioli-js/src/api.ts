@@ -31,7 +31,7 @@ import { boxRawValue } from "./values/pacioli-value";
 import { defaultContext, fetchUnit, fetchValue } from "./cache";
 import { PacioliTuple } from "./values/tuple";
 import { PacioliList } from "./values/list";
-import type BigNumber from "bignumber.js";
+// import type BigNumber from "bignumber.js";
 import { PacioliString } from "./values/string";
 import { initialNumbers } from "./internals";
 
