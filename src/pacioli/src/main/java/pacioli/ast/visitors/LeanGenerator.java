@@ -171,6 +171,8 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             this.generateLemmaTheoremOrAxiom(node, "theorem");
         } else if (lemmasTheoremsAndAxioms && name.startsWith("axiom_")) {
             this.generateLemmaTheoremOrAxiom(node, "axiom");
+        } else if (lemmasTheoremsAndAxioms && name.startsWith("prop_")) {
+            this.generateProp(node);
         } else {
             this.generateDef(node);
         }
@@ -230,6 +232,81 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         out.newline();
 
         node.expression.accept(this);
+    }
+
+    private void generateProp(ValueDefinition node) {
+        boolean tupleTypes = false; // feature flag
+
+        ValueInfo info = node.getInfo();
+
+        TypeObject type = info.inferredType().get().reduce(i -> true);
+
+        if (node.body instanceof LambdaNode lambda &&
+                type instanceof Schema schema &&
+                schema.type() instanceof FunctionType fun &&
+                fun.range() instanceof ParametricType p &&
+                p.op().name().equals("Boole")) {
+
+            write("def ");
+
+            write(node.id.name());
+
+            // Write implicits for type variables.
+            String implicits = schema.generateContext().asLean();
+
+            if (!implicits.isEmpty()) {
+                write(" ");
+            }
+
+            write(implicits);
+
+            // Write the arguments
+            if (lambda.arguments.isEmpty()) {
+                write(" : ");
+            } else {
+                if (tupleTypes) {
+                    write(" (args : ");
+
+                    this.writeLambdaTupleType(lambda);
+
+                    write(") : ");
+                } else {
+                    write(" ");
+
+                    write(typedLambdaArgs(lambda));
+
+                    write(" : ");
+                }
+            }
+
+            write("Prop :=");
+
+            out.newlineUp();
+
+            if (tupleTypes) {
+                write("let (");
+                write(String.join(", ", lambda.arguments));
+                write(") := args");
+
+                newline();
+            }
+
+            // Write the body
+            var body = lambda.expression;
+
+            if (this.desugared || body instanceof MatrixLiteralNode) {
+                body.lower().accept(this);
+            } else {
+                body.accept(this);
+            }
+
+            out.newlineDown();
+
+        } else {
+            throw new PacioliException(node.location(),
+                    "Expected a predicate since it is a prop. A prop must be a function of type Boole.");
+        }
+
     }
 
     private void generateLemmaTheoremOrAxiom(ValueDefinition node, String prefix) {
