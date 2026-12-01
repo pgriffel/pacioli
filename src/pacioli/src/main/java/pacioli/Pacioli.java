@@ -141,7 +141,7 @@ public class Pacioli {
             List<String> files = new ArrayList<String>();
             List<File> libs = new ArrayList<File>();
             CompilationSettings settings = new CompilationSettings();
-            String target = "mvm";
+            String target = null;
 
             // Load options first
             loadOptionsFile();
@@ -188,6 +188,10 @@ public class Pacioli {
             }
 
             if (command.equals("run") || command.equals("interpret") || command.equals("compile")) {
+                if (target == null) {
+                    target = "mvm";
+                }
+
                 settings.setTarget(
                         switch (target) {
                             case "javascript" -> Target.JS;
@@ -263,14 +267,23 @@ public class Pacioli {
                 if (files.isEmpty()) {
                     displayError("No files to read.");
                 }
+                if (target == null) {
+                    target = "markdown";
+                }
                 for (String file : files) {
                     apiCommand(file, libs, target);
                 }
             } else if (command.equals("libs")) {
+                if (target == null) {
+                    target = "markdown";
+                }
                 libsCommand(files, libs, target);
             } else if (command.equals("man")) {
                 if (files.isEmpty()) {
                     displayError("No files to read.");
+                }
+                if (target == null) {
+                    target = "markdown";
                 }
                 for (String file : files) {
                     manCommand(file, libs, target);
@@ -283,6 +296,9 @@ public class Pacioli {
                     displayError(
                             "Did not expect multiple arguments. Give one directory to store the generated documentation.");
                 } else {
+                    if (target == null) {
+                        target = "markdown";
+                    }
                     baseApiCommand(files.get(0), libs, target);
                 }
             } else if (command.equals("graph") || command.equals("symbols")) {
