@@ -48,5 +48,5 @@ define pi_suite = test_suite("Function pi_to_n_digits", [
         pi_1000_digits = format("%.1000f", pi_1000)),
 
     test("should calc pi digits for large n (this test is for performance experiments)", () ->
-        pi_to_n_digits(5000) != pi_1000)
+        pi_to_n_digits(10000) != pi_1000)
 ]);
