@@ -103,10 +103,17 @@ define scalar_gsvd_suite =
 define matrix_gsvd_suite =
     gsvd_suite(
         "Function gsvd for dimensioned matrices",
-        () -> random_4_by_4_metric() * |second^2/Four!unit per Four!unit|,
-        () -> random_3_by_3_metric() * |metre^4/Three!unit per Three!unit|,
+        () -> left_metric_4_by_4,
+        () -> right_metric_4_by_4,
         () -> random_4_by_3_matrix() * |metre*Four!unit per Three!unit|,
         13*|decimals|);
+
+# Do these two once per test run because they are slow
+define left_metric_4_by_4 =
+    random_4_by_4_metric() * |second^2/Four!unit per Four!unit|;
+
+define right_metric_4_by_4 =
+    random_3_by_3_metric() * |metre^4/Three!unit per Three!unit|;
 
 # -----------------------------------------------------------------------------
 
@@ -116,35 +123,41 @@ define gsvd_suite(
         right_metric_generator,
         matrix_generator,
         precision) =
-    test_suite(
-        description, 
-        let 
-            # Do these two once per test run because they are slow
-            left_metric = left_metric_generator(),
-            right_metric = right_metric_generator(),
+    test_suite(description, [
+        random_test("should be a proper factorization the matrix", () ->
+            let 
+                svd = gsvd(left_metric_generator(), right_metric_generator()),
+                A = matrix_generator()
+            in
+                just(approximates(A, sum[a '.*' v '*' w^T | (a, v, w) <- svd(A)], precision))
+            end),
 
-            # The svd function for the given metrics
-            svd = gsvd(left_metric, right_metric),
+        random_test("should give non-negative singular values", () ->
+            let 
+                svd = gsvd(left_metric_generator(), right_metric_generator())
+            in
+                just(all[magnitude(s) >= 0 | (s, _, _) <- svd(matrix_generator())])
+            end),
 
-            # Orthogonality test functions for the given metrics
-            are_orthogonal_left = pairwise_orthogonal(left_metric),
-            are_orthogonal_right = pairwise_orthogonal(right_metric'^'-1)
-        in [
-            random_test("should be a proper factorization the matrix", () ->
-                let A = matrix_generator() in
-                    just(approximates(A, sum[a '.*' v '*' w^T | (a, v, w) <- svd(A)], precision))
-                end),
-
-            random_test("should give non-negative singular values", () ->
-                just(all[magnitude(s) >= 0 | (s, _, _) <- svd(matrix_generator())])),
-
-            random_test("should give an orthogonal set for the row dimension", () ->
-                just(are_orthogonal_left([v | (_, v, _) <- svd(matrix_generator())], precision))),
-                        
-            random_test("should give an orthogonal set for the column dimension", () ->
-                just(are_orthogonal_right([w | (_, _, w) <- svd(matrix_generator())], precision)))
-            ]
-        end);
+        random_test("should give an orthogonal set for the row dimension", () ->
+            let 
+                left_metric = left_metric_generator(),
+                svd = gsvd(left_metric, right_metric_generator()),
+                are_orthogonal_left = pairwise_orthogonal(left_metric)
+            in
+                just(are_orthogonal_left([v | (_, v, _) <- svd(matrix_generator())], precision))
+            end),
+                    
+        random_test("should give an orthogonal set for the column dimension", () ->
+            let 
+                right_metric = right_metric_generator(),
+                svd = gsvd(left_metric_generator(), right_metric),
+                are_orthogonal_right = pairwise_orthogonal(right_metric'^'-1)
+            in
+                just(are_orthogonal_right([w | (_, _, w) <- svd(matrix_generator())], precision))
+            end)
+        ]
+    );
 
 # ------------------------------------------------------------------------------
 
