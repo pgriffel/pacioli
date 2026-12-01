@@ -122,6 +122,9 @@ function roundingMode(mode: string): RoundingMode {
     case "half_even": {
       return RoundingMode.HALF_EVEN;
     }
+    case "unnecessary": {
+      return RoundingMode.UNNECESSARY;
+    }
     default: {
       throw new Error(
         "Invalid BigNum roudning mode: ${mode}. Allowed values are 'up', 'down', 'ceiling', 'floor', 'half_up', 'half_down', 'half_even' and 'unnecessary'",
