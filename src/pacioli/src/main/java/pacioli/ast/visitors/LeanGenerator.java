@@ -162,6 +162,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
     @Override
     public void visit(ValueDefinition node) {
+        boolean FANCY_PROPS = true; // feature flag
 
         String name = node.id.name();
 
@@ -172,7 +173,11 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         } else if (lemmasTheoremsAndAxioms && name.startsWith("axiom_")) {
             this.generateLemmaTheoremOrAxiom(node, "axiom");
         } else if (lemmasTheoremsAndAxioms && name.startsWith("prop_")) {
-            this.generateProp(node);
+            if (FANCY_PROPS) {
+                this.generatePropForAll(node);
+            } else {
+                this.generateProp(node);
+            }
         } else {
             this.generateDef(node);
         }
@@ -301,6 +306,89 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             }
 
             out.newlineDown();
+
+        } else {
+            throw new PacioliException(node.location(),
+                    "Expected a predicate since it is a prop. A prop must be a function of type Boole.");
+        }
+
+    }
+
+    private void generatePropForAll(ValueDefinition node) {
+        boolean tupleTypes = false; // feature flag
+
+        ValueInfo info = node.getInfo();
+
+        TypeObject type = info.inferredType().get().reduce(i -> true);
+
+        if (node.body instanceof LambdaNode lambda &&
+                type instanceof Schema schema &&
+                schema.type() instanceof FunctionType fun &&
+                fun.range() instanceof ParametricType p &&
+                p.op().name().equals("Boole")) {
+
+            out.mark();
+
+            write("def ");
+
+            write(node.id.name());
+
+            write(" : Prop :=");
+
+            // Write the arguments
+            if (lambda.arguments.isEmpty()) {
+                write(" ");
+            } else {
+                out.newlineUp();
+
+                write("∀");
+
+                // Write implicits for type variables.
+                String implicits = schema.generateContext().asLean();
+
+                if (!implicits.isEmpty()) {
+                    write(" ");
+                }
+
+                write(implicits);
+
+                if (tupleTypes) {
+                    write(" (args : ");
+
+                    this.writeLambdaTupleType(lambda);
+
+                    write("), ");
+                } else {
+                    write(" ");
+
+                    write(typedLambdaArgs(lambda));
+
+                    write(", ");
+                }
+            }
+
+            out.newlineUp();
+
+            if (tupleTypes) {
+                write("let (");
+                write(String.join(", ", lambda.arguments));
+                write(") := args");
+
+                newline();
+            }
+
+            // Write the body
+            var body = lambda.expression;
+
+            if (this.desugared || body instanceof MatrixLiteralNode) {
+                body.lower().accept(this);
+            } else {
+                body.accept(this);
+            }
+
+            out.newline();
+
+            out.unmark();
 
         } else {
             throw new PacioliException(node.location(),
@@ -545,6 +633,10 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                             node.location());
 
                     app.accept(this);
+                    break;
+                }
+                case "equiv": {
+                    writeOperation(node.arguments, "↔", 2, prec);
                     break;
                 }
 
