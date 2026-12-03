@@ -188,10 +188,6 @@ public class LeanTranspiler implements SymbolTableVisitor {
                     let a := (s.sort (· ≤ ·)).map (fun x => Repr.reprPrec x 0)
                     toString a
 
-
-            def _formatted {t : Type} [Frmt t] (ps : List FrmtPart) (args : t) : String :=
-                (Frmt.frmt ps args)
-
             def splitFrmt : List Char -> List FrmtPart
             | [] => []
             | '%' :: 's' :: cs => FrmtPart.str :: splitFrmt cs
@@ -201,12 +197,25 @@ public class LeanTranspiler implements SymbolTableVisitor {
                 | FrmtPart.lit a :: rs => FrmtPart.lit (ch ++ a) :: rs
                 | other => FrmtPart.lit ch :: other
 
-            def printf {t : Type} [Frmt t] : String × t -> IO Unit :=
-                fun args =>
+
+            class FormatArgs (a : Type) where
+                formatArgs : a → String
+
+            instance (priority := 100) [Inhabited a] : FormatArgs a where
+                formatArgs _ := "format error"
+
+            instance (priority := 1100) [Frmt a] : FormatArgs (String × a) where
+                formatArgs args :=
                     let (first, rest) := args
                     let frm := splitFrmt first.toList
-                    do
-                        IO.print (_formatted frm rest)
+                    Frmt.frmt frm rest
+
+            def format {a : Type} [Inhabited a] [FormatArgs a] (args : a) :=
+                FormatArgs.formatArgs args
+
+            def print (line : String) : Unit :=
+                dbg_trace line
+                ()
 
             """;
 
@@ -346,8 +355,6 @@ public class LeanTranspiler implements SymbolTableVisitor {
                 let (x, y) := args
                 x ++ y
 
-            def _base_string_format {a : Type} (_ : a) := "todo format"
-
             def _base_set_empty_set {t : Type} : Unit -> Finset t := fun()  => {}
 
             def _base_system__adjoin_mut [DecidableEq t] (args : (Finset t × t)) : Finset t :=
@@ -477,7 +484,6 @@ public class LeanTranspiler implements SymbolTableVisitor {
             instance {m n : Nat} (x y : Mat m n) : Decidable (x < y) :=
                 inferInstanceAs (Decidable (matLT x y = true))
 
-            def format {a : Type} (_ : a) := "todo format"
 
 
 
@@ -633,7 +639,6 @@ public class LeanTranspiler implements SymbolTableVisitor {
             noncomputable instance {m n : Nat} (x y : Mat m n) : Decidable (x ≤ y) :=
                 inferInstanceAs (Decidable (matLE x y = true))
 
-            def format {a : Type} [Inhabited a] (_ : a) := "todo format"
 
 
 
