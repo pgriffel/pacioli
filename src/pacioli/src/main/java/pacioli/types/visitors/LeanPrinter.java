@@ -241,7 +241,7 @@ public class LeanPrinter implements TypeVisitor {
                 }
             }
         } else if (type.op().name().equals("Void")) {
-            out.write("IO Unit");
+            out.write("Id Unit");
         } else if (type.op().name().equals("Boole")) {
             out.write("Bool");
         } else {
