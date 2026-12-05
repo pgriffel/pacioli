@@ -848,6 +848,17 @@ public class LeanTranspiler implements SymbolTableVisitor {
                 fun i j => if A i j = 0 then 0 else 1
             noncomputable def unit2string (_ : Mat 1 1) : String := ""
             noncomputable def _nr_decimals (args : Unit) : Mat 1 1 := !![2]
+
+            noncomputable def get_num (args : (Mat m n) × (Fin m) × (Fin n)) : Mat 1 1 :=
+                let (A, i, j) := args
+                Matrix.of (fun _ _ => (A i j))
+
+            noncomputable def is_zero {m n : Nat} (args : Mat m n) : Bool :=
+                let (A) := args
+                (List.finRange m).all fun i =>
+                    (List.finRange n).all fun j =>
+                        A i j = 0
+
             """;
 
     @Override
