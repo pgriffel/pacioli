@@ -99,6 +99,23 @@ export function _bignum_bignum_bignum_compare(
   return dimlessScalar(x.value.compareTo(y.value));
 }
 
+export function _bignum_bignum_bignum_round(
+  x: RawBigNum,
+  context: MathContext,
+): RawBigNum {
+  return new PacioliBigNum(x.value.round(context));
+}
+
+export function _bignum_bignum_bignum_set_scale(
+  x: RawBigNum,
+  n: RawMatrix,
+  mode: RawString,
+): RawBigNum {
+  return new PacioliBigNum(
+    x.value.setScale(getNumber(n, 0, 0), roundingMode(mode)),
+  );
+}
+
 function roundingMode(mode: string): RoundingMode {
   switch (mode) {
     case "up": {

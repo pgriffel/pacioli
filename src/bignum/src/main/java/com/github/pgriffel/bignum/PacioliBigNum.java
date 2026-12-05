@@ -25,6 +25,7 @@ package com.github.pgriffel.bignum;
 import java.io.PrintWriter;
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 
 import com.github.pgriffel.mvm_api.values.PacioliValue;
 
@@ -118,5 +119,13 @@ public class PacioliBigNum implements PacioliValue {
 
     public PacioliBigNum sqrt(Context context) {
         return new PacioliBigNum(value.sqrt(context.mathContext()));
+    }
+
+    public PacioliBigNum round(Context context) {
+        return new PacioliBigNum(value.round(context.mathContext()));
+    }
+
+    public PacioliBigNum setScale(int n, RoundingMode roundingMode) {
+        return new PacioliBigNum(value.setScale(n, roundingMode));
     }
 }

@@ -272,4 +272,6 @@ export {
   _bignum_bignum_bignum_compare,
   _bignum_bignum_make_bignum_context,
   _bignum_bignum_set_rounding_mode,
+  _bignum_bignum_bignum_round,
+  _bignum_bignum_bignum_set_scale,
 } from "./primitives/bignum";

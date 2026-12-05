@@ -43,6 +43,22 @@ public class BigNumLibrary implements PrimitiveProvider {
     // Duplicate!
     static TheVoid VOID = new TheVoid();
 
+    static RoundingMode roundingMode(String modeString) throws MVMException {
+        return switch (modeString) {
+            case "up" -> RoundingMode.UP;
+            case "down" -> RoundingMode.DOWN;
+            case "ceiling" -> RoundingMode.CEILING;
+            case "floor" -> RoundingMode.FLOOR;
+            case "half_up" -> RoundingMode.HALF_UP;
+            case "half_down" -> RoundingMode.HALF_DOWN;
+            case "half_even" -> RoundingMode.HALF_EVEN;
+            case "unnecessary" -> RoundingMode.UNNECESSARY;
+            default -> throw new MVMException(
+                    "Invalid BigNum roudning mode: %s. Allowed values are 'up', 'down', 'ceiling', 'floor', 'half_up', 'half_down', 'half_even' and 'unnecessary'",
+                    modeString);
+        };
+    }
+
     @Override
     public List<Primitive> primitives() {
         var bignumPrimitives = new ArrayList<Primitive>();
@@ -61,19 +77,7 @@ public class BigNumLibrary implements PrimitiveProvider {
 
                 int precision = context.mathContext().getPrecision();
 
-                RoundingMode mode = switch (modeString.value()) {
-                    case "up" -> RoundingMode.UP;
-                    case "down" -> RoundingMode.DOWN;
-                    case "ceiling" -> RoundingMode.CEILING;
-                    case "floor" -> RoundingMode.FLOOR;
-                    case "half_up" -> RoundingMode.HALF_UP;
-                    case "half_down" -> RoundingMode.HALF_DOWN;
-                    case "half_even" -> RoundingMode.HALF_EVEN;
-                    case "unnecessary" -> RoundingMode.UNNECESSARY;
-                    default -> throw new MVMException(
-                            "Invalid BigNum roudning mode: %s. Allowed values are 'up', 'down', 'ceiling', 'floor', 'half_up', 'half_down', 'half_even' and 'unnecessary'",
-                            modeString.value());
-                };
+                RoundingMode mode = roundingMode(modeString.value());
 
                 return new PacioliBigNum.Context(new MathContext(precision, mode));
             }
@@ -148,6 +152,27 @@ public class BigNumLibrary implements PrimitiveProvider {
                 PacioliBigNum y = (PacioliBigNum) params.get(1);
                 int val = x.value.compareTo(y.value);
                 return new Matrix(val);
+            }
+        });
+
+        bignumPrimitives.add(new Primitive("bignum_round") {
+            public PacioliValue apply(List<PacioliValue> params) throws MVMException {
+                PacioliBigNum x = (PacioliBigNum) params.get(0);
+                PacioliBigNum.Context context = (PacioliBigNum.Context) params.get(1);
+
+                return x.round(context);
+            }
+        });
+
+        bignumPrimitives.add(new Primitive("bignum_set_scale") {
+            public PacioliValue apply(List<PacioliValue> params) throws MVMException {
+                PacioliBigNum x = (PacioliBigNum) params.get(0);
+                Matrix n = (Matrix) params.get(1);
+                PacioliString mode = (PacioliString) params.get(2);
+
+                int d = (int) n.SingletonNumber();
+
+                return x.setScale(d, roundingMode(mode.value()));
             }
         });
 
