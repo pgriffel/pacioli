@@ -28,7 +28,25 @@ export
     bignum_divide,
     bignum_power,
     bignum_sqrt,
-    bignum_compare;
+    bignum_compare,
+    bignum_round,
+    bignum_set_scale,
+    
+    BigNumInterval,
+    make_interval,
+    interval_tuple,
+    interval_point,
+    interval_lower,
+    interval_upper,
+    bignum_min,
+    bignum_max,
+    interval_add,
+    interval_subtract,
+    interval_multiply,
+    interval_square,
+    interval_divide_corners,
+    interval_divide,
+    interval_sqrt;
 
 defunit digits "digits";
 
@@ -117,3 +135,172 @@ doc bignum_compare
 
 declare_primitive bignum_compare(x, y) ::
     (BigNum, BigNum) -> 1;
+
+# ----------------------------------------------------------------------------
+
+doc bignum_round
+    "Returns the integer rounded according to the context";
+
+declare_primitive bignum_round(x, context) ::
+    (BigNum, BigNumContext) -> BigNum;
+
+# ----------------------------------------------------------------------------
+
+doc bignum_set_scale
+    "Returns a bignumber with the given scale and rounding mode";
+
+declare_primitive bignum_set_scale(x, scale, mode) ::
+    (BigNum, digits, String) -> BigNum;
+
+        
+# ------------------------------------------------------------------------------
+# Conversion to and from a list
+# ------------------------------------------------------------------------------
+
+deftype BigNumInterval() = Tuple(BigNum, BigNum);
+
+declare make_interval ::
+    (BigNum, BigNum) -> BigNumInterval;
+
+define make_interval(lower, upper) =
+    tuple(lower, upper);
+
+declare interval_tuple ::
+    (BigNumInterval) -> Tuple(BigNum, BigNum);
+
+define interval_tuple(interval) =
+    interval;
+
+declare interval_point ::
+    (BigNum) -> BigNumInterval;
+
+define interval_point(x) =
+    tuple(x, x);
+
+declare interval_lower ::
+    (BigNumInterval) -> BigNum;
+
+define interval_lower(x) =
+    let (lo, _) = x in lo end;
+
+declare interval_upper ::
+    (BigNumInterval) -> BigNum;
+
+define interval_upper(x) =
+    let (_, hi) = x in hi end;
+
+declare bignum_min ::
+    (BigNum, BigNum) -> BigNum;
+
+define bignum_min(x, y) =
+    if bignum_compare(x, y) <= 0 then x else y end;
+
+declare bignum_max ::
+    (BigNum, BigNum) -> BigNum;
+
+define bignum_max(x, y) =
+    if bignum_compare(x, y) >= 0 then x else y end;
+
+declare interval_add ::
+    (BigNumInterval, BigNumInterval) -> BigNumInterval;
+
+define interval_add(x, y) =
+    let (xlo, xhi) = x in
+    let (ylo, yhi) = y in
+        tuple(bignum_add(xlo, ylo), bignum_add(xhi, yhi))
+    end end;
+
+declare interval_subtract ::
+    (BigNumInterval, BigNumInterval) -> BigNumInterval;
+
+define interval_subtract(x, y) =
+    let (xlo, xhi) = x in
+    let (ylo, yhi) = y in
+        tuple(bignum_subtract(xlo, yhi), bignum_subtract(xhi, ylo))
+    end end;
+
+declare interval_multiply ::
+    (BigNumInterval, BigNumInterval) -> BigNumInterval;
+
+define interval_multiply(x, y) =
+    let (xlo, xhi) = x in
+    let (ylo, yhi) = y in
+    begin
+        p1 := bignum_multiply(xlo, ylo);
+        p2 := bignum_multiply(xlo, yhi);
+        p3 := bignum_multiply(xhi, ylo);
+        p4 := bignum_multiply(xhi, yhi);
+        return tuple(
+            bignum_min(bignum_min(p1, p2), bignum_min(p3, p4)),
+            bignum_max(bignum_max(p1, p2), bignum_max(p3, p4)));
+    end
+    end end;
+
+declare interval_square ::
+    (BigNumInterval) -> BigNumInterval;
+
+define interval_square(x) =
+    let (lo, hi) = x in
+    begin
+        zero := make_bignum("0");
+        lo_sq := bignum_multiply(lo, lo);
+        hi_sq := bignum_multiply(hi, hi);
+    return if bignum_compare(lo, zero) <= 0 and bignum_compare(hi, zero) >= 0 then
+            tuple(zero, bignum_max(lo_sq, hi_sq))
+    else
+        tuple(bignum_min(lo_sq, hi_sq), bignum_max(lo_sq, hi_sq))
+    end;
+    end end;
+
+declare interval_divide_corners ::
+    (BigNumInterval, BigNumInterval, BigNumContext, BigNumContext) ->
+        BigNumInterval;
+
+define interval_divide_corners(x, y, down, up) =
+    let (xlo, xhi) = x in
+    let (ylo, yhi) = y in
+    begin
+        q1lo := bignum_divide(xlo, ylo, down);
+        q2lo := bignum_divide(xlo, yhi, down);
+        q3lo := bignum_divide(xhi, ylo, down);
+        q4lo := bignum_divide(xhi, yhi, down);
+        q1hi := bignum_divide(xlo, ylo, up);
+        q2hi := bignum_divide(xlo, yhi, up);
+        q3hi := bignum_divide(xhi, ylo, up);
+        q4hi := bignum_divide(xhi, yhi, up);
+        return tuple(
+            bignum_min(bignum_min(q1lo, q2lo), bignum_min(q3lo, q4lo)),
+            bignum_max(bignum_max(q1hi, q2hi), bignum_max(q3hi, q4hi)));
+    end
+    end end;
+
+declare interval_divide ::
+    (BigNumInterval, BigNumInterval, BigNumContext, BigNumContext) ->
+        BigNumInterval;
+
+define interval_divide(x, y, down, up) =
+    let (ylo, yhi) = y in
+    begin
+        zero := make_bignum("0");
+        return if bignum_compare(ylo, zero) <= 0 and bignum_compare(yhi, zero) >= 0 then
+            error("Cannot divide by an interval containing zero")
+        else
+            interval_divide_corners(x, y, down, up)
+        end;
+    end
+    end;
+
+declare interval_sqrt ::
+    (BigNumInterval, BigNumContext, BigNumContext) -> BigNumInterval;
+
+define interval_sqrt(x, down, up) =
+    let (lo, hi) = x in
+    begin
+        zero := make_bignum("0");
+        return if bignum_compare(lo, zero) < 0 then
+            error("Cannot take the square root of an interval containing negative values")
+        else
+            tuple(bignum_sqrt(lo, down), bignum_sqrt(hi, up))
+        end;
+    end
+    end;
