@@ -29,7 +29,10 @@ define bignum_suites = [
     bignum_add_suite,
     bignum_subtract_suite,
     bignum_multiply_suite,
-    bignum_sqrt_suite
+    bignum_divide_suite,
+    bignum_sqrt_suite,
+    bignum_round_suite,
+    bignum_set_scale_suite
 ];
 
 run_test_suites(bignum_suites);
@@ -114,14 +117,20 @@ define bignum_multiply_suite = test_suite("bignum_multiply", [
 # ------------------------------------------------------------------------------
 
 define bignum_divide_suite = test_suite("bignum_divide", [
-    test("should give for ", () ->
+    test("should give 1 when dividing 12345.6789by 12345.6789 ", () ->
         bignum_divide(
             make_bignum("12345.6789"),
             make_bignum("12345.6789"),
             make_bignum_context(10*|digits|)) = 
-        make_bignum("152415787.50190521"))
+        make_bignum("1")),
+        
+    test("should give for ", () ->
+        bignum_divide(
+            make_bignum("6789.12345"),
+            make_bignum("12345.6789"),
+            make_bignum_context(25*|digits|)) = 
+        make_bignum("0.5499190044542629405337928"))
 ]);
-
 
 # ------------------------------------------------------------------------------
 
@@ -152,3 +161,72 @@ bignum_multiply(
             make_bignum("12345.6789"));
 
 bignum_sqrt(make_bignum("2"), make_bignum_context(2*|digits|));
+
+
+# ------------------------------------------------------------------------------
+
+define bignum_round_suite = test_suite("bignum_round", [
+    test("should round 123.456789 to  ", () ->
+        bignum_round(
+            make_bignum("123.456789"),
+            make_bignum_context(5*|digits|)) = 
+        make_bignum("123.46")),
+
+    test("should round 0.0000456789 to  ", () ->
+        bignum_round(
+            make_bignum("0.0000456789"),
+            make_bignum_context(3*|digits|)) = 
+        make_bignum("0.0000457")),
+
+    test("should round 0.0000456789 to  ", () ->
+        bignum_round(
+            make_bignum("0.0000456789"),
+            set_rounding_mode("down", make_bignum_context(3*|digits|))) = 
+        make_bignum("0.0000456"))
+]);
+
+# ------------------------------------------------------------------------------
+
+define bignum_set_scale_suite = test_suite("bignum_set_scale", [
+    test("should give for ", () ->
+        bignum_set_scale(
+            make_bignum("123.456789"),
+            5*|digits|,
+            "half_up") = 
+        make_bignum("123.45679")),
+
+    test("should give for ", () ->
+        bignum_set_scale(
+            make_bignum("123.456789"),
+            5*|digits|,
+            "half_down") = 
+        make_bignum("123.45679")),
+
+    test("should give for ", () ->
+        bignum_set_scale(
+            make_bignum("0.0000456789"),
+            5*|digits|,
+            "half_down") = 
+        make_bignum("0.00005")),
+
+    test("should give for ", () ->
+        bignum_set_scale(
+            make_bignum("0.0000456789"),
+            5*|digits|,
+            "half_up") = 
+        make_bignum("0.00005")),
+
+    test("should give for ", () ->
+        bignum_set_scale(
+            make_bignum("0.0000456789"),
+            5*|digits|,
+            "down") = 
+        make_bignum("0.00004")),
+
+    test("should give for ", () ->
+        bignum_set_scale(
+            make_bignum("0.0000456789"),
+            5*|digits|,
+            "up") = 
+        make_bignum("0.00005"))
+]);
