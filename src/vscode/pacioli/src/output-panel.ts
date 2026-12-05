@@ -31,12 +31,16 @@ import {
 } from "vscode";
 
 const MAX_OUTPUT_LENGTH = 250_000;
+const OUTPUT_FLUSH_INTERVAL = 100;
 
 export class PacioliOutputPanel implements Disposable {
   private panel?: WebviewPanel;
   private panelDisposables: Disposable[] = [];
   private output = "";
   private status = "Ready";
+  private pendingOutput = "";
+  private pendingSnapshot = false;
+  private outputFlushTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private readonly onStop: () => void) {}
 
@@ -51,17 +55,28 @@ export class PacioliOutputPanel implements Disposable {
 
   clear(): void {
     this.output = "";
+    this.pendingOutput = "";
+    this.pendingSnapshot = false;
+    this.clearOutputFlushTimer();
     this.post({ type: "clear" });
   }
 
   append(text: string): void {
     const combined = this.output + text;
     this.output = combined.slice(-MAX_OUTPUT_LENGTH);
-    this.post(
-      combined.length > MAX_OUTPUT_LENGTH
-        ? { type: "snapshot", output: this.output, status: this.status }
-        : { type: "append", text },
-    );
+    if (combined.length > MAX_OUTPUT_LENGTH) {
+      this.pendingSnapshot = true;
+      this.pendingOutput = "";
+    } else if (!this.pendingSnapshot) {
+      this.pendingOutput += text;
+    }
+
+    if (!this.outputFlushTimer) {
+      this.outputFlushTimer = setTimeout(
+        () => this.flushOutput(),
+        OUTPUT_FLUSH_INTERVAL,
+      );
+    }
   }
 
   setStatus(status: string): void {
@@ -72,6 +87,9 @@ export class PacioliOutputPanel implements Disposable {
   dispose(): void {
     const panel = this.panel;
     this.panel = undefined;
+    this.clearOutputFlushTimer();
+    this.pendingOutput = "";
+    this.pendingSnapshot = false;
     this.clearPanelDisposables();
     panel?.dispose();
   }
@@ -94,6 +112,9 @@ export class PacioliOutputPanel implements Disposable {
     this.panelDisposables.push(
       panel.webview.onDidReceiveMessage((message: { type?: string }) => {
         if (message.type === "ready") {
+          this.clearOutputFlushTimer();
+          this.pendingOutput = "";
+          this.pendingSnapshot = false;
           panel.webview.postMessage({
             type: "snapshot",
             output: this.output,
@@ -116,6 +137,29 @@ export class PacioliOutputPanel implements Disposable {
 
   private post(message: object): void {
     this.panel?.webview.postMessage(message);
+  }
+
+  private flushOutput(): void {
+    this.outputFlushTimer = undefined;
+    if (!this.panel || !this.pendingOutput) {
+      this.pendingOutput = "";
+      this.pendingSnapshot = false;
+      return;
+    }
+
+    const message = this.pendingSnapshot
+      ? { type: "snapshot", output: this.output, status: this.status }
+      : { type: "append", text: this.pendingOutput };
+    this.pendingOutput = "";
+    this.pendingSnapshot = false;
+    this.post(message);
+  }
+
+  private clearOutputFlushTimer(): void {
+    if (this.outputFlushTimer) {
+      clearTimeout(this.outputFlushTimer);
+      this.outputFlushTimer = undefined;
+    }
   }
 
   private viewColumn(): ViewColumn {

@@ -81,9 +81,28 @@ export function activate(context: ExtensionContext) {
   // The commandId parameter must match the command field in package.json
 
   let runningProcess: ChildProcess | undefined;
-  const outputPanel = new PacioliOutputPanel(() => {
-    runningProcess?.kill();
-  });
+  const outputPanel = new PacioliOutputPanel(() => stopRunningProcess());
+  function stopRunningProcess() {
+    const child = runningProcess;
+    if (!child) {
+      outputPanel.append("\nNo Pacioli process is running.\n");
+      return false;
+    }
+
+    const sent = child.kill("SIGTERM");
+
+    if (sent) {
+      outputPanel.setStatus("Stopping");
+    } else {
+      outputPanel.append(
+        `\nkill("SIGTERM") for Pacioli process ${
+          child.pid ?? "with unknown PID"
+        } returned ${sent}\n`,
+      );
+      outputPanel.setStatus("Kill failed");
+    }
+    return sent;
+  }
   context.subscriptions.push(outputPanel);
 
   const runPacioliCommand = async (
@@ -92,7 +111,9 @@ export function activate(context: ExtensionContext) {
   ) => {
     const file = resource ?? window.activeTextEditor?.document.uri;
     if (!file || file.scheme !== "file") {
-      window.showErrorMessage("Open a Pacioli file before running this command.");
+      window.showErrorMessage(
+        "Open a Pacioli file before running this command.",
+      );
       return;
     }
 
@@ -100,7 +121,9 @@ export function activate(context: ExtensionContext) {
       await outputPanel.reveal();
     }
 
-    runningProcess?.kill();
+    if (runningProcess) {
+      stopRunningProcess();
+    }
     const description =
       menuCommand.command === "compile"
         ? `compile to ${menuCommand.target}`
@@ -140,14 +163,21 @@ export function activate(context: ExtensionContext) {
         return;
       }
       runningProcess = undefined;
-      outputPanel.append(`\nFailed to start Pacioli: ${error.message}\n`);
-      outputPanel.setStatus("Failed to start");
+      outputPanel.append(`\nPacioli process error: ${error.message}\n`);
+      outputPanel.setStatus("Process error");
     });
-    child.on("close", (code, signal) => {
+    child.on("exit", (code, signal) => {
       if (runningProcess !== child) {
         return;
       }
-      runningProcess = undefined;
+
+      if (code !== 0) {
+        outputPanel.append(
+          `\nPacioli process ${child.pid ?? "with unknown PID"} exited: ${
+            signal ? `signal ${signal}` : `code ${code}`
+          }\n`,
+        );
+      }
       outputPanel.setStatus(
         signal
           ? `Stopped (${signal})`
@@ -155,6 +185,11 @@ export function activate(context: ExtensionContext) {
             ? "Finished successfully"
             : `Finished with exit code ${code}`,
       );
+    });
+    child.on("close", () => {
+      if (runningProcess === child) {
+        runningProcess = undefined;
+      }
     });
   };
 
@@ -170,7 +205,11 @@ export function activate(context: ExtensionContext) {
   );
 
   context.subscriptions.push({
-    dispose: () => runningProcess?.kill(),
+    dispose: () => {
+      if (runningProcess) {
+        stopRunningProcess();
+      }
+    },
   });
 
   let channel = window.createOutputChannel("Pacioli Language Client");
