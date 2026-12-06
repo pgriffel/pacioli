@@ -583,7 +583,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                     break;
                 }
                 case "equal": {
-                    writeOperation(node.arguments, "=", 4, prec);
+                    writeOperation(node.arguments, "==", 4, prec);
                     break;
                 }
                 case "less": {
@@ -603,7 +603,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                     break;
                 }
                 case "not_equal": {
-                    writeOperation(node.arguments, "≠", 4, prec);
+                    writeOperation(node.arguments, "!=", 4, prec);
                     break;
                 }
                 case "scale": {
@@ -771,7 +771,18 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
     @Override
     public void visit(IfStatementNode node) {
-        out.write("-- TODO: IfStatementNode node");
+        mark();
+        format("if ");
+        node.test.accept(this);
+        write(" then");
+        newlineUp();
+        node.positive.accept(this);
+        newlineDown();
+        write(" else");
+        newlineUp();
+        node.negative.accept(this);
+        newlineDown();
+        unmark();
     }
 
     @Override
@@ -1012,12 +1023,14 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     @Override
     public void visit(ForNode node) {
         mark();
-        out.write("List.map (fun ");
+        out.write("for ");
         out.write(prefix + safeIdentifierName(node.var));
-        out.write(" => ");
-        node.body.accept(this);
-        out.write(") ");
+        out.write(" in ");
         node.items.accept(this);
+        out.write(" do ");
+        newlineUp();
+        node.body.accept(this);
+        newlineDown();
         unmark();
     }
 
