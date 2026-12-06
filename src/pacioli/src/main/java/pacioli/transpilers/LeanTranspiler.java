@@ -893,6 +893,9 @@ public class LeanTranspiler implements SymbolTableVisitor {
                 let (x, base) := args
                 fun _ _ => Real.log (x 0 0) / Real.log (base 0 0)
 
+            noncomputable def _skip (_ : Unit) :=
+                ()
+
             """;
 
     @Override

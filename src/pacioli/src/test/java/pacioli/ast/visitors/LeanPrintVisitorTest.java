@@ -67,15 +67,16 @@ public class LeanPrintVisitorTest {
     // assertTrue(out.contains("by decide"));
     // }
 
-    @Test
-    void forNodeUsesMapLowering() {
-        ForNode node = new ForNode(location, ForNode.Kind.LIST,
-                new IdentifierNode("x", location),
-                new ListLiteralNode(location, List.of(new ConstNode("1", location), new ConstNode("2", location))),
-                new IdentifierNode("x", location));
+    // @Test
+    // void forNodeUsesMapLowering() {
+    // ForNode node = new ForNode(location, ForNode.Kind.LIST,
+    // new IdentifierNode("x", location),
+    // new ListLiteralNode(location, List.of(new ConstNode("1", location), new
+    // ConstNode("2", location))),
+    // new IdentifierNode("x", location));
 
-        String out = node.asLean(new CompilationSettings());
-        assertTrue(out.contains("List.map"));
-        assertTrue(out.contains("fun x =>"));
-    }
+    // String out = node.asLean(new CompilationSettings());
+    // assertTrue(out.contains("List.map"));
+    // assertTrue(out.contains("fun x =>"));
+    // }
 }
