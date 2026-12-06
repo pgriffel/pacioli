@@ -858,6 +858,40 @@ public class LeanTranspiler implements SymbolTableVisitor {
                 (List.finRange m).all fun i =>
                     (List.finRange n).all fun j =>
                         A i j = 0
+            noncomputable def string_length (str : String) : Mat 1 1 :=
+                fun _ _ => str.length
+
+            noncomputable def char_at (args : String × Mat 1 1) : String :=
+                let (str, index) := args
+                let i := ⌊index 0 0⌋₊
+                match str.toList[i]? with
+                | some ch => String.singleton ch
+                | none => error "String index out of bounds"
+
+            noncomputable def max (args : Mat 1 1 × Mat 1 1) : Mat 1 1 :=
+                let (x, y) := args
+                if x 0 0 ≥ y 0 0 then x else y
+
+            noncomputable def ceiling (x : Mat 1 1) : Mat 1 1 :=
+                fun _ _ => ⌈x 0 0⌉
+
+            noncomputable def nothing {t : Type} (_ : Unit) : Maybe t :=
+                .nothing
+
+            noncomputable def just {t : Type} (x : t) : Maybe t :=
+                .just x
+
+
+            noncomputable def mod (args : Mat 1 1 × Mat 1 1) : Mat 1 1 :=
+                let (x, y) := args
+                if y 0 0 = 0 then
+                    error "Modulo by zero"
+                else
+                    fun _ _ => x 0 0 - y 0 0 * ⌊x 0 0 / y 0 0⌋
+
+            noncomputable def log (args : Mat 1 1 × Mat 1 1) : Mat 1 1 :=
+                let (x, base) := args
+                fun _ _ => Real.log (x 0 0) / Real.log (base 0 0)
 
             """;
 
