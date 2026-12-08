@@ -22,13 +22,18 @@
 
 package pacioli.ast.expression;
 
+import java.util.Arrays;
 import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.sugar.LetTupleBindingNode;
+import pacioli.ast.visitors.DesugarVisitor;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.SymbolTable;
+import pacioli.symboltable.info.TypeInfo;
 import pacioli.symboltable.info.ValueInfo;
 
 public class LetNode extends AbstractNode implements ExpressionNode {
@@ -66,6 +71,25 @@ public class LetNode extends AbstractNode implements ExpressionNode {
             fun.table = this.table;
 
             return new ApplicationNode(fun, List.of(bnd.value), location());
+        } else if (this.binding instanceof LetTupleBindingNode tup) {
+            ExpressionNode fun = new LambdaNode(DesugarVisitor.freshUnderscores(DesugarVisitor.idNames(tup.vars)),
+                    this.body, tup.location());
+
+            var values = new SymbolTable<ValueInfo>(this.table);
+            var types = new SymbolTable<TypeInfo>();
+
+            // Remember the current PacioliTable for lowering later
+            var table = PacioliTable.initial(this.location().file(), values, types);
+
+            var app = new ApplicationNode(
+                    new IdentifierNode("apply", tup.location().collapse()),
+                    Arrays.asList(fun, tup.value),
+                    tup.location());
+
+            app.resolve(table);
+
+            return app;
+
         } else {
             throw new RuntimeException("Let binding node is not desugared");
         }

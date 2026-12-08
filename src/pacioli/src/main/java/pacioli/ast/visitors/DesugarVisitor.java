@@ -32,7 +32,6 @@ import pacioli.ast.definition.Declaration;
 import pacioli.ast.definition.Definition;
 import pacioli.ast.definition.MultiDeclaration;
 import pacioli.ast.expression.ApplicationNode;
-import pacioli.ast.expression.BranchNode;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdListNode;
 import pacioli.ast.expression.IdentifierNode;
@@ -40,15 +39,10 @@ import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.expression.LetBindingNode;
 import pacioli.ast.expression.LetNode;
 import pacioli.ast.sugar.ComprehensionNode;
-import pacioli.ast.sugar.ComprehensionNode.AssignmentClause;
-import pacioli.ast.sugar.ComprehensionNode.Clause;
-import pacioli.ast.sugar.ComprehensionNode.FilterClause;
-import pacioli.ast.sugar.ComprehensionNode.TupleAssignmentClause;
 import pacioli.ast.sugar.ExponentNode;
 import pacioli.ast.sugar.LetFunctionBindingNode;
 import pacioli.ast.sugar.LetTupleBindingNode;
 import pacioli.ast.sugar.RecordDefinition;
-import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 
 /**
@@ -111,12 +105,25 @@ public class DesugarVisitor extends IdentityTransformation {
         ExpressionNode desugaredBody = (ExpressionNode) nodeAccept(node.body);
 
         if (node.binding instanceof LetTupleBindingNode tup) {
-            ExpressionNode fun = new LambdaNode(freshUnderscores(idNames(tup.vars)), desugaredBody, tup.location());
+            boolean DESUGAR_LET_TUPLE_BINDING = false;
 
-            returnNode(new ApplicationNode(
-                    new IdentifierNode("apply", tup.location().collapse()),
-                    Arrays.asList(fun, expAccept(tup.value)),
-                    tup.location()));
+            if (DESUGAR_LET_TUPLE_BINDING) {
+                ExpressionNode fun = new LambdaNode(freshUnderscores(idNames(tup.vars)), desugaredBody, tup.location());
+
+                returnNode(new ApplicationNode(
+                        new IdentifierNode("apply", tup.location().collapse()),
+                        Arrays.asList(fun, expAccept(tup.value)),
+                        tup.location()));
+            } else {
+                var vars = freshUnderscores2(tup.vars);
+
+                LetTupleBindingNode desugaredBinding = new LetTupleBindingNode(
+                        tup.location(),
+                        vars,
+                        (ExpressionNode) nodeAccept(tup.value));
+
+                returnNode(new LetNode(desugaredBinding, desugaredBody, node.location()));
+            }
 
         } else if (node.binding instanceof LetFunctionBindingNode nd) {
             List<String> eArgs = freshUnderscores(idNames(nd.args)); // remove fresh underscors
@@ -145,6 +152,18 @@ public class DesugarVisitor extends IdentityTransformation {
         for (String name : names) {
             if (name.equals("_")) {
                 fresh.add(freshUnderscore());
+            } else {
+                fresh.add(name);
+            }
+        }
+        return fresh;
+    }
+
+    private static List<IdentifierNode> freshUnderscores2(List<IdentifierNode> names) {
+        List<IdentifierNode> fresh = new ArrayList<IdentifierNode>();
+        for (IdentifierNode name : names) {
+            if (name.name().equals("_")) {
+                fresh.add(name.rename(freshUnderscore()));
             } else {
                 fresh.add(name);
             }
