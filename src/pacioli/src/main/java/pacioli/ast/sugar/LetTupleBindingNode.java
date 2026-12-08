@@ -48,7 +48,7 @@ public class LetTupleBindingNode extends AbstractNode implements ExpressionNode,
         visitor.visit(this);
     }
 
-    public Node transform(ExpressionNode value) {
+    public LetTupleBindingNode transform(ExpressionNode value) {
         return new LetTupleBindingNode(location(), vars, value);
     }
 

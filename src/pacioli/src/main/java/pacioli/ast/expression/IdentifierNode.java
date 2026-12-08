@@ -83,6 +83,10 @@ public class IdentifierNode extends AbstractNode implements ExpressionNode {
         return this.name.equals("_") ? new IdentifierNode("_" + counter++, kind, this.location()) : this;
     }
 
+    public IdentifierNode rename(String name) {
+        return new IdentifierNode(name, this.kind, this.location());
+    }
+
     public Optional<Kind> kind() {
         return Optional.ofNullable(this.kind);
     }

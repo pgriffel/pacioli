@@ -603,86 +603,148 @@ public class TypeInference extends IdentityVisitor {
 
     @Override
     public void visit(LetNode node) {
+        if (node.binding instanceof LetBindingNode) {
 
-        Set<Var> freeVars = new HashSet<Var>();
+            Set<Var> freeVars = new HashSet<Var>();
 
-        for (ValueInfo inf : Node.freeVars(node, node.table)) {
-            if (inf.isMonomorphic()) {
-                TypeObject varType = inf.inferredType().get();
-                // This assert fails for web_components.pacioli. Was this error introduced
-                // when lowering was added? Was there a change in desugaring for LetNodes?
-                // assert (varType instanceof TypeVar);
-                // freeVars.add((TypeVar) varType);
+            for (ValueInfo inf : Node.freeVars(node, node.table)) {
+                if (inf.isMonomorphic()) {
+                    TypeObject varType = inf.inferredType().get();
+                    // This assert fails for web_components.pacioli. Was this error introduced
+                    // when lowering was added? Was there a change in desugaring for LetNodes?
+                    // assert (varType instanceof TypeVar);
+                    // freeVars.add((TypeVar) varType);
 
-                // To see where it goes wrong
-                // if (!(varType instanceof TypeVar)) {
-                // throw new PacioliException(inf.location(), "not a typevar: %s :: %s",
-                // inf.name(),
-                // inf.inferredType().get().pretty());
-                // }
+                    // To see where it goes wrong
+                    // if (!(varType instanceof TypeVar)) {
+                    // throw new PacioliException(inf.location(), "not a typevar: %s :: %s",
+                    // inf.name(),
+                    // inf.inferredType().get().pretty());
+                    // }
 
-                // Hack to avoid the assert. TODO: check that it is safe to do this!!!
-                if (varType instanceof TypeVar) {
-                    freeVars.add((TypeVar) varType);
+                    // Hack to avoid the assert. TODO: check that it is safe to do this!!!
+                    if (varType instanceof TypeVar) {
+                        freeVars.add((TypeVar) varType);
+                    }
                 }
             }
-        }
 
-        // This typing collects the constraints from the bindings
-        TypeObject tmpType = new TypeVar();
-        Typing tmpTyping = new Typing(tmpType);
+            // This typing collects the constraints from the bindings
+            TypeObject tmpType = new TypeVar();
+            Typing tmpTyping = new Typing(tmpType);
 
-        List<String> vars = new ArrayList<String>();
+            List<String> vars = new ArrayList<String>();
 
-        // Fill the types in the symbol table before the body's type
-        // is inferred to make the variable types available.
-        assert (node.binding instanceof LetBindingNode);
-        LetBindingNode letBinding = (LetBindingNode) node.binding;
-        vars.add(letBinding.var);
-        Typing bindingTyping = typingAccept(letBinding);
-        tmpTyping.addConstraintsAndAssumptions(bindingTyping);
-        ValueInfo binfo = node.table.lookup(letBinding.var);
-        binfo.setinferredType(bindingTyping.type());
+            // Fill the types in the symbol table before the body's type
+            // is inferred to make the variable types available.
+            // assert (node.binding instanceof LetBindingNode);
 
-        // Infer the body's typing
-        Typing bodyTyping = typingAccept(node.body);
+            LetBindingNode letBinding = (LetBindingNode) node.binding;
+            vars.add(letBinding.var);
+            Typing bindingTyping = typingAccept(letBinding.value);
+            tmpTyping.addConstraintsAndAssumptions(bindingTyping);
+            ValueInfo binfo = node.table.lookup(letBinding.var);
+            binfo.setinferredType(bindingTyping.type());
 
-        Typing resultTyping = new Typing(bodyTyping.type());
+            // Infer the body's typing
+            Typing bodyTyping = typingAccept(node.body);
 
-        // Could also add a constraint that resultType equals bodyType. See
-        // what gives better debug messages.
-        resultTyping.addConstraintsAndAssumptions(tmpTyping);
-        resultTyping.addConstraints(bodyTyping);
+            Typing resultTyping = new Typing(bodyTyping.type());
 
-        for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.table.lookup(name);
-            if (vars.contains(name)) {
-                for (TypeVar var : bodyTyping.assumptions(name)) {
-                    resultTyping.addInstanceConstraint(var, info.localType(), freeVars,
-                            String.format("During type inference in %s\nLet var %s must have the proper type",
-                                    node.sourceDescription(),
-                                    name),
-                            node.location());
-                }
-            } else {
-                for (TypeVar var : bodyTyping.assumptions(name)) {
-                    resultTyping.addAssumption(name, var);
+            // Could also add a constraint that resultType equals bodyType. See
+            // what gives better debug messages.
+            resultTyping.addConstraintsAndAssumptions(tmpTyping);
+            resultTyping.addConstraints(bodyTyping);
+
+            for (String name : bodyTyping.assumedNames()) {
+                ValueInfo info = node.table.lookup(name);
+                if (vars.contains(name)) {
+                    for (TypeVar var : bodyTyping.assumptions(name)) {
+                        resultTyping.addInstanceConstraint(var, info.localType(), freeVars,
+                                String.format("During type inference in %s\nLet var %s must have the proper type",
+                                        node.sourceDescription(),
+                                        name),
+                                node.location());
+                    }
+                } else {
+                    for (TypeVar var : bodyTyping.assumptions(name)) {
+                        resultTyping.addAssumption(name, var);
+                    }
                 }
             }
-        }
 
-        returnNode(resultTyping);
+            returnNode(resultTyping);
+
+        } else if (node.binding instanceof LetTupleBindingNode letBinding) {
+
+            // A list for the argument types
+            List<TypeObject> argTypes = new ArrayList<TypeObject>();
+
+            for (IdentifierNode var : letBinding.vars) {
+                String varName = var.name();
+
+                // Create the type variable and add it to the list
+                String freshName = node.table.freshSymbolName();
+                TypeObject freshType = new TypeVar(freshName);
+                argTypes.add(freshType);
+
+                // Also store the type in the lambda's symbol table
+                ValueInfo info = node.table.lookup(varName);
+                if (info.inferredType().isPresent()) {
+                    System.out.println("hu");
+                }
+                info.setinferredType(freshType);
+
+            }
+
+            // Create a typing for the tuple
+            Typing bindingTyping = typingAccept(letBinding.value);
+
+            // Infer the body's typing
+            Typing typing = typingAccept(node.body);
+
+            typing.addConstraint(bindingTyping.type(), newTupleType(argTypes),
+                    String.format("During type inference in %s\nTuple vars must have the proper type",
+                            node.sourceDescription()),
+                    node.location());
+
+            typing.addConstraints(bindingTyping);
+
+            // Is this needed? Was copied from LambdaNode
+            // for (String name : typing.assumedNames()) {
+            // ValueInfo info = node.table.lookup(name);
+            // if (node.arguments.contains(name)) {
+            // for (TypeVar var : typing.assumptions(name)) {
+            // typing.addConstraint(var, info.localType(),
+            // String.format("During type inference in %s\nLambda var %s must have the
+            // proper type",
+            // node.sourceDescription(),
+            // name),
+            // node.location());
+            // }
+            // } else {
+            // for (TypeVar var : typing.assumptions(name)) {
+            // typing.addAssumption(name, var);
+            // }
+            // }
+            // }
+
+            returnNode(typing);
+        } else {
+            throw new RuntimeException("should be desugared");
+        }
     }
 
     @Override
     public void visit(LetBindingNode node) {
-        returnNode(typingAccept(node.value));
+        // returnNode(typingAccept(node.value));
+        throw new RuntimeException("not used");
     }
 
     @Override
     public void visit(LetTupleBindingNode node) {
-        node.value.accept(this);
-        throw new RuntimeException("todo");
+        // node.value.accept(this);
+        throw new RuntimeException("not used");
     }
 
     @Override
