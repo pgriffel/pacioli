@@ -256,9 +256,15 @@ public class IdentityVisitor implements Visitor {
 
     @Override
     public void visit(IfStatementNode node) {
-        node.test.accept(this);
-        node.positive.accept(this);
-        node.negative.accept(this);
+        node.getMainCase().condition().accept(this);
+        node.getMainCase().body().accept(this);
+
+        for (IfStatementNode.Case clause : node.getOtherCases()) {
+            clause.condition().accept(this);
+            clause.body().accept(this);
+        }
+
+        node.getDefault().ifPresent(def -> def.accept(this));
     }
 
     @Override

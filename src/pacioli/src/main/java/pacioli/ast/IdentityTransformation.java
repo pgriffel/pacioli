@@ -328,7 +328,23 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(IfStatementNode node) {
-        returnNode(new IfStatementNode(node, expAccept(node.test), expAccept(node.positive), expAccept(node.negative)));
+        var main = new IfStatementNode.Case(
+                expAccept(node.getMainCase().condition()),
+                (SequenceNode) expAccept(node.getMainCase().body()));
+
+        var clauses = node.getOtherCases().stream()
+                .map(clause -> new IfStatementNode.Case(
+                        expAccept(clause.condition()),
+                        (SequenceNode) expAccept(clause.body())))
+                .toList();
+
+        var def = node.getDefault().map(seq -> (SequenceNode) expAccept(seq));
+
+        if (def.isPresent()) {
+            returnNode(new IfStatementNode(node.location(), main, clauses, def.get()));
+        } else {
+            returnNode(new IfStatementNode(node.location(), main, clauses));
+        }
     }
 
     @Override

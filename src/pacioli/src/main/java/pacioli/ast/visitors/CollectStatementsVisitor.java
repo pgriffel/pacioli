@@ -106,8 +106,13 @@ public class CollectStatementsVisitor extends IdentityVisitor {
 
     @Override
     public void visit(IfStatementNode node) {
-        typeStack.peek().addAll(nodeAccept(node.positive));
-        typeStack.peek().addAll(nodeAccept(node.negative));
+        typeStack.peek().addAll(nodeAccept(node.getMainCase().body()));
+        for (var clause : node.getOtherCases()) {
+            typeStack.peek().addAll(nodeAccept(clause.body()));
+        }
+        if (node.getDefault().isPresent()) {
+            typeStack.peek().addAll(nodeAccept(node.getDefault().get()));
+        }
     }
 
     @Override

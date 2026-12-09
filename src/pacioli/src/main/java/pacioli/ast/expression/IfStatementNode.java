@@ -22,32 +22,80 @@
 
 package pacioli.ast.expression;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.compiler.Location;
 
 public class IfStatementNode extends AbstractNode implements ExpressionNode {
 
-    public final ExpressionNode test;
-    public final ExpressionNode positive;
-    public final ExpressionNode negative;
-
-    public IfStatementNode(Location loc, ExpressionNode test, ExpressionNode positive, ExpressionNode negative) {
-        super(loc);
-        this.test = test;
-        this.positive = positive;
-        this.negative = negative;
+    public record Case(ExpressionNode condition, SequenceNode body) {
     }
 
-    public IfStatementNode(IfStatementNode old, ExpressionNode test, ExpressionNode pos, ExpressionNode neg) {
-        super(old.location());
-        this.test = test;
-        this.positive = pos;
-        this.negative = neg;
+    private final Case mainCase;
+    private final List<Case> otherCases;
+    private final SequenceNode defaultCase; // can be null
+
+    public IfStatementNode(Location location, Case mainCase, List<Case> cases, SequenceNode defaultCase) {
+        super(location);
+        this.mainCase = mainCase;
+        this.otherCases = cases;
+        this.defaultCase = defaultCase;
+    }
+
+    public IfStatementNode(Location location, Case mainCase, List<Case> cases) {
+        super(location);
+        this.mainCase = mainCase;
+        this.otherCases = cases;
+        this.defaultCase = null;
+    }
+
+    public Case getMainCase() {
+        return mainCase;
+    }
+
+    public List<Case> getOtherCases() {
+        return otherCases;
+    }
+
+    public Optional<SequenceNode> getDefault() {
+        return Optional.ofNullable(defaultCase);
+    }
+
+    /**
+     * The default if it exists, otherwise an empty sequence.
+     */
+    public SequenceNode getDefaultSequence() {
+        return defaultCase == null
+                ? new SequenceNode(this.location(), new ArrayList<>())
+                : this.defaultCase;
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    /**
+     * A new IfStatementNode with the given clause as main clause. The main clause
+     * of this IfStatementNode becomes the first of the other clauses.
+     * 
+     * Used in the grammar.
+     */
+    public IfStatementNode pushCase(
+            Location location,
+            Case mainCase) {
+        List<Case> otherCases = new ArrayList<>();
+
+        otherCases.add(this.mainCase);
+
+        for (Case otherClause : this.otherCases) {
+            otherCases.add(otherClause);
+        }
+
+        return new IfStatementNode(location, mainCase, otherCases, this.defaultCase);
     }
 }

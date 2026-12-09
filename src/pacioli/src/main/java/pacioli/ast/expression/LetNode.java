@@ -32,9 +32,6 @@ import pacioli.ast.sugar.LetTupleBindingNode;
 import pacioli.ast.visitors.DesugarVisitor;
 import pacioli.compiler.Location;
 import pacioli.symboltable.PacioliTable;
-import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.info.TypeInfo;
-import pacioli.symboltable.info.ValueInfo;
 
 public class LetNode extends AbstractNode implements ExpressionNode {
 
@@ -44,7 +41,7 @@ public class LetNode extends AbstractNode implements ExpressionNode {
     public interface BindingNode extends Node {
     };
 
-    public SymbolTable<ValueInfo> table;
+    public PacioliTable table;
 
     public LetNode(BindingNode binding, ExpressionNode body, Location location) {
         super(location);
@@ -68,28 +65,22 @@ public class LetNode extends AbstractNode implements ExpressionNode {
         if (this.binding instanceof LetBindingNode bnd) {
 
             LambdaNode fun = new LambdaNode(List.of(bnd.var), body, body.location());
-            fun.table = this.table;
+            fun.table = this.table.values();
 
             return new ApplicationNode(fun, List.of(bnd.value), location());
-        } else if (this.binding instanceof LetTupleBindingNode tup) {
-            ExpressionNode fun = new LambdaNode(DesugarVisitor.freshUnderscores(DesugarVisitor.idNames(tup.vars)),
-                    this.body, tup.location());
+        } else if (this.binding instanceof LetTupleBindingNode tupleBinding) {
+            // Create a lambda with the tuple names as arguments the let node's body as body
+            List<String> vars = DesugarVisitor.freshUnderscores(DesugarVisitor.idNames(tupleBinding.vars));
+            var fun = new LambdaNode(vars, this.body, tupleBinding.location());
 
-            var values = new SymbolTable<ValueInfo>(this.table);
-            var types = new SymbolTable<TypeInfo>();
+            // Get a apply identifier. Resolve it if a table is available.
+            var apply = new IdentifierNode("apply", tupleBinding.location().collapse());
+            if (this.table != null) {
+                apply.resolve(this.table);
+            }
 
-            // Remember the current PacioliTable for lowering later
-            var table = PacioliTable.initial(this.location().file(), values, types);
-
-            var app = new ApplicationNode(
-                    new IdentifierNode("apply", tup.location().collapse()),
-                    Arrays.asList(fun, tup.value),
-                    tup.location());
-
-            app.resolve(table);
-
-            return app;
-
+            // return an application of the created lambda to the binding's value
+            return new ApplicationNode(apply, Arrays.asList(fun, tupleBinding.value), tupleBinding.location());
         } else {
             throw new RuntimeException("Let binding node is not desugared");
         }

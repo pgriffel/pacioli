@@ -692,25 +692,26 @@ public class ResolveVisitor extends IdentityVisitor {
     public void visit(LetNode node) {
 
         // Create the node's symbol table
-        node.table = new SymbolTable<ValueInfo>(valueTables.peek());
+        var table = new SymbolTable<ValueInfo>(valueTables.peek());
+        node.table = PacioliTable.initial(this.file, table, typeTables.peek());
 
         if (node.binding instanceof LetBindingNode binding) {
             binding.accept(this);
-            node.table.put(binding.var, localValueInfo(binding.var, node.location(), false));
+            table.put(binding.var, localValueInfo(binding.var, node.location(), false));
         } else if (node.binding instanceof LetTupleBindingNode binding) {
             binding.accept(this);
             for (IdentifierNode var : binding.vars) {
-                var.setInfo(putLocal(node.table, var.name(), var.location(), false));
+                var.setInfo(putLocal(table, var.name(), var.location(), false));
             }
         } else if (node.binding instanceof LetFunctionBindingNode binding) {
-            node.table.put(binding.name.name(), localValueInfo(binding.name.name(), node.location(), false));
+            table.put(binding.name.name(), localValueInfo(binding.name.name(), node.location(), false));
             binding.table = resolveLambdaBody(binding.args, binding.body);
         } else {
             throw new RuntimeException("Unexpected let binding");
         }
 
         // Push the symboltable on the stack and resolve the body
-        valueTables.push(node.table);
+        valueTables.push(table);
         node.body.accept(this);
         valueTables.pop();
     }

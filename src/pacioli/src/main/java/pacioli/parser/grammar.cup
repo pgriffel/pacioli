@@ -192,7 +192,8 @@ non terminal ProgramNode                              program;
 non terminal List<Node>                               includes;
 non terminal List<Definition>                         definitions;
 non terminal Definition                               definition;
-non terminal ExpressionNode                           expr, expr_no_id, if_tail, lettail, letrest, listlit, setlit, comprehension, statement, stm_if_tail;
+non terminal ExpressionNode                           expr, expr_no_id, if_tail, lettail, letrest, listlit, setlit, comprehension, statement;
+non terminal IfStatementNode                          stm_if_tail;
 non terminal List<ExpressionNode>                     exprs, exprlist, statements;
 non terminal IdentifierNode                           id, name;
 non terminal TypeIdentifierNode                       typeid, var;
@@ -617,16 +618,27 @@ statement ::=
   | FOR:f id:id from_for:l expr:e DO sequence:s END:n      {: RESULT = new ForNode(makeLoc(fxleft, nxright), l, id, e, s); :}
   | FOR:f idlist:ids from_for:l expr:e DO sequence:s END:n {: RESULT = new ForTupleNode(makeLoc(fxleft, nxright), l, ids, e, s); :}
 
-  | IF:i expr:e THEN sequence:s stm_if_tail:t       {: pacioli.compiler.Location loc = makeLoc(ixleft, txright);
-                                                       RESULT = new IfStatementNode(loc, e, s, t); :}
+  | IF:i expr:c THEN sequence:b stm_if_tail:t       {: var loc = makeLoc(ixleft, txright);
+                                                       var case = new IfStatementNode.Case(c, b);
+                                                       RESULT = t.pushCase(loc, case); :}
+  | IF:i expr:c THEN sequence:b END:e               {: var loc = makeLoc(ixleft, exright);
+                                                       var case = new IfStatementNode.Case(c, b);
+                                                       RESULT = new IfStatementNode(loc, case, new ArrayList<>()); :}
+  | IF:i expr:c THEN sequence:b ELSE sequence:d END:e         {: var loc = makeLoc(ixleft, exright);
+                                                                 var case = new IfStatementNode.Case(c, b);
+                                                                 RESULT = new IfStatementNode(loc, case, new ArrayList<>(), d); :}
  ;
 
 stm_if_tail ::= 
-   ELSEIF:l expr:e THEN sequence:s stm_if_tail:t    {: pacioli.compiler.Location loc = makeLoc(lxleft, txright);
-                                                       RESULT = new IfStatementNode(loc, e, s, t); :}
- | ELSE:l sequence:s END:e                          {: RESULT = s; :}
- | END:e                                            {: pacioli.compiler.Location loc = makeLoc(exleft, exright);
-                                                       RESULT = new ApplicationNode(new IdentifierNode("_skip", loc.collapse()), new ArrayList<ExpressionNode>(), loc); :}
+   ELSEIF:l expr:c THEN sequence:b stm_if_tail:t              {: var loc = makeLoc(lxleft, txright);
+                                                                 var case = new IfStatementNode.Case(c, b);
+                                                                 RESULT = t.pushCase(loc, case); :}
+ | ELSEIF:l expr:c THEN sequence:b END:e                      {: var loc = makeLoc(lxleft, exright);
+                                                                 var case = new IfStatementNode.Case(c, b);
+                                                                 RESULT = new IfStatementNode(loc, case, new ArrayList<>()); :}
+ | ELSEIF:l expr:c THEN sequence:b ELSE sequence:d END:e      {: var loc = makeLoc(lxleft, exright);
+                                                                 var case = new IfStatementNode.Case(c, b);
+                                                                 RESULT = new IfStatementNode(loc, case, new ArrayList<>(), d); :}
  ;
 
 from_for ::= 

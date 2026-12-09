@@ -239,12 +239,26 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     @Override
     public void visit(IfStatementNode node) {
         out.write("if(");
-        node.test.accept(this);
+        node.getMainCase().condition().accept(this);
         out.write(", ");
-        node.positive.accept(this);
+        node.getMainCase().body().accept(this);
         out.write(", ");
-        node.negative.accept(this);
-        out.write(")");
+
+        int n = 0;
+
+        for (IfStatementNode.Case clause : node.getOtherCases()) {
+            out.write("if(");
+            clause.condition().accept(this);
+            out.write(", ");
+            clause.body().accept(this);
+            out.write(", ");
+
+            n++;
+        }
+
+        node.getDefaultSequence().accept(this);
+
+        out.write(")".repeat(n + 1));
     }
 
     @Override
@@ -351,7 +365,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     public void visit(SequenceNode node) {
 
         if (node.items.isEmpty()) {
-            throw new RuntimeException("todo: MVM generator for empty sequence");
+            out.write("application(var(\"_base_system__skip\"))");
         } else {
             Integer n = node.items.size();
             out.mark();

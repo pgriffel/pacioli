@@ -44,11 +44,8 @@ import pacioli.ast.sugar.ComprehensionNode.TupleGeneratorClause;
 import pacioli.ast.sugar.ExponentNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
-import pacioli.symboltable.info.ValueInfo;
 import pacioli.types.Substitution;
 import pacioli.types.Typing;
-import pacioli.types.type.TypeObject;
-import pacioli.types.type.TypeVar;
 
 /**
  * Simplifies the AST by loweromg several language constructs to other
@@ -62,6 +59,11 @@ public class LoweringVisitor extends IdentityTransformation {
 
     // Global to capture newly introduced definitions
     private List<Definition> desugared = new ArrayList<>();
+
+    // TODO: push and pop when encountering nodes that set the table during
+    // resolve!? Then the tables are available to all nodes here.
+    // private Deque<SymbolTable<TypeInfo>> typeTables = new ArrayDeque<>();
+    // private Deque<SymbolTable<ValueInfo>> valueTables = new ArrayDeque<>();
 
     @Override
     public void visit(ProgramNode node) {
