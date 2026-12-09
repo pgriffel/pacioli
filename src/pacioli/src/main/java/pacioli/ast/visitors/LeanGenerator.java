@@ -709,12 +709,17 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             out.write(" ∨ ");
             node.negative.accept(this);
         } else {
+            out.mark();
             out.write("if ");
             node.test.accept(this);
             out.write(" then ");
+            out.newlineUp();
             node.positive.accept(this);
+            out.newlineDown();
             out.write(" else ");
+            out.newlineUp();
             node.negative.accept(this);
+            out.unmark();
         }
     }
 
@@ -771,18 +776,28 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
     @Override
     public void visit(IfStatementNode node) {
-        mark();
-        format("if ");
-        node.test.accept(this);
-        write(" then");
-        newlineUp();
-        node.positive.accept(this);
-        newlineDown();
-        write(" else");
-        newlineUp();
-        node.negative.accept(this);
-        newlineDown();
-        unmark();
+        out.write("if ");
+        node.getMainCase().condition().accept(this);
+        out.write(" then");
+        out.newlineUp();
+        node.getMainCase().body().accept(this);
+        out.newlineDown();
+
+        for (IfStatementNode.Case clause : node.getOtherCases()) {
+            out.write("else if ");
+            clause.condition().accept(this);
+            out.write(" then");
+            out.newlineUp();
+            clause.body().accept(this);
+            out.newlineDown();
+        }
+
+        if (node.getDefault().isPresent()) {
+            out.write("else");
+            out.newlineUp();
+            node.getDefault().get().accept(this);
+            out.newlineDown();
+        }
     }
 
     @Override
@@ -931,9 +946,20 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
     @Override
     public void visit(SequenceNode node) {
-        for (Node item : node.items) {
-            item.accept(this);
-            newline();
+        if (node.items.isEmpty()) {
+            out.write("()");
+        } else {
+            boolean first = true;
+
+            for (Node item : node.items) {
+                if (first) {
+                    first = false;
+                } else {
+                    newline();
+                }
+
+                item.accept(this);
+            }
         }
     }
 
@@ -957,10 +983,13 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             }
         }
 
-        write("(fun (");
-        write(String.join(" ", shadowed));
-        write(") => ");
-        newlineUp();
+        if (shadowed.size() > 0) {
+            write("(fun (");
+            write(String.join(" ", shadowed));
+            write(") => ");
+            newlineUp();
+        }
+
         write("Id.run do");
         newline();
 
@@ -978,9 +1007,11 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         newline();
 
         // Close the lambda application
-        write(") (");
-        write(String.join(", ", shadowed));
-        write(")");
+        if (shadowed.size() > 0) {
+            write(") (");
+            write(String.join(", ", shadowed));
+            write(")");
+        }
 
         unmark();
     }
@@ -1015,8 +1046,6 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         write(" do");
         newlineUp();
         node.body.accept(this);
-        newlineDown();
-        newline();
         unmark();
     }
 

@@ -414,17 +414,30 @@ public class PrintVisitor implements Visitor {
 
     @Override
     public void visit(IfStatementNode node) {
-        write("if ");
-        node.test.accept(this);
-        write(" then");
+        out.write("if ");
+        node.getMainCase().condition().accept(this);
+        out.write(" then");
         newlineUp();
-        node.positive.accept(this);
+        node.getMainCase().body().accept(this);
         newlineDown();
-        write(" else");
-        newlineUp();
-        node.negative.accept(this);
-        newlineDown();
-        write("end");
+
+        for (IfStatementNode.Case clause : node.getOtherCases()) {
+            out.write("else if ");
+            clause.condition().accept(this);
+            out.write(" then");
+            newlineUp();
+            clause.body().accept(this);
+            newlineDown();
+        }
+
+        if (node.getDefault().isPresent()) {
+            out.write("else");
+            newlineUp();
+            node.getDefault().get().accept(this);
+            newlineDown();
+        }
+
+        out.write("end");
     }
 
     @Override
@@ -772,7 +785,7 @@ public class PrintVisitor implements Visitor {
         if (node.binding instanceof LetBindingNode binding) {
             out.write(binding.var);
             if (printVariableTypes) {
-                write(node.table
+                write(node.table.values()
                         .lookup(binding.var)
                         .inferredType()
                         .map(x -> ": " + x.pretty())

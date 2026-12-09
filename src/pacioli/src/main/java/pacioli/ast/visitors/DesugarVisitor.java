@@ -147,7 +147,7 @@ public class DesugarVisitor extends IdentityTransformation {
     }
 
     // Copied from grammar.cup. TODO: solve this at one place
-    private static List<String> freshUnderscores(List<String> names) {
+    public static List<String> freshUnderscores(List<String> names) {
         List<String> fresh = new ArrayList<String>();
         for (String name : names) {
             if (name.equals("_")) {
@@ -177,7 +177,7 @@ public class DesugarVisitor extends IdentityTransformation {
 
     private static int counter = 0;
 
-    private static List<String> idNames(List<IdentifierNode> ids) {
+    public static List<String> idNames(List<IdentifierNode> ids) {
         List<String> names = new ArrayList<String>();
         for (IdentifierNode id : ids) {
             names.add(id.name());

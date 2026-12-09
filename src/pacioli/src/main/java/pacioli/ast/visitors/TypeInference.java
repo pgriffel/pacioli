@@ -385,31 +385,37 @@ public class TypeInference extends IdentityVisitor {
     @Override
     public void visit(IfStatementNode node) {
 
-        Typing testTyping = typingAccept(node.test);
-        Typing posTyping = typingAccept(node.positive);
-        Typing negTyping = typingAccept(node.negative);
+        // The typing to return
+        Typing typing = new Typing(newVoidType());
 
-        Typing typing = new Typing(posTyping.type());
+        // The main clause
+        addIfStatementConstraints(typing, node.getMainCase());
 
-        typing.addConstraintsAndAssumptions(testTyping);
-        typing.addConstraintsAndAssumptions(posTyping);
-        typing.addConstraintsAndAssumptions(negTyping);
-
-        TypeObject voidType = newVoidType();
-
-        typing.addConstraint(testTyping.type(), newBooleType(), String
-                .format("While infering the type of\n%s\nthe test of an if must be Boolean", node.sourceDescription()),
-                node.location());
-        typing.addConstraint(posTyping.type(), voidType,
-                String.format("While infering the type of\n%s\nthe then branche of an if must be a statement",
-                        node.sourceDescription()),
-                node.location());
-        typing.addConstraint(negTyping.type(), voidType,
-                String.format("While infering the type of\n%s\nthe else branche of an if must be a statement",
-                        node.sourceDescription()),
-                node.location());
+        for (IfStatementNode.Case ohterCase : node.getOtherCases()) {
+            addIfStatementConstraints(typing, ohterCase);
+        }
 
         returnNode(typing);
+    }
+
+    private void addIfStatementConstraints(Typing typing, IfStatementNode.Case ifCase) {
+        ExpressionNode condition = ifCase.condition();
+        SequenceNode body = ifCase.body();
+
+        Typing mainCondTyping = typingAccept(condition);
+        Typing mainBodyTyping = typingAccept(body);
+
+        typing.addConstraintsAndAssumptions(mainCondTyping);
+        typing.addConstraintsAndAssumptions(mainBodyTyping);
+
+        typing.addConstraint(mainCondTyping.type(), newBooleType(), String
+                .format("While infering the type of\n%s\nthe test of an if must be Boolean",
+                        condition.location().description()),
+                condition.location());
+        typing.addConstraint(mainBodyTyping.type(), newVoidType(),
+                String.format("While infering the type of\n%s\nthe then branche of an if must be a statement",
+                        body.sourceDescription()),
+                body.location());
     }
 
     @Override
@@ -607,7 +613,7 @@ public class TypeInference extends IdentityVisitor {
 
             Set<Var> freeVars = new HashSet<Var>();
 
-            for (ValueInfo inf : Node.freeVars(node, node.table)) {
+            for (ValueInfo inf : Node.freeVars(node, node.table.values())) {
                 if (inf.isMonomorphic()) {
                     TypeObject varType = inf.inferredType().get();
                     // This assert fails for web_components.pacioli. Was this error introduced
@@ -643,7 +649,7 @@ public class TypeInference extends IdentityVisitor {
             vars.add(letBinding.var);
             Typing bindingTyping = typingAccept(letBinding.value);
             tmpTyping.addConstraintsAndAssumptions(bindingTyping);
-            ValueInfo binfo = node.table.lookup(letBinding.var);
+            ValueInfo binfo = node.table.values().lookup(letBinding.var);
             binfo.setinferredType(bindingTyping.type());
 
             // Infer the body's typing
@@ -657,7 +663,7 @@ public class TypeInference extends IdentityVisitor {
             resultTyping.addConstraints(bodyTyping);
 
             for (String name : bodyTyping.assumedNames()) {
-                ValueInfo info = node.table.lookup(name);
+                ValueInfo info = node.table.values().lookup(name);
                 if (vars.contains(name)) {
                     for (TypeVar var : bodyTyping.assumptions(name)) {
                         resultTyping.addInstanceConstraint(var, info.localType(), freeVars,
@@ -684,12 +690,12 @@ public class TypeInference extends IdentityVisitor {
                 String varName = var.name();
 
                 // Create the type variable and add it to the list
-                String freshName = node.table.freshSymbolName();
+                String freshName = node.table.values().freshSymbolName();
                 TypeObject freshType = new TypeVar(freshName);
                 argTypes.add(freshType);
 
                 // Also store the type in the lambda's symbol table
-                ValueInfo info = node.table.lookup(varName);
+                ValueInfo info = node.table.values().lookup(varName);
                 if (info.inferredType().isPresent()) {
                     System.out.println("hu");
                 }

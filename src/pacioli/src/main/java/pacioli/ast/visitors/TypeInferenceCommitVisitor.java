@@ -71,13 +71,13 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
     public void visit(LetNode node) {
         if (node.table != null) {
             if (node.binding instanceof LetBindingNode letBinding) {
-                commit(node.table.lookup(letBinding.var));
+                commit(node.table.values().lookup(letBinding.var));
             } else if (node.binding instanceof LetTupleBindingNode letTupleBinding) {
                 for (var var : letTupleBinding.vars) {
-                    commit(node.table.lookup(var.name()));
+                    commit(node.table.values().lookup(var.name()));
                 }
             } else if (node.binding instanceof LetFunctionBindingNode letFunctionBinding) {
-                commit(node.table.lookup(letFunctionBinding.name.name()));
+                commit(node.table.values().lookup(letFunctionBinding.name.name()));
                 if (letFunctionBinding.table != null) {
                     for (var arg : letFunctionBinding.args) {
                         commit(letFunctionBinding.table.lookup(arg.name()));

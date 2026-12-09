@@ -163,19 +163,20 @@ public class PythonGenerator extends IdentityVisitor implements CodeGenerator {
 
     @Override
     public void visit(IfStatementNode node) {
-        out.write("if (");
-        node.test.accept(this);
-        out.write("): ");
-        out.newlineUp();
-        node.positive.accept(this);
-        out.write("");
-        out.newlineDown();
-        out.write("else:");
-        out.newlineUp();
-        node.negative.accept(this);
-        out.write("");
-        out.newlineDown();
-        // out.write("endif");
+        out.write("FIXME");
+        // out.write("if (");
+        // node.test.accept(this);
+        // out.write("): ");
+        // out.newlineUp();
+        // node.positive.accept(this);
+        // out.write("");
+        // out.newlineDown();
+        // out.write("else:");
+        // out.newlineUp();
+        // node.negative.accept(this);
+        // out.write("");
+        // out.newlineDown();
+        // // out.write("endif");
     }
 
     @Override

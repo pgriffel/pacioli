@@ -183,20 +183,30 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
 
     @Override
     public void visit(IfStatementNode node) {
-        out.mark();
         out.write("if (");
-        node.test.accept(this);
+        node.getMainCase().condition().accept(this);
         out.write(") {");
         out.newlineUp();
-        node.positive.accept(this);
+        node.getMainCase().body().accept(this);
         out.newlineDown();
-        out.write("} else {");
-        out.newlineUp();
-        node.negative.accept(this);
-        out.newlineDown();
+
+        for (IfStatementNode.Case clause : node.getOtherCases()) {
+            out.write("} else if (");
+            clause.condition().accept(this);
+            out.write(") {");
+            out.newlineUp();
+            clause.body().accept(this);
+            out.newlineDown();
+        }
+
+        if (node.getDefault().isPresent()) {
+            out.write("} else {");
+            out.newlineUp();
+            node.getDefault().get().accept(this);
+            out.newlineDown();
+        }
+
         out.write("}");
-        out.newline();
-        out.unmark();
     }
 
     @Override
