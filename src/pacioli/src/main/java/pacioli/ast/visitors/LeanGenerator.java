@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 
 import pacioli.ast.Node;
 import pacioli.ast.definition.IndexSetDefinition;
+import pacioli.ast.definition.Toplevel;
 import pacioli.ast.definition.TypeDefinition;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.ApplicationNode;
@@ -161,6 +162,14 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
+    public void visit(Toplevel node) {
+        out.newline();
+        out.write("#eval ");
+        node.body.accept(this);
+        out.newline();
+    }
+
+    @Override
     public void visit(ValueDefinition node) {
         boolean FANCY_PROPS = true; // feature flag
 
@@ -190,13 +199,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
         node.id.accept(this);
 
-        // Recurse on the AST for the leaner case, recurse on the desugared and resolved
-        // body otherwise. A matrix literal must always be desugared
-        var body = this.desugared || node.body instanceof MatrixLiteralNode
-                ? node.body.lower()
-                : node.body;
-
-        if (body instanceof LambdaNode lam && // todo: and lambda is not a varargs lambda!
+        if (node.body instanceof LambdaNode lam && // todo: and lambda is not a varargs lambda!
                 info.inferredType().get() instanceof Schema schema &&
                 schema.type() instanceof FunctionType ft) {
             String tcString = schema.generateContext().asLean();
@@ -214,7 +217,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
             out.newlineUp();
 
-            body.accept(this);
+            node.body.accept(this);
         }
 
         out.newlineDown();
@@ -297,13 +300,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             }
 
             // Write the body
-            var body = lambda.expression;
-
-            if (this.desugared || body instanceof MatrixLiteralNode) {
-                body.lower().accept(this);
-            } else {
-                body.accept(this);
-            }
+            lambda.expression.accept(this);
 
             out.newlineDown();
 
@@ -378,13 +375,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             }
 
             // Write the body
-            var body = lambda.expression;
-
-            if (this.desugared || body instanceof MatrixLiteralNode) {
-                body.lower().accept(this);
-            } else {
-                body.accept(this);
-            }
+            lambda.expression.accept(this);
 
             out.newline();
 
@@ -462,13 +453,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             }
 
             // Write the body
-            var body = lambda.expression;
-
-            if (this.desugared || body instanceof MatrixLiteralNode) {
-                body.lower().accept(this);
-            } else {
-                body.accept(this);
-            }
+            lambda.expression.accept(this);
 
             // Write the proof by sorry if not an axiom
             if (!prefix.equals("axiom")) {

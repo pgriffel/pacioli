@@ -26,7 +26,7 @@ import java.util.Optional;
 
 import pacioli.ast.definition.UnitDefinition;
 import pacioli.compiler.Location;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 
 public final class ScalarBaseInfo extends UnitInfo {
 
@@ -46,7 +46,7 @@ public final class ScalarBaseInfo extends UnitInfo {
     }
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         visitor.visit(this);
     }
 

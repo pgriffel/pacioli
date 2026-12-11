@@ -40,7 +40,6 @@ import pacioli.Pacioli.Options;
 import pacioli.ast.definition.Definition;
 import pacioli.ast.definition.Toplevel;
 import pacioli.ast.definition.ValueDefinition;
-import pacioli.ast.visitors.CodeGenerator;
 import pacioli.ast.visitors.JSGenerator;
 import pacioli.ast.visitors.MVMGenerator;
 import pacioli.ast.visitors.MatlabGenerator;
@@ -52,7 +51,7 @@ import pacioli.documentation.DocumentationGenerator;
 import pacioli.documentation.PrimitivesDocumentation;
 import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.symboltable.info.ClassInfo;
 import pacioli.symboltable.info.IndexSetInfo;
 import pacioli.symboltable.info.ParametricInfo;
@@ -124,7 +123,7 @@ public class Bundle {
             }
 
             // Parse the file
-            Program program = Program.load(current).desugar(); // .lower();
+            Program program = Program.load(current).desugar();
 
             // Filter the bundle's total symbol tables for the directly used modules of the
             // program
@@ -283,6 +282,13 @@ public class Bundle {
         return table;
     }
 
+    /**
+     * Generates code for a given target. Lowers the code before calling the
+     * required CodeGenerator.
+     * 
+     * @param writer
+     * @param settings
+     */
     public void generateCode(PrintWriter writer, CompilationSettings settings) {
         this.generatePrelude(writer, settings);
         this.doGenerateCode(writer, settings, false, true);
@@ -303,6 +309,9 @@ public class Bundle {
         Printer printer = new Printer(writer);
 
         // Write preludes if necessary
+        if (target.equals(Target.MATLAB)) {
+            MATLABTranspiler.writePrelude(printer);
+        }
         if (target.equals(Target.PYTHON)) {
             PythonTranspiler.writePrelude(printer);
         }
@@ -342,48 +351,66 @@ public class Bundle {
 
         Target target = settings.target();
 
-        // Declare a compiler (symbol table visitor) instance
-        Printer printer = new Printer(writer,
-                target.equals(Target.LEAN) || target.equals(Target.LEANER) || target.equals(Target.LEANEST) ? true
-                        : FLAG_INDENT_CODE);
+        boolean useIndentation = FLAG_INDENT_CODE ||
+                target.equals(Target.LEAN) ||
+                target.equals(Target.LEANER) ||
+                target.equals(Target.LEANEST);
 
-        // Use the right transpiler and generator. The transpiler does the toplevels,
-        // the generator does the ast/bodies.
-        SymbolTableVisitor transpiler;
-        CodeGenerator generator;
+        Printer printer = new Printer(writer, useIndentation);
 
-        switch (target) {
-            case JS:
-                generator = new JSGenerator(printer, settings);
-                transpiler = new JSTranspiler(printer, settings);
-                break;
-            case MATLAB:
-                generator = new MatlabGenerator(printer, settings);
-                transpiler = new MATLABTranspiler(printer, settings);
+        // Use the right transpiler and generator.
+        Transpiler transpiler = transpiler(settings, printer);
 
-                MATLABTranspiler.writePrelude(printer);
-
-                break;
-            case MVM:
-                generator = new MVMGenerator(printer, settings);
-                transpiler = new MVMTranspiler(printer, settings);
-
-                break;
-            case PYTHON:
-
-                generator = new PythonGenerator(printer, settings);
-                transpiler = new PythonTranspiler(printer, settings);
-                break;
-            case LEAN, LEANER, LEANEST:
-
-                // The generator and the transpiler determine the difference between lean and
-                // leaner from the target in settings.
-                generator = new LeanGenerator(printer, settings);
-                transpiler = new LeanTranspiler(printer, settings);
-                break;
-            default:
-                throw new RuntimeException("Unknown target");
+        // Generate code for the definitions.
+        for (Info info : orderedInfos(this.infosToCompile())) {
+            if (include(info, locals, nonLocals)) {
+                info.accept(transpiler);
+            }
         }
+
+        // Generate code for the toplevels, except for js
+        if (target != Target.JS && locals) {
+            for (Toplevel def : toplevelsToCompile()) {
+                boolean notLowered = target.equals(Target.LEANER) || target.equals(Target.LEANEST);
+
+                printer.newline();
+                transpiler.visit(notLowered ? def : def.lower());
+                printer.newline();
+
+            }
+        }
+    }
+
+    static private Transpiler transpiler(CompilationSettings settings, Printer printer) {
+        return switch (settings.target()) {
+            case JS -> new JSTranspiler(printer, settings, new JSGenerator(printer, settings));
+            case MATLAB -> new MATLABTranspiler(printer, settings, new MatlabGenerator(printer, settings));
+            case MVM -> new MVMTranspiler(printer, settings, new MVMGenerator(printer, settings));
+            case PYTHON -> new PythonTranspiler(printer, settings, new PythonGenerator(printer, settings));
+            case LEAN, LEANER, LEANEST -> new LeanTranspiler(printer, settings, new LeanGenerator(printer, settings));
+            default -> throw new RuntimeException("Unknown target");
+        };
+    }
+
+    private List<Toplevel> toplevelsToCompile() {
+        List<Toplevel> toCompile = new ArrayList<>();
+
+        for (Toplevel def : environment.toplevels()) {
+            assert (def.location().fsFile().isPresent());
+            if (def.location().fsFile().get().equals(this.project.file.fsFile())) {
+                toCompile.add(def);
+            }
+        }
+
+        return toCompile;
+    }
+
+    private boolean include(Info info, boolean locals, boolean nonLocals) {
+        boolean isFromFile = info.location().fsFile().get().equals(this.project.file.fsFile());
+        return isFromFile ? locals : nonLocals;
+    }
+
+    private List<Info> infosToCompile() {
 
         // Lists of infos we will compile below. Functions are always compiled first.
         List<ValueInfo> functionsToCompile = new ArrayList<>();
@@ -444,7 +471,7 @@ public class Bundle {
             }
 
             // Add the 'uses' closure of all toplevels from the file we are compiling
-            for (Toplevel def : environment.toplevels()) {
+            for (Toplevel def : toplevelsToCompile()) {
                 List<Info> used = new ArrayList<>();
                 for (Info info : def.body.uses()) {
                     if (info instanceof ValueInfo vi && vi.definition().isPresent()) {
@@ -488,49 +515,7 @@ public class Bundle {
         all.addAll(functionsToCompile);
         all.addAll(infosToCompile);
 
-        for (Info info : orderedInfos(all)) {
-            if (include(info, locals, nonLocals)) {
-                info.accept(transpiler);
-            }
-        }
-
-        // Generate code for the toplevels
-        for (Toplevel def : environment.toplevels()) {
-            assert (def.location().fsFile().isPresent());
-            if (locals && def.location().fsFile().get().equals(this.project.file.fsFile())) {
-                if (settings.target() == Target.MVM ||
-                        settings.target() == Target.MATLAB) {
-                    printer.newline();
-                    def.accept(generator);
-                    printer.newline();
-                }
-                if (settings.target() == Target.PYTHON) {
-                    printer.newline();
-                    printer.write("glbl_base_print(");
-                    def.accept(generator);
-                    printer.write(")");
-                    printer.newline();
-                }
-                if (settings.target() == Target.LEAN
-                        || settings.target() == Target.LEANER
-                        || settings.target() == Target.LEANEST) {
-                    printer.newline();
-                    printer.write("#eval ");
-                    if (settings.target() == Target.LEAN) {
-                        def.body.lower().accept(generator);
-                    } else {
-                        def.body.accept(generator);
-                    }
-                    printer.newline();
-                }
-            }
-        }
-
-    }
-
-    private boolean include(Info info, boolean locals, boolean nonLocals) {
-        boolean isFromFile = info.location().fsFile().get().equals(this.project.file.fsFile());
-        return isFromFile ? locals : nonLocals;
+        return all;
     }
 
     public void printCode(boolean rewriteTypes, boolean includePrivate, boolean showDocs) throws PacioliException {

@@ -30,12 +30,11 @@ import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.types.ast.TypeNode;
 import pacioli.types.type.FunctionType;
 import pacioli.types.type.Schema;
 import pacioli.types.type.TypeObject;
-import pacioli.types.type.TypeVar;
 
 public class ValueInfo extends AbstractInfo {
 
@@ -67,7 +66,7 @@ public class ValueInfo extends AbstractInfo {
     }
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         visitor.visit(this);
     }
 

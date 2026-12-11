@@ -26,14 +26,14 @@ import java.util.Optional;
 
 import pacioli.ast.definition.IndexSetDefinition;
 import pacioli.compiler.Location;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 
 public final class IndexSetInfo extends AbstractInfo implements TypeInfo {
 
     private final IndexSetDefinition definition;
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         visitor.visit(this);
     }
 

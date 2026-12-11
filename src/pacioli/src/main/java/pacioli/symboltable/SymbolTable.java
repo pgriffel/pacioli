@@ -135,7 +135,7 @@ public class SymbolTable<R extends Info> {
         return this;
     }
 
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         for (Info info : table.values()) {
             info.accept(visitor);
         }

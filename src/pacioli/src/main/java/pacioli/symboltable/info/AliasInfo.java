@@ -26,7 +26,7 @@ import java.util.Optional;
 
 import pacioli.ast.definition.AliasDefinition;
 import pacioli.compiler.Location;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 
 public final class AliasInfo extends UnitInfo {
 
@@ -42,7 +42,7 @@ public final class AliasInfo extends UnitInfo {
     }
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         visitor.visit(this);
     }
 

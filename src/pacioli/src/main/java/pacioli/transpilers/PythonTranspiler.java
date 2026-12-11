@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import pacioli.Pacioli;
+import pacioli.ast.Node;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.LambdaNode;
@@ -33,7 +34,7 @@ import pacioli.ast.expression.StatementNode;
 import pacioli.ast.visitors.PythonGenerator;
 import pacioli.compiler.CompilationSettings;
 import pacioli.compiler.Printer;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.symboltable.info.AliasInfo;
 import pacioli.symboltable.info.ClassInfo;
 import pacioli.symboltable.info.IndexSetInfo;
@@ -44,14 +45,16 @@ import pacioli.symboltable.info.TypeVarInfo;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.symboltable.info.VectorBaseInfo;
 
-public class PythonTranspiler implements SymbolTableVisitor {
+public class PythonTranspiler implements Transpiler {
 
     CompilationSettings settings;
     Printer out;
+    PythonGenerator generator;
 
-    public PythonTranspiler(Printer printWriter, CompilationSettings settings) {
+    public PythonTranspiler(Printer printWriter, CompilationSettings settings, PythonGenerator generator) {
         this.out = printWriter;
         this.settings = settings;
+        this.generator = generator;
     }
 
     @Override
@@ -577,6 +580,11 @@ public class PythonTranspiler implements SymbolTableVisitor {
     public void visit(ClassInfo classInfo) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
+    }
+
+    @Override
+    public void visit(Node node) {
+        node.accept(this.generator);
     }
 
 }

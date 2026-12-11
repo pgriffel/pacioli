@@ -27,7 +27,7 @@ import java.util.Optional;
 import pacioli.ast.definition.Definition;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliFile;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 
 public interface Info {
 
@@ -45,7 +45,7 @@ public interface Info {
 
     Optional<? extends Definition> definition();
 
-    void accept(SymbolTableVisitor visitor);
+    void accept(Transpiler visitor);
 
     boolean isFromFile(PacioliFile file);
 
