@@ -23,12 +23,14 @@
 package pacioli.transpilers;
 
 import pacioli.Pacioli;
+import pacioli.ast.Node;
 import pacioli.ast.definition.IndexSetDefinition;
 import pacioli.ast.definition.TypeDefinition;
 import pacioli.ast.definition.ValueDefinition;
+import pacioli.ast.visitors.LeanGenerator;
 import pacioli.compiler.CompilationSettings;
 import pacioli.compiler.Printer;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.symboltable.info.AliasInfo;
 import pacioli.symboltable.info.ClassInfo;
 import pacioli.symboltable.info.IndexSetInfo;
@@ -38,15 +40,17 @@ import pacioli.symboltable.info.TypeVarInfo;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.symboltable.info.VectorBaseInfo;
 
-public class LeanTranspiler implements SymbolTableVisitor {
+public class LeanTranspiler implements Transpiler {
 
     CompilationSettings settings;
 
     Printer out;
+    LeanGenerator generator;
 
-    public LeanTranspiler(Printer printWriter, CompilationSettings settings) {
+    public LeanTranspiler(Printer printWriter, CompilationSettings settings, LeanGenerator generator) {
         this.out = printWriter;
         this.settings = settings;
+        this.generator = generator;
     }
 
     public static void writePrelude(Printer out) {
@@ -985,5 +989,10 @@ public class LeanTranspiler implements SymbolTableVisitor {
     @Override
     public void visit(ClassInfo classInfo) {
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
+    }
+
+    @Override
+    public void visit(Node node) {
+        node.accept(this.generator);
     }
 }

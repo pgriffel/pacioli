@@ -26,7 +26,7 @@ import java.util.Optional;
 
 import pacioli.ast.definition.TypeDefinition;
 import pacioli.compiler.Location;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 
 public final class ParametricInfo extends AbstractInfo implements TypeInfo {
 
@@ -43,7 +43,7 @@ public final class ParametricInfo extends AbstractInfo implements TypeInfo {
     }
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         visitor.visit(this);
     }
 

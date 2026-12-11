@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import pacioli.Pacioli;
+import pacioli.ast.Node;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.LambdaNode;
@@ -33,7 +34,7 @@ import pacioli.ast.expression.StatementNode;
 import pacioli.ast.visitors.MatlabGenerator;
 import pacioli.compiler.CompilationSettings;
 import pacioli.compiler.Printer;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.symboltable.info.AliasInfo;
 import pacioli.symboltable.info.ClassInfo;
 import pacioli.symboltable.info.IndexSetInfo;
@@ -44,14 +45,16 @@ import pacioli.symboltable.info.TypeVarInfo;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.symboltable.info.VectorBaseInfo;
 
-public class MATLABTranspiler implements SymbolTableVisitor {
+public class MATLABTranspiler implements Transpiler {
 
     CompilationSettings settings;
     Printer out;
+    MatlabGenerator generator;
 
-    public MATLABTranspiler(Printer printWriter, CompilationSettings settings) {
+    public MATLABTranspiler(Printer printWriter, CompilationSettings settings, MatlabGenerator generator) {
         this.out = printWriter;
         this.settings = settings;
+        this.generator = generator;
     }
 
     @Override
@@ -92,7 +95,7 @@ public class MATLABTranspiler implements SymbolTableVisitor {
                     out.newline();
                 }
 
-                code.expression.accept(new MatlabGenerator(out, settings));
+                code.expression.accept(this.generator);
                 out.newlineDown();
                 out.format("endfunction;");
                 out.newline();
@@ -107,7 +110,7 @@ public class MATLABTranspiler implements SymbolTableVisitor {
                 }
 
                 out.format(" retval = ");
-                code.expression.accept(new MatlabGenerator(out, settings));
+                code.expression.accept(this.generator);
                 out.format(";");
                 out.newlineDown();
                 out.format("endfunction;");
@@ -116,7 +119,7 @@ public class MATLABTranspiler implements SymbolTableVisitor {
         } else {
             out.newline();
             out.format("global %s = ", info.globalName().toLowerCase());
-            transformed.accept(new MatlabGenerator(out, settings));
+            transformed.accept(this.generator);
             out.format(";");
             out.newline();
         }
@@ -594,6 +597,11 @@ public class MATLABTranspiler implements SymbolTableVisitor {
     public void visit(ClassInfo classInfo) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
+    }
+
+    @Override
+    public void visit(Node node) {
+        node.accept(this.generator);
     }
 
     // -------------------------------------------------------------------------

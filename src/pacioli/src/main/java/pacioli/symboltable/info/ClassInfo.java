@@ -40,7 +40,7 @@ import pacioli.ast.sugar.LetTupleBindingNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.types.ast.FunctionTypeNode;
 import pacioli.types.ast.SchemaNode;
 import pacioli.types.ast.TypeApplicationNode;
@@ -62,7 +62,7 @@ public final class ClassInfo extends AbstractInfo implements TypeInfo {
     }
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         visitor.visit(this);
     }
 

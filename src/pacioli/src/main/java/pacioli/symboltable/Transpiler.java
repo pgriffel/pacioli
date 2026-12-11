@@ -22,6 +22,7 @@
 
 package pacioli.symboltable;
 
+import pacioli.ast.Node;
 import pacioli.symboltable.info.AliasInfo;
 import pacioli.symboltable.info.ClassInfo;
 import pacioli.symboltable.info.IndexSetInfo;
@@ -31,7 +32,15 @@ import pacioli.symboltable.info.TypeVarInfo;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.symboltable.info.VectorBaseInfo;
 
-public interface SymbolTableVisitor {
+/**
+ * A transpiler is called to translate the definitions in a Pacioli table to
+ * some target language.
+ * 
+ * Visits all infos and toplevels in a Pacioli table and generates code for
+ * the definitions. Uses a CodeGenerator internally for the actual code
+ * generating.
+ */
+public interface Transpiler {
 
     void visit(ValueInfo info);
 
@@ -48,4 +57,12 @@ public interface SymbolTableVisitor {
     void visit(TypeVarInfo typeVarInfo);
 
     void visit(ClassInfo classInfo);
+
+    /**
+     * Generates code for an AST node. Dispatches to the code generator this visitor
+     * uses internally.
+     * 
+     * @param node
+     */
+    void visit(Node node);
 }

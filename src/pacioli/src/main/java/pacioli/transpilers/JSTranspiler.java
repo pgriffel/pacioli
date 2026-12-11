@@ -24,21 +24,19 @@ package pacioli.transpilers;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-
 import pacioli.Pacioli;
+import pacioli.ast.Node;
 import pacioli.ast.definition.IndexSetDefinition;
 import pacioli.ast.definition.UnitDefinition;
 import pacioli.ast.definition.UnitVectorDefinition.UnitDecl;
 import pacioli.ast.definition.ValueDefinition;
-import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.unit.UnitNode;
 import pacioli.ast.visitors.JSGenerator;
 import pacioli.compiler.CompilationSettings;
 import pacioli.compiler.PacioliException;
 import pacioli.compiler.Printer;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.symboltable.info.AliasInfo;
 import pacioli.symboltable.info.ClassInfo;
 import pacioli.symboltable.info.IndexSetInfo;
@@ -51,14 +49,16 @@ import pacioli.types.type.matrix.MatrixBase;
 import pacioli.types.type.matrix.ScalarBase;
 import uom.DimensionedNumber;
 
-public class JSTranspiler implements SymbolTableVisitor {
+public class JSTranspiler implements Transpiler {
 
     CompilationSettings settings;
     Printer out;
+    JSGenerator generator;
 
-    public JSTranspiler(Printer printWriter, CompilationSettings settings) {
+    public JSTranspiler(Printer printWriter, CompilationSettings settings, JSGenerator generator) {
         this.out = printWriter;
         this.settings = settings;
+        this.generator = generator;
     }
 
     @Override
@@ -230,6 +230,11 @@ public class JSTranspiler implements SymbolTableVisitor {
     public void visit(ClassInfo classInfo) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
+    }
+
+    @Override
+    public void visit(Node node) {
+        node.accept(this.generator);
     }
 
 }

@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import pacioli.ast.IdentityVisitor;
+import pacioli.ast.definition.Toplevel;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.BranchNode;
@@ -81,6 +82,15 @@ public class PythonGenerator extends IdentityVisitor implements CodeGenerator {
 
     private static String freshName() {
         return "fresh_" + counter++;
+    }
+
+    @Override
+    public void visit(Toplevel node) {
+        out.newline();
+        out.write("glbl_base_print(");
+        node.accept(this);
+        out.write(")");
+        out.newline();
     }
 
     @Override

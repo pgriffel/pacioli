@@ -32,7 +32,7 @@ import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.LambdaNode;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.types.ast.QuantNode;
 import pacioli.types.ast.TypePredicateNode;
 
@@ -51,7 +51,7 @@ public final class InstanceInfo extends AbstractInfo {
     }
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         throw new UnsupportedOperationException("ToDO?");
         // visitor.visit(this);
     }

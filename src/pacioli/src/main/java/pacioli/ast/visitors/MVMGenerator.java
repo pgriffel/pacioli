@@ -136,7 +136,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     @Override
     public void visit(Toplevel node) {
         out.print("print ");
-        node.body.lower().accept(this);
+        node.body.accept(this);
         out.print(";\n");
         out.newline();
     }

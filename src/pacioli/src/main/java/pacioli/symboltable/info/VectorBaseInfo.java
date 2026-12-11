@@ -30,7 +30,7 @@ import java.util.Optional;
 import pacioli.ast.definition.UnitVectorDefinition;
 import pacioli.ast.definition.UnitVectorDefinition.UnitDecl;
 import pacioli.compiler.Location;
-import pacioli.symboltable.SymbolTableVisitor;
+import pacioli.symboltable.Transpiler;
 import pacioli.types.type.matrix.ScalarBase;
 import uom.DimensionedNumber;
 
@@ -71,7 +71,7 @@ public final class VectorBaseInfo extends UnitInfo {
     }
 
     @Override
-    public void accept(SymbolTableVisitor visitor) {
+    public void accept(Transpiler visitor) {
         visitor.visit(this);
     }
 
