@@ -268,10 +268,11 @@ public class ResolveVisitor extends IdentityVisitor {
     public void visit(ForNode node) {
 
         node.items.accept(this);
-        node.lambdaBody.accept(this);
 
         // Create the node's symbol table
-        node.table = new SymbolTable<ValueInfo>(valueTables.peek());
+        SymbolTable<ValueInfo> table = valueTables.peek();
+
+        node.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         // Create a symbol info record for each lambda parameter and store it in the
         // table
@@ -283,10 +284,10 @@ public class ResolveVisitor extends IdentityVisitor {
                 .isMonomorphic(true)
                 .location(node.location())
                 .isPublic(false);
-        node.table.put(arg, builder.build());
+        table.put(arg, builder.build());
 
         // Push the symboltable on the stack and resolve the body
-        valueTables.push(node.table);
+        valueTables.push(table);
         node.body.accept(this);
         valueTables.pop();
     }

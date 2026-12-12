@@ -437,25 +437,21 @@ public class TypeInference extends IdentityVisitor {
     @Override
     public void visit(ForNode node) {
 
-        String argName = node.var.name();
+        String varName = node.var.name();
 
-        // Create the type variable
-        String freshName = node.table.freshSymbolName();
-        // String freshName = node.table.values().freshSymbolName();
-        TypeObject freshType = new TypeVar(freshName);
-        TypeObject argType = freshType;
+        // Create a fresh type variable for the loop variable
+        TypeObject varType = new TypeVar(node.getTable().values().freshSymbolName());
 
-        // Also store the type in the for node's symbol table
-        ValueInfo argInfo = node.table.lookup(argName);
-        // ValueInfo argInfo = node.table.values().lookup(argName);
+        node.storeType(varName, varType);
 
-        argInfo.setinferredType(freshType);
-
+        // Recuse on the items and body
         Typing itemsTyping = typingAccept(node.items);
         Typing bodyTyping = typingAccept(node.body);
 
+        // Create a typing for the ForNode
         Typing typing = new Typing(newVoidType());
 
+        // Add the contrains from the items recursion
         typing.addConstraintsAndAssumptions(itemsTyping);
 
         String kind = node.kind.equals(Kind.LIST) ? "List" : (node.kind.equals(Kind.SET) ? "Set" : "Array");
@@ -463,19 +459,20 @@ public class TypeInference extends IdentityVisitor {
         var itemsType = new ParametricType(
                 null,
                 new OperatorConst(new TypeIdentifier("base", kind), findInfo(kind)),
-                List.of(argType));
+                List.of(varType));
         typing.addConstraint(itemsType, itemsTyping.type(),
                 "the variables in a for loop must match the traversed items", node.location());
 
         typing.addConstraint(bodyTyping.type(), newVoidType(),
                 "the body of a for loop must be a statement", node.location());
 
+        // Add the contrains from the body recursion
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.table.lookup(name);
-            // ValueInfo info = node.table.values().lookup(name);
-            if (argName.equals(name)) {
+            ValueInfo info = node.getTable().values().lookup(name);
+
+            if (varName.equals(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, info.localType(),
                             String.format("During type inference in %s\nLambda var %s must have the proper type",

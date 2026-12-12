@@ -98,9 +98,9 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
         SymbolTable<ValueInfo> table = node.getTable();
 
         for (String arg : node.arguments) {
-            // if (node.table.lookup(arg).inferredType().isEmpty()) {
-            // throw new PacioliException(node.location(), "no type for " + arg);
-            // }
+            if (node.table.lookup(arg).inferredType().isEmpty()) {
+                throw new PacioliException(node.location(), "no type for " + arg);
+            }
             commit(table.lookup(arg));
         }
 
@@ -109,16 +109,10 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(ForNode node) {
-
-        if (node.table != null && node.var != null) {
-            // if (node.table.values().lookup(node.var.name()).inferredType().isEmpty()) {
-            // throw new
-            // PacioliException(node.table.values().lookup(node.var.name()).location(), "no
-            // type");
-            // }
-            // commit(node.table.values().lookup(node.var.name()));
-            commit(node.table.lookup(node.var.name()));
+        if (node.isResolved()) {
+            commit(node.getTable().values().lookup(node.var.name()));
         }
+
         super.visit(node);
     }
 

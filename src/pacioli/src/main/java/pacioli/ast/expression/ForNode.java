@@ -26,49 +26,96 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
-import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.info.ValueInfo;
+import pacioli.compiler.PacioliException;
+import pacioli.symboltable.PacioliTable;
+import pacioli.types.type.TypeObject;
 
-public class ForNode extends AbstractNode implements ExpressionNode {
+/**
+ * A ForNode represents a statement of the form
+ * 
+ * "for" var "in" kind items "do" seq "end"
+ * 
+ * where kind is "list", "set" or "array".
+ * 
+ * For Lean and JavaScript a ForNode is translated to a corresponding
+ * construction. The MVM has special instructions "_for", "for_set" and
+ * "_for_array" to implement the loop. These are not known Pacioli primitives.
+ * A ForNode is not lowered (for that reason).
+ */
+public class ForNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public enum Kind {
         LIST, SET, ARRAY
     }
 
     public final IdentifierNode var;
-    public final ExpressionNode items;
-    public final ExpressionNode body;
     public final Kind kind;
+    public final ExpressionNode items;
+    public final SequenceNode body;
 
-    public ExpressionNode lambdaBody;
+    // Set during resolving
+    private PacioliTable table;
 
-    public SymbolTable<ValueInfo> table;
+    public ForNode(Location location, Kind kind, IdentifierNode var, ExpressionNode items, SequenceNode body) {
+        this(location, kind, var, items, body, null);
+    }
 
-    public ForNode(Location location, Kind kind, IdentifierNode var, ExpressionNode items, ExpressionNode body) {
+    public ForNode(
+            Location location,
+            Kind kind,
+            IdentifierNode var,
+            ExpressionNode items,
+            SequenceNode body,
+            PacioliTable table) {
         super(location);
         this.kind = kind;
         this.var = var;
         this.items = items;
         this.body = body;
-
-        this.lambdaBody = this.bodyAsLambda();
+        this.table = table;
     }
 
-    public ForNode transform(IdentifierNode var, ExpressionNode items, ExpressionNode body) {
-        return new ForNode(location(), this.kind, var, items, body);
+    @Override
+    public boolean isResolved() {
+        return this.table != null;
     }
 
-    static LambdaNode forLambda(IdentifierNode id, ExpressionNode items, ExpressionNode body) {
-        return new LambdaNode(List.of(id.name()), body, body.location());
+    @Override
+    public void setTable(PacioliTable table) {
+        this.table = table;
     }
 
-    private ExpressionNode bodyAsLambda() {
-        return new LambdaNode(List.of(this.var.name()), body, body.location());
+    @Override
+    public PacioliTable getTable() {
+        if (this.table == null) {
+            throw new PacioliException(this.location(), "ForNode is not resolved");
+        }
+
+        return table;
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public void storeType(String name, TypeObject type) {
+        this.getTable().values().lookup(name).setinferredType(type);
+    }
+
+    @Override
+    public TypeObject lookupType(String name) {
+        return this.getTable().values().lookup(name).localType();
+    }
+
+    public ForNode transform(IdentifierNode var, ExpressionNode items, SequenceNode body) {
+        return new ForNode(this.location(), this.kind, var, items, body, this.table);
+    }
+
+    public ExpressionNode bodyAsLambda() {
+        return new LambdaNode(this.location(), List.of(this.var.name()), body, this.table.values());
     }
 }
