@@ -49,9 +49,13 @@ public class UsesVisitor extends IdentityVisitor {
 
     @Override
     public void visit(ValueDefinition node) {
+        // The UsesVisitor is called during type inference and during code generation.
+        // In the first case the type is not yet present, in the second case it is.
+        // TODO: it seems weird that uses gives different results!
         if (node.getInfo().inferredType().isPresent()) {
             infos.addAll(node.getInfo().inferredType().get().uses());
         }
+
         node.id.accept(this);
         node.body.accept(this);
     }

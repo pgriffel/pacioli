@@ -469,23 +469,21 @@ public class PrintVisitor implements Visitor {
         write("(");
         Boolean first = true;
         for (String arg : node.arguments) {
-            if (!first)
+            if (!first) {
                 out.format(", ");
+            }
+
             out.format(arg);
 
-            if (node.table != null) {
-                ValueInfo info = node.table.lookup(arg);
-                if (printVariableTypes) {
-                    write(": ");
-                    Optional<TypeObject> type = info.inferredType();
-                    if (type.isPresent()) {
-                        write(type.get().pretty());
-                    } else {
-                        write("?");
-                    }
+            if (printVariableTypes && node.isResolved()) {
+                write(": ");
+                Optional<TypeObject> type = node.argumentType(arg);
+                if (type.isPresent()) {
+                    write(type.get().pretty());
+                } else {
+                    write("?");
                 }
             }
-            ;
 
             first = false;
         }

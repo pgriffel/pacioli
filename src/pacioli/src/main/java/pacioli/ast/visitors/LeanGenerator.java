@@ -792,10 +792,6 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
     @Override
     public void visit(LambdaNode node) {
-        if (node.table == null) {
-            throw new RuntimeException("LambdaNode does not have a table");
-        }
-
         mark();
 
         write("fun (args : ");
@@ -846,9 +842,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                 .stream()
                 .map(arg -> String.format("(%s : %s)",
                         arg,
-                        node.table
-                                .lookup(arg)
-                                .inferredType()
+                        node.argumentType(arg)
                                 .map(type -> type.printAsLean(settings.target()))
                                 .orElse("?")))
                 .collect(Collectors.joining(" "));

@@ -63,9 +63,7 @@ public class LetNode extends AbstractNode implements ExpressionNode {
     public ApplicationNode asApplication() {
 
         if (this.binding instanceof LetBindingNode bnd) {
-
-            LambdaNode fun = new LambdaNode(List.of(bnd.var), body, body.location());
-            fun.table = this.table.values();
+            LambdaNode fun = new LambdaNode(body.location(), List.of(bnd.var), body, this.table.values());
 
             return new ApplicationNode(fun, List.of(bnd.value), location());
         } else if (this.binding instanceof LetTupleBindingNode tupleBinding) {
