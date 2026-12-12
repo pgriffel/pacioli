@@ -23,6 +23,7 @@
 package pacioli.ast.expression;
 
 import java.util.List;
+import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
@@ -30,7 +31,6 @@ import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
-import pacioli.types.type.TypeObject;
 
 /**
  * A ForNode represents a statement of the form
@@ -78,8 +78,8 @@ public class ForNode extends AbstractNode implements ExpressionNode, WithScope {
     }
 
     @Override
-    public boolean isResolved() {
-        return this.table != null;
+    public Optional<PacioliTable> getTable() {
+        return Optional.ofNullable(this.table);
     }
 
     @Override
@@ -88,27 +88,8 @@ public class ForNode extends AbstractNode implements ExpressionNode, WithScope {
     }
 
     @Override
-    public PacioliTable getTable() {
-        if (this.table == null) {
-            throw new PacioliException(this.location(), "ForNode is not resolved");
-        }
-
-        return table;
-    }
-
-    @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
-    }
-
-    @Override
-    public void storeType(String name, TypeObject type) {
-        this.getTable().values().lookup(name).setinferredType(type);
-    }
-
-    @Override
-    public TypeObject lookupType(String name) {
-        return this.getTable().values().lookup(name).localType();
     }
 
     public ForNode transform(IdentifierNode var, ExpressionNode items, SequenceNode body) {
@@ -116,6 +97,6 @@ public class ForNode extends AbstractNode implements ExpressionNode, WithScope {
     }
 
     public ExpressionNode bodyAsLambda() {
-        return new LambdaNode(this.location(), List.of(this.var.name()), body, this.table.values());
+        return new LambdaNode(this.location(), List.of(this.var.name()), body, this.table);
     }
 }

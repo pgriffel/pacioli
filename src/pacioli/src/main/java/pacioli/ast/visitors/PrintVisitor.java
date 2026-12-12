@@ -477,7 +477,7 @@ public class PrintVisitor implements Visitor {
 
             if (printVariableTypes && node.isResolved()) {
                 write(": ");
-                Optional<TypeObject> type = node.argumentType(arg);
+                Optional<TypeObject> type = node.lookupType(arg);
                 if (type.isPresent()) {
                     write(type.get().pretty());
                 } else {
@@ -783,9 +783,8 @@ public class PrintVisitor implements Visitor {
         if (node.binding instanceof LetBindingNode binding) {
             out.write(binding.var);
             if (printVariableTypes) {
-                write(node.table.values()
-                        .lookup(binding.var)
-                        .inferredType()
+                write(node
+                        .lookupType(binding.var)
                         .map(x -> ": " + x.pretty())
                         .orElse(": ?"));
             }

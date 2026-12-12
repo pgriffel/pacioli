@@ -24,16 +24,19 @@ package pacioli.ast.expression;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.WithScope;
 import pacioli.ast.sugar.LetTupleBindingNode;
 import pacioli.ast.visitors.DesugarVisitor;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
 
-public class LetNode extends AbstractNode implements ExpressionNode {
+public class LetNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public final BindingNode binding;
     public final ExpressionNode body;
@@ -41,17 +44,32 @@ public class LetNode extends AbstractNode implements ExpressionNode {
     public interface BindingNode extends Node {
     };
 
-    public PacioliTable table;
+    private PacioliTable table;
 
     public LetNode(BindingNode binding, ExpressionNode body, Location location) {
+        this(location, binding, body, null);
+    }
+
+    public LetNode(Location location, BindingNode binding, ExpressionNode body, PacioliTable table) {
         super(location);
         this.binding = binding;
         this.body = body;
+        this.table = table;
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public Optional<PacioliTable> getTable() {
+        return Optional.ofNullable(this.table);
+    }
+
+    @Override
+    public void setTable(PacioliTable table) {
+        this.table = table;
     }
 
     public Node transform(BindingNode binding, ExpressionNode body) {
@@ -63,7 +81,7 @@ public class LetNode extends AbstractNode implements ExpressionNode {
     public ApplicationNode asApplication() {
 
         if (this.binding instanceof LetBindingNode bnd) {
-            LambdaNode fun = new LambdaNode(body.location(), List.of(bnd.var), body, this.table.values());
+            LambdaNode fun = new LambdaNode(body.location(), List.of(bnd.var), body, this.table);
 
             return new ApplicationNode(fun, List.of(bnd.value), location());
         } else if (this.binding instanceof LetTupleBindingNode tupleBinding) {
@@ -84,5 +102,4 @@ public class LetNode extends AbstractNode implements ExpressionNode {
         }
 
     }
-
 }

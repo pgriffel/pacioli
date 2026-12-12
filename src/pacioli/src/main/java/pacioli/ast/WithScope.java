@@ -22,7 +22,11 @@
 
 package pacioli.ast;
 
+import java.util.Optional;
+
 import pacioli.symboltable.PacioliTable;
+import pacioli.symboltable.SymbolTable;
+import pacioli.symboltable.info.ValueInfo;
 import pacioli.types.type.TypeObject;
 
 /**
@@ -31,13 +35,57 @@ import pacioli.types.type.TypeObject;
  */
 public interface WithScope {
 
-    boolean isResolved();
-
+    /**
+     * Sets a table.
+     */
     void setTable(PacioliTable table);
 
-    PacioliTable getTable();
+    /**
+     * Gets a table if it was set earlier.
+     */
+    Optional<PacioliTable> getTable();
 
-    void storeType(String arg, TypeObject type);
+    /**
+     * True iff a table is set. See setTable.
+     */
+    default boolean isResolved() {
+        return this.getTable().isPresent();
+    }
 
-    TypeObject lookupType(String name);
+    /**
+     * Gets a table. Throws an error if no table was set earlier.
+     */
+    default PacioliTable pacioliTable() {
+        return this.getTable().orElseThrow(() -> new RuntimeException("Node is not resolved"));
+    }
+
+    /**
+     * Gets a table. Throws an error if no table was set earlier.
+     */
+    default SymbolTable<ValueInfo> valueTable() {
+        return this.pacioliTable().values();
+    }
+
+    /**
+     * Looks up a type. Throws an error if no table was set earlier or no type was
+     * found for the name.
+     */
+    default TypeObject getType(String name) {
+        return this.valueTable().lookup(name).localType();
+    }
+
+    /**
+     * Stores a type for the given name.
+     */
+    default void storeType(String name, TypeObject type) {
+        this.valueTable().lookup(name).setinferredType(type);
+    }
+
+    /**
+     * Looks up a type. Throws an error if no table was set before. Returns empty
+     * when no type was stored earlier.
+     */
+    default Optional<TypeObject> lookupType(String name) {
+        return this.valueTable().lookup(name).inferredType();
+    }
 }
