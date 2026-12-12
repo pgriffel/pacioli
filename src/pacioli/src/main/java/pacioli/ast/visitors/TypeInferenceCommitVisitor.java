@@ -36,7 +36,9 @@ import pacioli.ast.expression.LetNode;
 import pacioli.ast.expression.StatementNode;
 import pacioli.ast.sugar.LetFunctionBindingNode;
 import pacioli.ast.sugar.LetTupleBindingNode;
+import pacioli.compiler.PacioliException;
 import pacioli.ast.sugar.ComprehensionNode;
+import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.types.Substitution;
 import pacioli.types.type.TypeObject;
@@ -58,6 +60,9 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
     }
 
     private void commit(ValueInfo info) {
+        // if (info.inferredType().isEmpty()) {
+        // throw new PacioliException(info.location(), "no type");
+        // }
         // assert (!info.isGlobal());
         // Filter the global variables. They should not be in the local tables?!
         if (info == null || info.inferredType().isEmpty() || info.isGlobal()) {
@@ -90,17 +95,28 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(LambdaNode node) {
-        if (node.table != null) {
-            for (String arg : node.arguments) {
-                commit(node.table.lookup(arg));
-            }
+        SymbolTable<ValueInfo> table = node.getTable();
+
+        for (String arg : node.arguments) {
+            // if (node.table.lookup(arg).inferredType().isEmpty()) {
+            // throw new PacioliException(node.location(), "no type for " + arg);
+            // }
+            commit(table.lookup(arg));
         }
+
         super.visit(node);
     }
 
     @Override
     public void visit(ForNode node) {
+
         if (node.table != null && node.var != null) {
+            // if (node.table.values().lookup(node.var.name()).inferredType().isEmpty()) {
+            // throw new
+            // PacioliException(node.table.values().lookup(node.var.name()).location(), "no
+            // type");
+            // }
+            // commit(node.table.values().lookup(node.var.name()));
             commit(node.table.lookup(node.var.name()));
         }
         super.visit(node);
@@ -138,10 +154,10 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(StatementNode node) {
-        for (var info : node.table.allInfos()) {
+        for (var info : node.table.localInfos()) {
             commit(info);
         }
-        for (var info : node.shadowed.allInfos()) {
+        for (var info : node.shadowed.localInfos()) {
             commit(info);
         }
         commit(node.resultInfo);

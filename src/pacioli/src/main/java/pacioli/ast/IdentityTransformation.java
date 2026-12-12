@@ -362,7 +362,7 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(LambdaNode node) {
-        returnNode(new LambdaNode(node, expAccept(node.expression)));
+        returnNode(node.withBody(expAccept(node.expression)));
     }
 
     @Override

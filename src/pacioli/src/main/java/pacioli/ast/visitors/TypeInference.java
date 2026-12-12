@@ -441,11 +441,13 @@ public class TypeInference extends IdentityVisitor {
 
         // Create the type variable
         String freshName = node.table.freshSymbolName();
+        // String freshName = node.table.values().freshSymbolName();
         TypeObject freshType = new TypeVar(freshName);
         TypeObject argType = freshType;
 
         // Also store the type in the for node's symbol table
         ValueInfo argInfo = node.table.lookup(argName);
+        // ValueInfo argInfo = node.table.values().lookup(argName);
 
         argInfo.setinferredType(freshType);
 
@@ -472,6 +474,7 @@ public class TypeInference extends IdentityVisitor {
 
         for (String name : bodyTyping.assumedNames()) {
             ValueInfo info = node.table.lookup(name);
+            // ValueInfo info = node.table.values().lookup(name);
             if (argName.equals(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, info.localType(),
@@ -567,14 +570,12 @@ public class TypeInference extends IdentityVisitor {
         for (String arg : node.arguments) {
 
             // Create the type variable and add it to the list
-            String freshName = node.table.freshSymbolName();
+            String freshName = node.getTable().freshSymbolName();
             TypeObject freshType = new TypeVar(freshName);
             argTypes.add(freshType);
 
             // Also store the type in the lambda's symbol table
-            ValueInfo info = node.table.lookup(arg);
-            info.setinferredType(freshType);
-
+            node.putArgumentType(arg, freshType);
         }
 
         // Infer the body's typing
@@ -588,7 +589,7 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.table.lookup(name);
+            ValueInfo info = node.getTable().lookup(name);
             if (node.arguments.contains(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, info.localType(),

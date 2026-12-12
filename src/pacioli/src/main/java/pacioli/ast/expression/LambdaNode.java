@@ -28,6 +28,7 @@ import java.util.Optional;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliException;
 import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.types.type.TypeObject;
@@ -36,33 +37,57 @@ public class LambdaNode extends AbstractNode implements ExpressionNode {
 
     public final List<String> arguments;
     public final ExpressionNode expression;
-
     public final boolean varArgs;
 
     public SymbolTable<ValueInfo> table;
 
     public LambdaNode(List<String> args, ExpressionNode body, Location location) {
-        super(location);
-        arguments = args;
-        expression = body;
-        table = null;
-        this.varArgs = false;
-    }
-
-    public LambdaNode(LambdaNode old, ExpressionNode body) {
-        super(old.location());
-        arguments = old.arguments;
-        expression = body;
-        table = old.table;
-        this.varArgs = old.varArgs;
+        this(location, args, body, null, false);
     }
 
     public LambdaNode(List<String> args, ExpressionNode body, Location location, boolean varArgs) {
+        this(location, args, body, null, varArgs);
+    }
+
+    public LambdaNode(Location location, List<String> args, ExpressionNode body, SymbolTable<ValueInfo> table) {
+        this(location, args, body, table, false);
+    }
+
+    public LambdaNode(
+            Location location,
+            List<String> args,
+            ExpressionNode body,
+            SymbolTable<ValueInfo> table,
+            boolean varArgs) {
         super(location);
-        arguments = args;
-        expression = body;
-        table = null;
+        this.arguments = args;
+        this.expression = body;
+        this.table = table;
         this.varArgs = varArgs;
+    }
+
+    public List<String> getArguments() {
+        return arguments;
+    }
+
+    public ExpressionNode getExpression() {
+        return expression;
+    }
+
+    public boolean isVarArgs() {
+        return varArgs;
+    }
+
+    public boolean isResolved() {
+        return this.table != null;
+    }
+
+    public SymbolTable<ValueInfo> getTable() {
+        if (this.table == null) {
+            throw new PacioliException(this.location(), "LambdaNode is not resolved");
+        }
+
+        return table;
     }
 
     @Override
@@ -75,13 +100,23 @@ public class LambdaNode extends AbstractNode implements ExpressionNode {
         visitor.visit(this);
     }
 
+    public LambdaNode withBody(ExpressionNode body) {
+        return new LambdaNode(this.location(), this.arguments, body, this.table, this.varArgs);
+    }
+
+    public LambdaNode withVarArgs(boolean varArgs) {
+        return new LambdaNode(this.location(), this.arguments, this.expression, this.table, varArgs);
+    }
+
     public LambdaNode withTable(SymbolTable<ValueInfo> table) {
-        var node = new LambdaNode(this.arguments, this.expression, this.location(), this.varArgs);
-        node.table = table;
-        return node;
+        return new LambdaNode(this.location(), this.arguments, this.expression, table, this.varArgs);
+    }
+
+    public void putArgumentType(String arg, TypeObject type) {
+        this.getTable().lookup(arg).setinferredType(type);
     }
 
     public Optional<TypeObject> argumentType(String name) {
-        return this.table.lookup(name).inferredType();
+        return this.getTable().lookup(name).inferredType();
     }
 }
