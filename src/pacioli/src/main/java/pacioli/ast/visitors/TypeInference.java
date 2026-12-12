@@ -440,7 +440,7 @@ public class TypeInference extends IdentityVisitor {
         String varName = node.var.name();
 
         // Create a fresh type variable for the loop variable
-        TypeObject varType = new TypeVar(node.getTable().values().freshSymbolName());
+        TypeObject varType = new TypeVar(node.valueTable().freshSymbolName());
 
         node.storeType(varName, varType);
 
@@ -470,7 +470,7 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.getTable().values().lookup(name);
+            ValueInfo info = node.pacioliTable().values().lookup(name);
 
             if (varName.equals(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
@@ -567,12 +567,12 @@ public class TypeInference extends IdentityVisitor {
         for (String arg : node.arguments) {
 
             // Create the type variable and add it to the list
-            String freshName = node.getTable().freshSymbolName();
+            String freshName = node.pacioliTable().values().freshSymbolName();
             TypeObject freshType = new TypeVar(freshName);
             argTypes.add(freshType);
 
             // Also store the type in the lambda's symbol table
-            node.putArgumentType(arg, freshType);
+            node.storeType(arg, freshType);
         }
 
         // Infer the body's typing
@@ -586,7 +586,7 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.getTable().lookup(name);
+            ValueInfo info = node.pacioliTable().values().lookup(name);
             if (node.arguments.contains(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, info.localType(),
@@ -611,8 +611,11 @@ public class TypeInference extends IdentityVisitor {
 
             Set<Var> freeVars = new HashSet<Var>();
 
-            for (ValueInfo inf : Node.freeVars(node, node.table.values())) {
+            for (ValueInfo inf : Node.freeVars(node, node.pacioliTable().values())) {
                 if (inf.isMonomorphic()) {
+                    if (inf.inferredType().isEmpty()) {
+                        throw new PacioliException(node.location(), "no type for " + inf.name());
+                    }
                     TypeObject varType = inf.inferredType().get();
                     // This assert fails for web_components.pacioli. Was this error introduced
                     // when lowering was added? Was there a change in desugaring for LetNodes?
@@ -647,7 +650,7 @@ public class TypeInference extends IdentityVisitor {
             vars.add(letBinding.var);
             Typing bindingTyping = typingAccept(letBinding.value);
             tmpTyping.addConstraintsAndAssumptions(bindingTyping);
-            ValueInfo binfo = node.table.values().lookup(letBinding.var);
+            ValueInfo binfo = node.pacioliTable().values().lookup(letBinding.var);
             binfo.setinferredType(bindingTyping.type());
 
             // Infer the body's typing
@@ -661,7 +664,7 @@ public class TypeInference extends IdentityVisitor {
             resultTyping.addConstraints(bodyTyping);
 
             for (String name : bodyTyping.assumedNames()) {
-                ValueInfo info = node.table.values().lookup(name);
+                ValueInfo info = node.pacioliTable().values().lookup(name);
                 if (vars.contains(name)) {
                     for (TypeVar var : bodyTyping.assumptions(name)) {
                         resultTyping.addInstanceConstraint(var, info.localType(), freeVars,
@@ -688,12 +691,12 @@ public class TypeInference extends IdentityVisitor {
                 String varName = var.name();
 
                 // Create the type variable and add it to the list
-                String freshName = node.table.values().freshSymbolName();
+                String freshName = node.pacioliTable().values().freshSymbolName();
                 TypeObject freshType = new TypeVar(freshName);
                 argTypes.add(freshType);
 
                 // Also store the type in the lambda's symbol table
-                ValueInfo info = node.table.values().lookup(varName);
+                ValueInfo info = node.pacioliTable().values().lookup(varName);
                 if (info.inferredType().isPresent()) {
                     System.out.println("hu");
                 }

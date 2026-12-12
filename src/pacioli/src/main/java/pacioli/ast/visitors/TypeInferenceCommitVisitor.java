@@ -74,15 +74,15 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(LetNode node) {
-        if (node.table != null) {
+        if (node.isResolved()) {
             if (node.binding instanceof LetBindingNode letBinding) {
-                commit(node.table.values().lookup(letBinding.var));
+                commit(node.pacioliTable().values().lookup(letBinding.var));
             } else if (node.binding instanceof LetTupleBindingNode letTupleBinding) {
                 for (var var : letTupleBinding.vars) {
-                    commit(node.table.values().lookup(var.name()));
+                    commit(node.pacioliTable().values().lookup(var.name()));
                 }
             } else if (node.binding instanceof LetFunctionBindingNode letFunctionBinding) {
-                commit(node.table.values().lookup(letFunctionBinding.name.name()));
+                commit(node.pacioliTable().values().lookup(letFunctionBinding.name.name()));
                 if (letFunctionBinding.table != null) {
                     for (var arg : letFunctionBinding.args) {
                         commit(letFunctionBinding.table.lookup(arg.name()));
@@ -95,10 +95,10 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(LambdaNode node) {
-        SymbolTable<ValueInfo> table = node.getTable();
+        SymbolTable<ValueInfo> table = node.pacioliTable().values();
 
         for (String arg : node.arguments) {
-            if (node.table.lookup(arg).inferredType().isEmpty()) {
+            if (table.lookup(arg).inferredType().isEmpty()) {
                 throw new PacioliException(node.location(), "no type for " + arg);
             }
             commit(table.lookup(arg));
@@ -110,7 +110,7 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
     @Override
     public void visit(ForNode node) {
         if (node.isResolved()) {
-            commit(node.getTable().values().lookup(node.var.name()));
+            commit(node.pacioliTable().values().lookup(node.var.name()));
         }
 
         super.visit(node);

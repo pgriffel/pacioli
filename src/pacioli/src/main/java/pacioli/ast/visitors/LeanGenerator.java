@@ -822,10 +822,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         var args = new ArrayList<TypeObject>();
 
         for (String arg : node.arguments) {
-            TypeObject type = node
-                    .argumentType(arg)
-                    .orElse(new TypeVar("?"))
-                    .reduce(info -> true);
+            TypeObject type = node.getType(arg).reduce(info -> true);
 
             args.add(type);
         }
@@ -842,9 +839,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                 .stream()
                 .map(arg -> String.format("(%s : %s)",
                         arg,
-                        node.argumentType(arg)
-                                .map(type -> type.printAsLean(settings.target()))
-                                .orElse("?")))
+                        node.getType(arg).printAsLean(settings.target())))
                 .collect(Collectors.joining(" "));
     }
 

@@ -215,7 +215,9 @@ public class ResolveVisitor extends IdentityVisitor {
     public void visit(LambdaNode node) {
 
         // Create the node's symbol table
-        node.table = new SymbolTable<ValueInfo>(valueTables.peek());
+        SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
+
+        node.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         // Create a symbol info record for each lambda parameter and store it in the
         // table
@@ -227,11 +229,11 @@ public class ResolveVisitor extends IdentityVisitor {
                     .isMonomorphic(true)
                     .location(node.location())
                     .isPublic(false);
-            node.table.put(arg, builder.build());
+            table.put(arg, builder.build());
         }
 
         // Push the symboltable on the stack and resolve the body
-        valueTables.push(node.table);
+        valueTables.push(table);
         node.expression.accept(this);
         valueTables.pop();
     }
@@ -694,7 +696,7 @@ public class ResolveVisitor extends IdentityVisitor {
 
         // Create the node's symbol table
         var table = new SymbolTable<ValueInfo>(valueTables.peek());
-        node.table = PacioliTable.initial(this.file, table, typeTables.peek());
+        node.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
 
         if (node.binding instanceof LetBindingNode binding) {
             binding.accept(this);
@@ -706,6 +708,12 @@ public class ResolveVisitor extends IdentityVisitor {
             }
         } else if (node.binding instanceof LetFunctionBindingNode binding) {
             table.put(binding.name.name(), localValueInfo(binding.name.name(), node.location(), false));
+
+            SymbolTable<ValueInfo> bindingTable = resolveLambdaBody(binding.args, binding.body);
+
+            // binding.setTable(PacioliTable.initial(node.location().file(), bindingTable,
+            // typeTables.peek()));
+
             binding.table = resolveLambdaBody(binding.args, binding.body);
         } else {
             throw new RuntimeException("Unexpected let binding");
