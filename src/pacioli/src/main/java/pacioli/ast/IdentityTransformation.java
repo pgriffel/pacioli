@@ -442,10 +442,7 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(ForNode node) {
-        ForNode forNode = node.transform(node.var, expAccept(node.items), expAccept(node.body));
-        forNode.table = node.table;
-        forNode.lambdaBody = expAccept(node.lambdaBody);
-        returnNode(forNode);
+        returnNode(node.transform(node.var, expAccept(node.items), (SequenceNode) expAccept(node.body)));
     }
 
     @Override
