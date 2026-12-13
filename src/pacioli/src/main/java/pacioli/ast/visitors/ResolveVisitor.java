@@ -137,6 +137,7 @@ public class ResolveVisitor extends IdentityVisitor {
     @Override
     public void visit(IndexSetDefinition node) {
         node.id.accept(this);
+
         if (node.isDynamic()) {
             node.body().accept(this);
         }
@@ -150,9 +151,11 @@ public class ResolveVisitor extends IdentityVisitor {
     @Override
     public void visit(TypeDefinition node) {
         pushTypeContext(node.createContext(), node.location());
+
         for (QuantNode quantNode : node.quantNodes) {
             quantNode.accept(this);
         }
+
         node.lhs.accept(this);
         node.rhs.accept(this);
         typeTables.pop();
@@ -161,6 +164,7 @@ public class ResolveVisitor extends IdentityVisitor {
     @Override
     public void visit(UnitDefinition node) {
         node.id.accept(this);
+
         if (node.body.isPresent()) {
             node.body.get().accept(this);
         }
@@ -303,7 +307,7 @@ public class ResolveVisitor extends IdentityVisitor {
 
         // Check that it exists
         if (info == null) {
-            if (!node.isResolved()) {
+            if (!node.hasInfo()) {
                 visitorThrow(node.location(), "Identifier '%s' unknown", node.name());
             }
         } else {
@@ -753,7 +757,7 @@ public class ResolveVisitor extends IdentityVisitor {
         var types = new SymbolTable<TypeInfo>(typeTables.peek());
 
         // Remember the current PacioliTable for lowering later
-        node.table = PacioliTable.initial(this.file, values, types);
+        node.setTable(PacioliTable.initial(this.file, values, types));
 
         // valueTables.push(values);
 

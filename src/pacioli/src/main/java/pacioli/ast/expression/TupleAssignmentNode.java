@@ -39,10 +39,8 @@ public class TupleAssignmentNode extends AbstractNode implements ExpressionNode 
         this.tuple = tuple;
     }
 
-    public TupleAssignmentNode(TupleAssignmentNode node, ExpressionNode tuple) {
-        super(node.location());
-        this.vars = node.vars;
-        this.tuple = tuple;
+    public TupleAssignmentNode transform(ExpressionNode tuple) {
+        return new TupleAssignmentNode(this.location(), this.vars, tuple);
     }
 
     @Override

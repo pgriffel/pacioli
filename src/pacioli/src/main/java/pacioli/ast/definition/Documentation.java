@@ -63,7 +63,7 @@ public class Documentation extends AbstractNode implements Definition {
         }
     }
 
-    public Optional<Kind> kind() {
+    public Kind kind() {
         return this.id.kind();
     }
 

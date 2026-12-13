@@ -39,11 +39,8 @@ public class BranchNode extends AbstractNode implements ExpressionNode {
         this.negative = neg;
     }
 
-    public BranchNode(BranchNode old, ExpressionNode test, ExpressionNode pos, ExpressionNode neg) {
-        super(old.location());
-        this.test = test;
-        this.positive = pos;
-        this.negative = neg;
+    public BranchNode transform(ExpressionNode test, ExpressionNode pos, ExpressionNode neg) {
+        return new BranchNode(test, pos, neg, this.location());
     }
 
     @Override

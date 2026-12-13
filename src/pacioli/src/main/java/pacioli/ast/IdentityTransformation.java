@@ -216,13 +216,13 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(Toplevel node) {
-        // returnNode(node);
         returnNode(new Toplevel(node.location(), expAccept(node.body)));
     }
 
     @Override
     public void visit(TypeDefinition node) {
         List<QuantNode> quantNodes = new ArrayList<>();
+
         for (QuantNode quantNode : node.quantNodes) {
             quantNodes.add((QuantNode) nodeAccept(quantNode));
         }
@@ -247,11 +247,9 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(UnitVectorDefinition node) {
-        returnNode(new UnitVectorDefinition(
-                node.location(),
+        returnNode(node.transform(
                 (TypeIdentifierNode) nodeAccept(node.indexSetNode),
-                (TypeIdentifierNode) nodeAccept(node.unitNode),
-                node.items));
+                (TypeIdentifierNode) nodeAccept(node.unitNode)));
     }
 
     @Override
@@ -262,13 +260,17 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void visit(ClassDefinition node) {
         List<QuantNode> quantNodes = new ArrayList<>();
+
         for (QuantNode quantNode : node.quantNodes) {
             quantNodes.add((QuantNode) nodeAccept(quantNode));
         }
+
         List<TypeAssertion> members = new ArrayList<>();
+
         for (TypeAssertion member : node.members) {
             members.add((TypeAssertion) nodeAccept(member));
         }
+
         returnNode(new ClassDefinition(node.location(), (TypePredicateNode) nodeAccept(node.predicate), quantNodes,
                 members));
     }
@@ -291,38 +293,36 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void visit(ApplicationNode node) {
         List<ExpressionNode> args = new ArrayList<ExpressionNode>();
+
         for (ExpressionNode argument : node.arguments) {
             args.add(expAccept(argument));
         }
-        returnNode(new ApplicationNode(node, expAccept(node.function), args));
+
+        returnNode(node.transforms(expAccept(node.function), args));
     }
 
     @Override
     public void visit(AssignmentNode node) {
-        returnNode(new AssignmentNode(node, expAccept(node.value)));
+        returnNode(node.transform(expAccept(node.value)));
     }
 
     @Override
     public void visit(BranchNode node) {
-        returnNode(new BranchNode(node, expAccept(node.test), expAccept(node.positive), expAccept(node.negative)));
+        returnNode(node.transform(expAccept(node.test), expAccept(node.positive), expAccept(node.negative)));
     }
 
     @Override
     public void visit(ConstNode node) {
-        // returnValue(new ConstNode(node));
         returnNode(node);
     }
 
     @Override
     public void visit(ConversionNode node) {
-        // returnValue(new ConversionNode(node));
-        // returnValue(node);
         returnNode(node.transform(typeAccept(node.typeNode)));
     }
 
     @Override
     public void visit(IdentifierNode node) {
-        // returnValue(new IdentifierNode(node));
         returnNode(node);
     }
 
@@ -349,8 +349,8 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(KeyNode node) {
-
         List<TypeIdentifierNode> transformedIndexSets = new ArrayList<>();
+
         for (TypeIdentifierNode id : node.indexSets) {
             Node accepted = nodeAccept(id);
             assert (accepted instanceof TypeIdentifierNode);
@@ -367,22 +367,12 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(MatrixLiteralNode node) {
-        // returnValue(new MatrixLiteralNode(node));
-        // returnNode(node);
-        returnNode(node.withTypeNode(typeAccept(node.typeNode)));
+        returnNode(node.transform(typeAccept(node.typeNode)));
     }
 
     @Override
     public void visit(MatrixTypeNode node) {
-        // throw new RuntimeException("todo");
-        // returnValue(node);
-        // returnNode(node);
-        TypeNode yo = typeAccept(node.typeNode);
-        assert (yo != null);
-        MatrixTypeNode copy = new MatrixTypeNode(node.location(), typeAccept(node.typeNode));
-        copy.rowDim = node.rowDim;
-        copy.columnDim = node.columnDim;
-        returnNode(copy);
+        returnNode(node.transform(typeAccept(node.typeNode)));
     }
 
     @Override
@@ -393,9 +383,7 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(ReturnNode node) {
-        ReturnNode transformed = (ReturnNode) node.transform(expAccept(node.value));
-        transformed.resultInfo = node.resultInfo;
-        returnNode(transformed);
+        returnNode((ReturnNode) node.transform(expAccept(node.value)));
     }
 
     @Override
@@ -406,9 +394,11 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void visit(SequenceNode node) {
         List<ExpressionNode> items = new ArrayList<ExpressionNode>();
+
         for (ExpressionNode item : node.items) {
             items.add(expAccept(item));
         }
+
         returnNode(node.transform(items));
     }
 
@@ -424,10 +414,7 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(TupleAssignmentNode node) {
-
-        returnNode(new TupleAssignmentNode(node, expAccept(node.tuple)));
-        // returnNode(node.transform(this));
-        // throw new RuntimeException("todo");
+        returnNode(node.transform(expAccept(node.tuple)));
     }
 
     @Override
@@ -468,9 +455,11 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void visit(TypeApplicationNode node) {
         List<TypeNode> args = new ArrayList<TypeNode>();
+
         for (TypeNode arg : node.args) {
             args.add(typeAccept(arg));
         }
+
         returnNode(node.transform(node.op, args));
     }
 
@@ -518,9 +507,7 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void visit(UnitIdentifierNode node) {
         if (nodeAccept(node.name) instanceof TypeIdentifierNode id) {
-            var copy = new UnitIdentifierNode(node.location(), node.prefix, id);
-            copy.info = node.info;
-            returnNode(copy);
+            returnNode(node.transform(id));
         } else {
             throw new RuntimeException("expected a TypeIdentifierNode");
         }
@@ -561,11 +548,13 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void visit(IdListNode node) {
         List<IdentifierNode> ids = new ArrayList<IdentifierNode>();
+
         for (IdentifierNode id : node.ids) {
             Node visited = nodeAccept(id);
             assert (visited instanceof IdentifierNode);
             ids.add((IdentifierNode) id);
         }
+
         returnNode(new IdListNode(node.location(), ids));
     }
 
@@ -601,26 +590,32 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void accept(QuantNode node) {
         List<TypeIdentifierNode> ids = new ArrayList<>();
+
         for (TypeIdentifierNode id : node.ids) {
             Node visited = nodeAccept(id);
             assert (visited instanceof TypeIdentifierNode);
             ids.add((TypeIdentifierNode) visited);
         }
+
         List<TypePredicateNode> conditions = new ArrayList<>();
+
         for (TypePredicateNode condition : node.conditions) {
             Node visited = nodeAccept(condition);
             assert (visited instanceof TypePredicateNode);
             conditions.add((TypePredicateNode) visited);
         }
+
         returnNode(new QuantNode(node.location(), node.kind, ids, conditions));
     }
 
     @Override
     public void visit(TypePredicateNode node) {
         List<TypeNode> args = new ArrayList<TypeNode>();
+
         for (TypeNode arg : node.args) {
             args.add(typeAccept(arg));
         }
+
         returnNode(new TypePredicateNode(node.location(), node.id, args));
     }
 
@@ -657,11 +652,7 @@ public class IdentityTransformation implements Visitor {
             clauses.add((ComprehensionNode.Clause) cl);
         }
 
-        var transformed = new ComprehensionNode(node.kind, node.operator, expr, clauses, node.location());
-
-        transformed.table = node.table;
-
-        returnNode(transformed);
+        returnNode(node.transform(expr, clauses));
     }
 
     @Override
@@ -720,8 +711,8 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(ListLiteralNode node) {
-
         List<ExpressionNode> transformed = new ArrayList<>();
+
         for (ExpressionNode element : node.elements) {
             Node tr = nodeAccept(element);
             assert (tr instanceof ExpressionNode);
@@ -734,6 +725,7 @@ public class IdentityTransformation implements Visitor {
     @Override
     public void visit(SetLiteralNode node) {
         List<ExpressionNode> transformed = new ArrayList<>();
+
         for (ExpressionNode element : node.elements) {
             Node tr = nodeAccept(element);
             assert (tr instanceof ExpressionNode);

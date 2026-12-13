@@ -39,24 +39,32 @@ public class MatrixTypeNode extends AbstractNode implements ExpressionNode {
     public MatrixDimension columnDim;
 
     public MatrixTypeNode(Location location, TypeNode typeNode) {
-        super(location);
-        assert (typeNode != null);
-        this.typeNode = typeNode;
-        this.rowDim = null;
-        this.columnDim = null;
+        this(location, typeNode, null, null);
     }
 
-    public MatrixType evalType() throws PacioliException {
-        TypeObject type = typeNode.evalType();
-        if (type instanceof MatrixType) {
-            return (MatrixType) type;
-        } else {
-            throw new PacioliException(typeNode.location(), "Expected a matrix type");
-        }
+    public MatrixTypeNode(Location location, TypeNode typeNode, MatrixDimension rowDim, MatrixDimension columnDim) {
+        super(location);
+        this.typeNode = typeNode;
+        this.rowDim = rowDim;
+        this.columnDim = columnDim;
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    public MatrixTypeNode transform(TypeNode typeNode) {
+        return new MatrixTypeNode(this.location(), typeNode, this.rowDim, this.columnDim);
+    }
+
+    public MatrixType evalType() throws PacioliException {
+        TypeObject type = typeNode.evalType();
+
+        if (type instanceof MatrixType matrixType) {
+            return matrixType;
+        } else {
+            throw new PacioliException(typeNode.location(), "Expected a matrix type");
+        }
     }
 }

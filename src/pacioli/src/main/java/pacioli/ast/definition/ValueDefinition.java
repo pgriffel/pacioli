@@ -77,7 +77,7 @@ public class ValueDefinition extends AbstractNode implements Definition {
     }
 
     public ValueInfo getInfo() {
-        return this.id.info;
+        return this.id.info();
     }
 
 }

@@ -37,15 +37,13 @@ public class AssignmentNode extends AbstractNode implements ExpressionNode {
         this.value = value;
     }
 
-    public AssignmentNode(AssignmentNode old, ExpressionNode value) {
-        super(old.location());
-        this.var = old.var;
-        this.value = value;
-    }
-
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    public AssignmentNode transform(ExpressionNode value) {
+        return new AssignmentNode(this.location(), this.var, value);
     }
 
 }
