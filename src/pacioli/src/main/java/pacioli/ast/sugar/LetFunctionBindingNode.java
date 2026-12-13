@@ -23,28 +23,29 @@
 package pacioli.ast.sugar;
 
 import java.util.List;
+import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.WithScope;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.LetNode;
 import pacioli.compiler.Location;
-import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.info.ValueInfo;
+import pacioli.symboltable.PacioliTable;
 
 /**
  * Syntactic sugar. Gets desugared into a normal LetBindingNode bound to a
  * LambdaNode.
  */
-public class LetFunctionBindingNode extends AbstractNode implements ExpressionNode, LetNode.BindingNode {
+public class LetFunctionBindingNode extends AbstractNode implements ExpressionNode, LetNode.BindingNode, WithScope {
 
     public final IdentifierNode name;
     public final List<IdentifierNode> args;
     public final ExpressionNode body;
 
-    public SymbolTable<ValueInfo> table;
+    private PacioliTable table;
 
     public LetFunctionBindingNode(Location location, IdentifierNode name, List<IdentifierNode> args,
             ExpressionNode body) {
@@ -59,8 +60,17 @@ public class LetFunctionBindingNode extends AbstractNode implements ExpressionNo
         visitor.visit(this);
     }
 
+    @Override
+    public void setTable(PacioliTable table) {
+        this.table = table;
+    }
+
+    @Override
+    public Optional<PacioliTable> getTable() {
+        return Optional.ofNullable(this.table);
+    }
+
     public Node transform(ExpressionNode body) {
         return new LetFunctionBindingNode(location(), name, args, body);
     }
-
 }

@@ -83,9 +83,9 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
                 }
             } else if (node.binding instanceof LetFunctionBindingNode letFunctionBinding) {
                 commit(node.pacioliTable().values().lookup(letFunctionBinding.name.name()));
-                if (letFunctionBinding.table != null) {
+                if (letFunctionBinding.isResolved()) {
                     for (var arg : letFunctionBinding.args) {
-                        commit(letFunctionBinding.table.lookup(arg.name()));
+                        commit(letFunctionBinding.valueTable().lookup(arg.name()));
                     }
                 }
             }
