@@ -118,9 +118,9 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(ForTupleNode node) {
-        if (node.table != null) {
+        if (node.isResolved()) {
             for (var var : node.vars) {
-                commit(node.table.lookup(var.name()));
+                commit(node.valueTable().lookup(var.name()));
             }
         }
         super.visit(node);

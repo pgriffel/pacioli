@@ -24,46 +24,75 @@ package pacioli.ast.expression;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.WithScope;
 import pacioli.ast.expression.ForNode.Kind;
+import pacioli.ast.visitors.TypeInferenceCommitVisitor;
 import pacioli.compiler.Location;
 import pacioli.parser.Parser;
-import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.info.ValueInfo;
+import pacioli.symboltable.PacioliTable;
+import pacioli.types.Substitution;
+import pacioli.types.Typing;
 
-public class ForTupleNode extends AbstractNode implements ExpressionNode {
+/**
+ * See ForNode
+ */
+public class ForTupleNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public final List<IdentifierNode> vars;
     public final ExpressionNode items;
     public final ExpressionNode body;
     public final Kind kind;
 
-    public ExpressionNode lambdaBody;
+    private PacioliTable table;
 
-    public SymbolTable<ValueInfo> table;
-
-    public ForTupleNode(Location location, ForNode.Kind kind, List<IdentifierNode> vars, ExpressionNode items,
+    public ForTupleNode(
+            Location location,
+            ForNode.Kind kind,
+            List<IdentifierNode> vars,
+            ExpressionNode items,
             ExpressionNode body) {
+        this(location, kind, vars, items, body, null);
+    }
+
+    public ForTupleNode(
+            Location location,
+            ForNode.Kind kind,
+            List<IdentifierNode> vars,
+            ExpressionNode items,
+            ExpressionNode body,
+            PacioliTable table) {
         super(location);
         this.kind = kind;
         this.vars = vars;
         this.items = items;
         this.body = body;
+        this.table = table;
+    }
 
-        this.lambdaBody = this.bodyAsLambda();
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
+    }
+
+    @Override
+    public void setTable(PacioliTable table) {
+        this.table = table;
+    }
+
+    @Override
+    public Optional<PacioliTable> getTable() {
+        return Optional.of(this.table);
     }
 
     public ForTupleNode transform(List<IdentifierNode> vars, ExpressionNode items, ExpressionNode body) {
-        return new ForTupleNode(location(), this.kind, vars, items, body);
+        return new ForTupleNode(location(), this.kind, vars, items, body, this.table);
     }
 
-    static LambdaNode forLambda(IdentifierNode id, ExpressionNode items, ExpressionNode body) {
-        return new LambdaNode(List.of(id.name()), body, body.location());
-    }
-
-    private ExpressionNode bodyAsLambda() {
+    public ExpressionNode bodyAsLambda() {
 
         Location loc = this.location();
 
@@ -75,11 +104,12 @@ public class ForTupleNode extends AbstractNode implements ExpressionNode {
         ExpressionNode apply = new IdentifierNode("apply", loc.collapse());
         ExpressionNode app = new ApplicationNode(apply, Arrays.asList(function, tup), loc.collapse());
         ExpressionNode body = new LambdaNode(List.of(tupName), app, loc);
-        return body;
-    }
 
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
+        body.resolve(this.table);
+        Typing typing = body.inferTyping(table);
+        Substitution inferenceSolution = typing.solveSubstitution(false);
+        body.accept(new TypeInferenceCommitVisitor(inferenceSolution));
+
+        return body;
     }
 }
