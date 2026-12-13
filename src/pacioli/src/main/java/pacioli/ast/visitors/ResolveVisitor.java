@@ -711,10 +711,7 @@ public class ResolveVisitor extends IdentityVisitor {
 
             SymbolTable<ValueInfo> bindingTable = resolveLambdaBody(binding.args, binding.body);
 
-            // binding.setTable(PacioliTable.initial(node.location().file(), bindingTable,
-            // typeTables.peek()));
-
-            binding.table = resolveLambdaBody(binding.args, binding.body);
+            binding.setTable(PacioliTable.initial(node.location().file(), bindingTable, typeTables.peek()));
         } else {
             throw new RuntimeException("Unexpected let binding");
         }
