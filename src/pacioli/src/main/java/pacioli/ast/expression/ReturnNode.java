@@ -44,8 +44,14 @@ public class ReturnNode extends AbstractNode implements ExpressionNode {
         this.value = value;
     }
 
+    public ReturnNode(Location location, ExpressionNode value, ValueInfo resultInfo) {
+        super(location);
+        this.value = value;
+        this.resultInfo = resultInfo;
+    }
+
     public ExpressionNode transform(ExpressionNode value) {
-        return new ReturnNode(location(), value);
+        return new ReturnNode(location(), value, this.resultInfo);
     }
 
     @Override

@@ -66,7 +66,7 @@ public class AllIdentifiersVisitor extends IdentityVisitor {
          */
         public Optional<Info> info() {
             if (this.identifier instanceof IdentifierNode n) {
-                return Optional.ofNullable(n.info);
+                return Optional.ofNullable(n.hasInfo() ? n.info() : null);
             } else if (this.identifier instanceof TypeIdentifierNode n) {
                 return Optional.ofNullable(n.info);
             } else if (this.identifier instanceof UnitIdentifierNode n) {

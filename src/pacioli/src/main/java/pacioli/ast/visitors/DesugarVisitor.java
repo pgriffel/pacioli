@@ -253,7 +253,9 @@ public class DesugarVisitor extends IdentityTransformation {
             var comp = (ComprehensionNode) withoutOp.desugar();
 
             // Don't forget a possible table
-            comp.table = node.table;
+            if (node.isResolved()) {
+                comp.setTable(node.pacioliTable());
+            }
 
             // Add a function call that does the equivalent of the operator
             returnNode(new ApplicationNode(node.operatorFunction(), Arrays.asList(comp),

@@ -38,12 +38,6 @@ public class LetBindingNode extends AbstractNode implements ExpressionNode, LetN
         this.value = value;
     }
 
-    public LetBindingNode(LetBindingNode old, ExpressionNode value) {
-        super(old.location());
-        this.var = old.var;
-        this.value = value;
-    }
-
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);

@@ -35,18 +35,13 @@ public class ConstNode extends AbstractNode implements ExpressionNode {
         this.value = value;
     }
 
-    public ConstNode(ConstNode old) {
-        super(old.location());
-        this.value = old.value;
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
     }
 
     public String valueString() {
         return value;
-    }
-
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
     }
 
 }

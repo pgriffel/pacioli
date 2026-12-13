@@ -44,35 +44,25 @@ public class KeyNode extends AbstractNode implements ExpressionNode {
     public final List<IdentifierNode> keys;
 
     public KeyNode(Location location) {
-        super(location);
-        indexSets = new ArrayList<TypeIdentifierNode>();
-        keys = new ArrayList<IdentifierNode>();
-    }
-
-    public KeyNode(KeyNode old) {
-        super(old.location());
-        indexSets = old.indexSets;
-        keys = old.keys;
+        this(location, new ArrayList<TypeIdentifierNode>(), new ArrayList<IdentifierNode>());
     }
 
     public KeyNode(TypeIdentifierNode indexSet, IdentifierNode key, Location location) {
-        super(location);
-        indexSets = Arrays.asList(indexSet);
-        keys = Arrays.asList(key);
+        this(location, Arrays.asList(indexSet), Arrays.asList(key));
     }
 
     public KeyNode(Location location, List<TypeIdentifierNode> indexSets, List<IdentifierNode> keys) {
         super(location);
-        this.indexSets = new ArrayList<TypeIdentifierNode>(indexSets);
-        this.keys = new ArrayList<IdentifierNode>(keys);
+        this.indexSets = indexSets;
+        this.keys = keys;
     }
 
     public KeyNode merge(KeyNode other) {
 
+        Location mergedLocation = location().join(other.location());
+
         List<TypeIdentifierNode> mergedIndexSets = new ArrayList<>(indexSets);
         List<IdentifierNode> mergedKeys = new ArrayList<IdentifierNode>(keys);
-
-        Location mergedLocation = location().join(other.location());
 
         mergedIndexSets.addAll(other.indexSets);
         mergedKeys.addAll(other.keys);

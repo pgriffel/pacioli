@@ -38,15 +38,22 @@ public class UnitIdentifierNode extends AbstractNode implements UnitNode {
     public UnitInfo info;
 
     public UnitIdentifierNode(Location location, TypeIdentifierNode name) {
-        super(location);
-        this.name = name;
-        this.prefix = null;
+        this(location, null, name, null);
     }
 
     public UnitIdentifierNode(Location location, String prefix, TypeIdentifierNode name) {
+        this(location, prefix, name, null);
+    }
+
+    public UnitIdentifierNode(Location location, String prefix, TypeIdentifierNode name, UnitInfo info) {
         super(location);
         this.prefix = prefix;
         this.name = name;
+        this.info = info;
+    }
+
+    public UnitIdentifierNode transform(TypeIdentifierNode name) {
+        return new UnitIdentifierNode(this.location(), this.prefix, name, this.info);
     }
 
     public String name() {

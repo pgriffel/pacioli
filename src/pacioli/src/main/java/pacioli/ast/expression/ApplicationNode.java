@@ -42,15 +42,13 @@ public class ApplicationNode extends AbstractNode implements ExpressionNode {
         arguments = args;
     }
 
-    public ApplicationNode(ApplicationNode old, ExpressionNode fun, List<ExpressionNode> args) {
-        super(old.location());
-        function = fun;
-        arguments = args;
-    }
-
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    public ApplicationNode transforms(ExpressionNode fun, List<ExpressionNode> args) {
+        return new ApplicationNode(fun, args, this.location());
     }
 
     public Boolean hasId() {

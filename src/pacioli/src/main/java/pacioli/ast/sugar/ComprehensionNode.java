@@ -36,7 +36,7 @@ import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
 
-public class ComprehensionNode extends AbstractNode implements ExpressionNode {
+public class ComprehensionNode extends AbstractNode implements ExpressionNode, WithScope {
 
     /**
      * The comprehension kind. Corresponds with the '[' ... ']' and '{' ... '}'
@@ -60,28 +60,13 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
     public final List<Clause> clauses;
 
     // Set during resolving and used during lowering
-    public PacioliTable table = null;
-
-    /**
-     * Complete constructor
-     */
-    public ComprehensionNode(Kind kind, Operator op, ExpressionNode e, List<Clause> ps, Location location) {
-        super(location);
-        this.kind = kind;
-        this.operator = op;
-        this.expression = e;
-        this.clauses = ps;
-    }
+    private PacioliTable table;
 
     /**
      * Constructor for a comprehension without an operator
      */
     public ComprehensionNode(Kind kind, ExpressionNode e, List<Clause> ps, Location location) {
-        super(location);
-        this.kind = kind;
-        this.operator = Operator.none();
-        this.expression = e;
-        this.clauses = ps;
+        this(location, kind, Operator.none(), e, ps, null);
     }
 
     /**
@@ -90,16 +75,41 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
      * valid.
      */
     public ComprehensionNode(Kind kind, IdentifierNode id, ExpressionNode e, List<Clause> ps, Location location) {
+        this(location, kind, Operator.fromId(id), e, ps, null);
+    }
+
+    private ComprehensionNode(
+            Location location,
+            Kind kind,
+            Operator op,
+            ExpressionNode e,
+            List<Clause> ps,
+            PacioliTable table) {
         super(location);
         this.kind = kind;
-        this.operator = Operator.fromId(id);
+        this.operator = op;
         this.expression = e;
         this.clauses = ps;
+        this.table = table;
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public void setTable(PacioliTable table) {
+        this.table = table;
+    }
+
+    @Override
+    public Optional<PacioliTable> getTable() {
+        return Optional.ofNullable(this.table);
+    }
+
+    public ComprehensionNode transform(ExpressionNode e, List<Clause> ps) {
+        return new ComprehensionNode(this.location(), this.kind, this.operator, e, ps, this.table);
     }
 
     public boolean hasOperator() {
@@ -488,4 +498,5 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
             case NONE -> "identity";
         };
     }
+
 }

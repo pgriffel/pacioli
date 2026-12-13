@@ -49,15 +49,11 @@ public class MatrixLiteralNode extends AbstractNode implements ExpressionNode {
     public final List<ValueDecl> pairs;
 
     // Set during resolve. Needed to determine indices during code generation.
+    // TODO: replace by nr rows and columns from type.
     public MatrixDimension rowDim;
     public MatrixDimension columnDim;
 
-    // Obsolete
-    public final List<Integer> rowIndices = new ArrayList<Integer>();
-    public final List<Integer> columnIndices = new ArrayList<Integer>();
-    public final List<String> values = new ArrayList<String>();
-
-    // Obsolete? Move to parser if necessary.
+    // TODO: Obsolete? Move to parser if necessary.
     public static class ValueDecl implements Printable {
         public List<IdentifierNode> key;
         public String value;
@@ -100,33 +96,29 @@ public class MatrixLiteralNode extends AbstractNode implements ExpressionNode {
     }
 
     public MatrixLiteralNode(Location location, TypeNode typeNode, List<ValueDecl> pairs) {
+        this(location, typeNode, pairs, null, null);
+    }
+
+    public MatrixLiteralNode(
+            Location location,
+            TypeNode typeNode,
+            List<ValueDecl> pairs,
+            MatrixDimension rowDim,
+            MatrixDimension columnDim) {
         super(location);
         this.typeNode = typeNode;
         this.pairs = pairs;
-        this.rowDim = null;
-        this.columnDim = null;
+        this.rowDim = rowDim;
+        this.columnDim = columnDim;
     }
 
-    public MatrixLiteralNode(MatrixLiteralNode old) {
-        super(old.location());
-        this.typeNode = old.typeNode;
-        this.pairs = old.pairs;
-        this.rowDim = old.rowDim;
-        this.columnDim = old.columnDim;
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
     }
 
-    public MatrixLiteralNode withTypeNode(TypeNode typeNode) {
-        MatrixLiteralNode copy = new MatrixLiteralNode(location(), typeNode, pairs);
-        copy.rowDim = rowDim;
-        copy.columnDim = columnDim;
-        return copy;
-    }
-
-    public MatrixLiteralNode withPairs(List<ValueDecl> pairs) {
-        MatrixLiteralNode copy = new MatrixLiteralNode(location(), typeNode, pairs);
-        copy.rowDim = rowDim;
-        copy.columnDim = columnDim;
-        return copy;
+    public MatrixLiteralNode transform(TypeNode typeNode) {
+        return new MatrixLiteralNode(location(), typeNode, this.pairs, this.rowDim, this.columnDim);
     }
 
     public MatrixType evalType() throws PacioliException {
@@ -136,11 +128,6 @@ public class MatrixLiteralNode extends AbstractNode implements ExpressionNode {
         } else {
             throw new PacioliException(typeNode.location(), "Expected a matrix type");
         }
-    }
-
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
     }
 
     public List<PositionedValueDecl> positionedValueDecls() {

@@ -65,4 +65,9 @@ public class UnitVectorDefinition extends AbstractNode implements Definition {
     public void accept(Visitor visitor) {
         visitor.visit(this);
     }
+
+    public UnitVectorDefinition transform(TypeIdentifierNode indexSet, TypeIdentifierNode unit) {
+        return new UnitVectorDefinition(this.location(), indexSet, unit, this.items);
+    }
+
 }

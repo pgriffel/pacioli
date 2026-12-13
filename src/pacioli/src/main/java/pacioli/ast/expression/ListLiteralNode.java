@@ -36,11 +36,6 @@ public class ListLiteralNode extends AbstractNode implements ExpressionNode {
         this.elements = elements;
     }
 
-    public ListLiteralNode(ListLiteralNode old) {
-        super(old.location());
-        this.elements = old.elements;
-    }
-
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);

@@ -22,8 +22,6 @@
 
 package pacioli.ast.expression;
 
-import java.util.Optional;
-
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.compiler.Location;
@@ -35,7 +33,7 @@ public class IdentifierNode extends AbstractNode implements ExpressionNode {
     private static int counter = 0;
 
     public enum Kind {
-        VALUE, TYPE
+        VALUE, TYPE, ABSENT
     };
 
     private final String name;
@@ -44,37 +42,48 @@ public class IdentifierNode extends AbstractNode implements ExpressionNode {
     // Set during resolving
     public ValueInfo info;
 
-    private IdentifierNode(String name, Kind kind, Location location) {
+    public IdentifierNode(String name, Location location) {
+        this(location, name, Kind.ABSENT, null);
+    }
+
+    public IdentifierNode(String name, Kind kind, Location location) {
+        this(location, name, kind, null);
+    }
+
+    private IdentifierNode(Location location, String name, Kind kind, ValueInfo info) {
         super(location);
         this.name = name;
         this.kind = kind;
+        this.info = info;
     }
 
-    public IdentifierNode(String name, Location location) {
-        super(location);
-        this.name = name;
-        this.kind = null;
+    public Kind kind() {
+        return this.kind;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
     }
 
     public IdentifierNode collapseLocation() {
-        var copy = new IdentifierNode(this.name, this.kind, this.location().collapse());
-        copy.info = this.info;
-        return copy;
+        return new IdentifierNode(this.location().collapse(), this.name, this.kind, this.info);
     }
 
     public IdentifierNode withKind(IdentifierNode id) {
-        Kind kind;
-        if (id.name.equals("value")) {
-            kind = Kind.VALUE;
-        } else if (id.name.equals("type")) {
-            kind = Kind.TYPE;
-        } else {
-            throw new PacioliException(id.location(), "Invalid qualifier: %s. Please change to 'value' or 'type'",
-                    id.name);
-        }
-        IdentifierNode node = new IdentifierNode(this.name, kind, this.location());
-        node.info = this.info;
-        return node;
+        Kind kind = switch (id.name) {
+            case "value" -> Kind.VALUE;
+            case "type" -> Kind.TYPE;
+            default ->
+                throw new PacioliException(id.location(), "Invalid qualifier: %s. Please change to 'value' or 'type'",
+                        id.name);
+        };
+
+        return new IdentifierNode(this.location(), this.name, kind, this.info);
     }
 
     // move all freshUnderscore code from parser etc. to desugar and use this
@@ -85,18 +94,6 @@ public class IdentifierNode extends AbstractNode implements ExpressionNode {
 
     public IdentifierNode rename(String name) {
         return new IdentifierNode(name, this.kind, this.location());
-    }
-
-    public Optional<Kind> kind() {
-        return Optional.ofNullable(this.kind);
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public Boolean isResolved() {
-        return this.hasInfo();
     }
 
     public Boolean hasInfo() {
@@ -127,45 +124,49 @@ public class IdentifierNode extends AbstractNode implements ExpressionNode {
         }
     }
 
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
     public Kind determineKind(boolean valueExists, boolean typeExists) {
 
         String name = this.name();
         Location location = this.location();
 
-        IdentifierNode.Kind kind;
-        if (valueExists && typeExists && this.kind().isEmpty()) {
-            throw new PacioliException(location,
-                    "Ambiguous identifier. Please change to \n\n  value %s \n\nor to \n\n  type %s",
-                    name, name);
-        } else if (this.kind().isPresent()) {
-            kind = this.kind().get();
-            if (kind.equals(IdentifierNode.Kind.VALUE)) {
-                if (!valueExists) {
+        switch (this.kind()) {
+            case VALUE: {
+                if (valueExists) {
+                    return Kind.VALUE;
+                } else {
                     throw new PacioliException(location,
                             "Identifier unknown. Name '%s' does not refer to a value.",
                             name, name);
                 }
-            } else {
-                if (!typeExists) {
+            }
+            case TYPE: {
+                if (typeExists) {
+                    return Kind.TYPE;
+                } else {
                     throw new PacioliException(location,
                             "Identifier unknown. Name '%s' does not refer to a type.",
                             name, name);
                 }
             }
-        } else if (valueExists) {
-            kind = IdentifierNode.Kind.VALUE;
-        } else if (typeExists) {
-            kind = IdentifierNode.Kind.TYPE;
-        } else {
-            throw new PacioliException(location,
-                    "Identifier unknown. Name '%s' does not refer to a value or a type.",
-                    name, name);
+            default: {
+                if (valueExists && typeExists) {
+                    throw new PacioliException(location,
+                            "Ambiguous identifier. Please change to \n\n  value %s \n\nor to \n\n  type %s",
+                            name, name);
+                }
+
+                if (valueExists) {
+                    return IdentifierNode.Kind.VALUE;
+                }
+
+                if (typeExists) {
+                    return IdentifierNode.Kind.TYPE;
+                }
+
+                throw new PacioliException(location,
+                        "Identifier unknown. Name '%s' does not refer to a value or a type.",
+                        name, name);
+            }
         }
-        return kind;
     }
 }
