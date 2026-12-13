@@ -477,9 +477,9 @@ public class PrintVisitor implements Visitor {
 
             if (printVariableTypes && node.isResolved()) {
                 write(": ");
-                Optional<TypeObject> type = node.lookupType(arg);
-                if (type.isPresent()) {
-                    write(type.get().pretty());
+                ValueInfo info = node.valueTable().lookup(arg);
+                if (info.hasEffectiveType()) {
+                    write(info.effectiveType().pretty());
                 } else {
                     write("?");
                 }
@@ -783,10 +783,9 @@ public class PrintVisitor implements Visitor {
         if (node.binding instanceof LetBindingNode binding) {
             out.write(binding.var);
             if (printVariableTypes) {
-                write(node
-                        .lookupType(binding.var)
-                        .map(x -> ": " + x.pretty())
-                        .orElse(": ?"));
+                ValueInfo info = node.valueTable().lookup(binding.var);
+                write(": ");
+                write(info.hasEffectiveType() ? info.effectiveType().pretty() : "?");
             }
             out.write(" = ");
             binding.value.accept(this);
@@ -831,7 +830,11 @@ public class PrintVisitor implements Visitor {
             out.write(var.name());
             if (printVariableTypes) {
                 out.write(":");
-                write(var.info().inferredType().map(x -> x.pretty()).orElse("?"));
+                if (var.info().hasInferredType()) {
+                    write(var.info().inferredType().pretty());
+                } else {
+                    write("?");
+                }
             }
         }
         write(") = ");

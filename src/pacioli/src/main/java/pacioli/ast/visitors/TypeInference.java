@@ -314,7 +314,7 @@ public class TypeInference extends IdentityVisitor {
         Typing valueTyping = typingAccept(node.value);
         Typing typing = new Typing(newVoidType());
         typing.addConstraintsAndAssumptions(valueTyping);
-        typing.addConstraint(node.var.info().localType(), valueTyping.type(),
+        typing.addConstraint(node.var.info().inferredType(), valueTyping.type(),
                 "assigned variable must have proper type", node.location());
         returnNode(typing);
     }
@@ -373,12 +373,12 @@ public class TypeInference extends IdentityVisitor {
 
         ValueInfo info = node.info();
 
-        if (info.declaredType().isPresent()) {
+        if (info.hasDeclaredType()) {
             returnNode(new Typing(
-                    info.declaredType().get().evalType().instantiate()
+                    info.declaredType().evalType().instantiate()
                             .reduce(i -> i.isFromFile(node.location().file()))));
         } else {
-            returnNode(new Typing(info.localType().instantiate()));
+            returnNode(new Typing(info.inferredType().instantiate()));
         }
     }
 
@@ -442,7 +442,7 @@ public class TypeInference extends IdentityVisitor {
         // Create a fresh type variable for the loop variable
         TypeObject varType = new TypeVar(node.valueTable().freshSymbolName());
 
-        node.storeType(varName, varType);
+        node.storeInferredType(varName, varType);
 
         // Recuse on the items and body
         Typing itemsTyping = typingAccept(node.items);
@@ -470,11 +470,9 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.pacioliTable().values().lookup(name);
-
             if (varName.equals(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
-                    typing.addConstraint(var, info.localType(),
+                    typing.addConstraint(var, node.getInferredType(name),
                             String.format("During type inference in %s\nLambda var %s must have the proper type",
                                     node.sourceDescription(),
                                     name),
@@ -506,14 +504,11 @@ public class TypeInference extends IdentityVisitor {
         for (String arg : argNames) {
 
             // Create the type variable and add it to the list
-            String freshName = node.valueTable().freshSymbolName();
-            TypeObject freshType = new TypeVar(freshName);
+            TypeObject freshType = new TypeVar(node.valueTable().freshSymbolName());
             argTypes.add(freshType);
 
             // Also store the type in the for node's symbol table
-            ValueInfo info = node.valueTable().lookup(arg);
-            info.setinferredType(freshType);
-
+            node.storeInferredType(arg, freshType);
         }
 
         Typing itemsTyping = typingAccept(node.items);
@@ -538,10 +533,9 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.valueTable().lookup(name);
             if (argNames.contains(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
-                    typing.addConstraint(var, info.localType(),
+                    typing.addConstraint(var, node.getInferredType(name),
                             String.format("During type inference in %s\nLambda var %s must have the proper type",
                                     node.sourceDescription(),
                                     name),
@@ -567,12 +561,11 @@ public class TypeInference extends IdentityVisitor {
         for (String arg : node.arguments) {
 
             // Create the type variable and add it to the list
-            String freshName = node.pacioliTable().values().freshSymbolName();
-            TypeObject freshType = new TypeVar(freshName);
+            TypeObject freshType = new TypeVar(node.valueTable().freshSymbolName());
             argTypes.add(freshType);
 
             // Also store the type in the lambda's symbol table
-            node.storeType(arg, freshType);
+            node.storeInferredType(arg, freshType);
         }
 
         // Infer the body's typing
@@ -586,10 +579,9 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.pacioliTable().values().lookup(name);
             if (node.arguments.contains(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
-                    typing.addConstraint(var, info.localType(),
+                    typing.addConstraint(var, node.getInferredType(name),
                             String.format("During type inference in %s\nLambda var %s must have the proper type",
                                     node.sourceDescription(),
                                     name),
@@ -611,12 +603,9 @@ public class TypeInference extends IdentityVisitor {
 
             Set<Var> freeVars = new HashSet<Var>();
 
-            for (ValueInfo inf : Node.freeVars(node, node.pacioliTable().values())) {
+            for (ValueInfo inf : Node.freeVars(node, node.valueTable())) {
                 if (inf.isMonomorphic()) {
-                    if (inf.inferredType().isEmpty()) {
-                        throw new PacioliException(node.location(), "no type for " + inf.name());
-                    }
-                    TypeObject varType = inf.inferredType().get();
+                    TypeObject varType = inf.inferredType();
                     // This assert fails for web_components.pacioli. Was this error introduced
                     // when lowering was added? Was there a change in desugaring for LetNodes?
                     // assert (varType instanceof TypeVar);
@@ -650,8 +639,7 @@ public class TypeInference extends IdentityVisitor {
             vars.add(letBinding.var);
             Typing bindingTyping = typingAccept(letBinding.value);
             tmpTyping.addConstraintsAndAssumptions(bindingTyping);
-            ValueInfo binfo = node.pacioliTable().values().lookup(letBinding.var);
-            binfo.setinferredType(bindingTyping.type());
+            node.storeInferredType(letBinding.var, bindingTyping.type());
 
             // Infer the body's typing
             Typing bodyTyping = typingAccept(node.body);
@@ -664,10 +652,9 @@ public class TypeInference extends IdentityVisitor {
             resultTyping.addConstraints(bodyTyping);
 
             for (String name : bodyTyping.assumedNames()) {
-                ValueInfo info = node.pacioliTable().values().lookup(name);
                 if (vars.contains(name)) {
                     for (TypeVar var : bodyTyping.assumptions(name)) {
-                        resultTyping.addInstanceConstraint(var, info.localType(), freeVars,
+                        resultTyping.addInstanceConstraint(var, node.getInferredType(name), freeVars,
                                 String.format("During type inference in %s\nLet var %s must have the proper type",
                                         node.sourceDescription(),
                                         name),
@@ -688,20 +675,12 @@ public class TypeInference extends IdentityVisitor {
             List<TypeObject> argTypes = new ArrayList<TypeObject>();
 
             for (IdentifierNode var : letBinding.vars) {
-                String varName = var.name();
-
                 // Create the type variable and add it to the list
-                String freshName = node.pacioliTable().values().freshSymbolName();
-                TypeObject freshType = new TypeVar(freshName);
+                TypeObject freshType = new TypeVar(node.valueTable().freshSymbolName());
                 argTypes.add(freshType);
 
                 // Also store the type in the lambda's symbol table
-                ValueInfo info = node.pacioliTable().values().lookup(varName);
-                if (info.inferredType().isPresent()) {
-                    System.out.println("hu");
-                }
-                info.setinferredType(freshType);
-
+                node.storeInferredType(var.name(), freshType);
             }
 
             // Create a typing for the tuple
@@ -800,7 +779,7 @@ public class TypeInference extends IdentityVisitor {
         // is contrained to the type of the expression.
         Typing typing = new Typing(newVoidType());
         typing.addConstraintsAndAssumptions(valueTyping);
-        typing.addConstraint(node.resultInfo.localType(), valueTyping.type(),
+        typing.addConstraint(node.resultInfo.inferredType(), valueTyping.type(),
                 "the types of returned values must agree", node.location());
 
         returnNode(typing);
@@ -809,7 +788,7 @@ public class TypeInference extends IdentityVisitor {
     @Override
     public void visit(ReturnVoidNode node) {
         Typing typing = new Typing(newVoidType());
-        typing.addConstraint(node.resultInfo.localType(), typing.type(),
+        typing.addConstraint(node.resultInfo.inferredType(), typing.type(),
                 "a void statement, no value is returned", node.location());
         returnNode(typing);
     }
@@ -862,13 +841,15 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(itemTyping);
 
         for (String name : itemTyping.assumedNames()) {
-            ValueInfo info = node.valueTable().lookup(name);
             if (localNames.contains(name)) {
+                ValueInfo info = node.valueTable().lookup(name);
+
                 for (TypeVar var : itemTyping.assumptions(name)) {
                     String message = String.format(
                             "During inference %s\nthe inferred parameter type must match the argument",
                             info.location().description());
-                    typing.addConstraint(var, info.localType(), message, info.location());
+
+                    typing.addConstraint(var, info.inferredType(), message, info.location());
                 }
             } else {
                 for (TypeVar var : itemTyping.assumptions(name)) {
@@ -892,7 +873,7 @@ public class TypeInference extends IdentityVisitor {
 
         List<TypeObject> varTypes = new ArrayList<TypeObject>();
         for (IdentifierNode var : node.vars) {
-            varTypes.add(var.info().localType());
+            varTypes.add(var.info().inferredType());
         }
         TypeObject tupleType = newTupleType(varTypes);
 
@@ -1088,7 +1069,7 @@ public class TypeInference extends IdentityVisitor {
 
         // Also store the type in the lambda's symbol table
         ValueInfo info = table.lookup(name);
-        if (info.inferredType().isPresent()) {
+        if (info.hasInferredType()) {
             throw new PacioliException(info.location(), "%s alread has type", name);
         }
         info.setinferredType(freshType);

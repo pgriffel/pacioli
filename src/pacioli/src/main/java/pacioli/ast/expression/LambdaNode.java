@@ -29,7 +29,6 @@ import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
-import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
 
 public class LambdaNode extends AbstractNode implements ExpressionNode, WithScope {
@@ -41,28 +40,28 @@ public class LambdaNode extends AbstractNode implements ExpressionNode, WithScop
     private PacioliTable table;
 
     public LambdaNode(List<String> args, ExpressionNode body, Location location) {
-        this(location, args, body, null, false);
+        this(location, args, body, false, null);
     }
 
     public LambdaNode(List<String> args, ExpressionNode body, Location location, boolean varArgs) {
-        this(location, args, body, null, varArgs);
+        this(location, args, body, varArgs, null);
     }
 
     public LambdaNode(Location location, List<String> args, ExpressionNode body, PacioliTable table) {
-        this(location, args, body, table, false);
+        this(location, args, body, false, table);
     }
 
     public LambdaNode(
             Location location,
             List<String> args,
             ExpressionNode body,
-            PacioliTable table,
-            boolean varArgs) {
+            boolean varArgs,
+            PacioliTable table) {
         super(location);
         this.arguments = args;
         this.expression = body;
-        this.table = table;
         this.varArgs = varArgs;
+        this.table = table;
     }
 
     @Override
@@ -85,15 +84,7 @@ public class LambdaNode extends AbstractNode implements ExpressionNode, WithScop
         this.table = table;
     }
 
-    public LambdaNode withBody(ExpressionNode body) {
-        return new LambdaNode(this.location(), this.arguments, body, this.table, this.varArgs);
-    }
-
-    public LambdaNode withVarArgs(boolean varArgs) {
-        return new LambdaNode(this.location(), this.arguments, this.expression, this.table, varArgs);
-    }
-
-    public LambdaNode withTable(PacioliTable table) {
-        return new LambdaNode(this.location(), this.arguments, this.expression, table, this.varArgs);
+    public LambdaNode transform(ExpressionNode body) {
+        return new LambdaNode(this.location(), this.arguments, body, this.varArgs, this.table);
     }
 }

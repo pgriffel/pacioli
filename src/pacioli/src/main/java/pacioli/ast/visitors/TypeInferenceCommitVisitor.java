@@ -65,10 +65,10 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
         // }
         // assert (!info.isGlobal());
         // Filter the global variables. They should not be in the local tables?!
-        if (info == null || info.inferredType().isEmpty() || info.isGlobal()) {
+        if (info == null || !info.hasInferredType() || info.isGlobal()) {
             return;
         }
-        TypeObject updatedType = info.inferredType().get().applySubstitution(substitution).properIndexSets();
+        TypeObject updatedType = info.inferredType().applySubstitution(substitution).properIndexSets();
         info.replaceInferredType(updatedType);
     }
 
@@ -76,13 +76,13 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
     public void visit(LetNode node) {
         if (node.isResolved()) {
             if (node.binding instanceof LetBindingNode letBinding) {
-                commit(node.pacioliTable().values().lookup(letBinding.var));
+                commit(node.valueTable().lookup(letBinding.var));
             } else if (node.binding instanceof LetTupleBindingNode letTupleBinding) {
                 for (var var : letTupleBinding.vars) {
-                    commit(node.pacioliTable().values().lookup(var.name()));
+                    commit(node.valueTable().lookup(var.name()));
                 }
             } else if (node.binding instanceof LetFunctionBindingNode letFunctionBinding) {
-                commit(node.pacioliTable().values().lookup(letFunctionBinding.name.name()));
+                commit(node.valueTable().lookup(letFunctionBinding.name.name()));
                 if (letFunctionBinding.isResolved()) {
                     for (var arg : letFunctionBinding.args) {
                         commit(letFunctionBinding.valueTable().lookup(arg.name()));
@@ -95,12 +95,9 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(LambdaNode node) {
-        SymbolTable<ValueInfo> table = node.pacioliTable().values();
+        SymbolTable<ValueInfo> table = node.valueTable();
 
         for (String arg : node.arguments) {
-            if (table.lookup(arg).inferredType().isEmpty()) {
-                throw new PacioliException(node.location(), "no type for " + arg);
-            }
             commit(table.lookup(arg));
         }
 
@@ -110,7 +107,7 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
     @Override
     public void visit(ForNode node) {
         if (node.isResolved()) {
-            commit(node.pacioliTable().values().lookup(node.var.name()));
+            commit(node.valueTable().lookup(node.var.name()));
         }
 
         super.visit(node);

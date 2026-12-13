@@ -59,7 +59,7 @@ public class ReferencesVisitor extends IdentityVisitor {
     @Override
     public void visit(IdentifierNode node) {
         if (node.name().equals("nmode") || node.info().definition().isPresent()
-                || node.info().declaredType().isPresent() || !node.info().isGlobal()) {
+                || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             infos.add(new Entry(node.name(), node.location(), Kind.VALUE));
         } else {
             throw new RuntimeException("Visit error", new PacioliException(node.location(),

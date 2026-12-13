@@ -72,22 +72,14 @@ public interface WithScope {
      * Looks up a type. Throws an error if no table was set earlier or no type was
      * found for the name.
      */
-    default TypeObject getType(String name) {
-        return this.valueTable().lookup(name).localType();
+    default TypeObject getInferredType(String name) {
+        return this.valueTable().lookup(name).inferredType();
     }
 
     /**
      * Stores a type for the given name.
      */
-    default void storeType(String name, TypeObject type) {
+    default void storeInferredType(String name, TypeObject type) {
         this.valueTable().lookup(name).setinferredType(type);
-    }
-
-    /**
-     * Looks up a type. Throws an error if no table was set before. Returns empty
-     * when no type was stored earlier.
-     */
-    default Optional<TypeObject> lookupType(String name) {
-        return this.valueTable().lookup(name).inferredType();
     }
 }

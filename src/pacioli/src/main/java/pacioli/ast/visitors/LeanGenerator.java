@@ -79,7 +79,6 @@ import pacioli.types.type.FunctionType;
 import pacioli.types.type.ParametricType;
 import pacioli.types.type.Schema;
 import pacioli.types.type.TypeObject;
-import pacioli.types.type.TypeVar;
 import pacioli.types.visitors.LeanPrinter;
 
 public class LeanGenerator extends PrintVisitor implements CodeGenerator {
@@ -91,7 +90,6 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
      * operators if applicable.
      */
     private boolean longNames;
-    private boolean desugared;
     private boolean preferNative;
     private boolean noncomputable;
     private boolean lemmasTheoremsAndAxioms;
@@ -110,7 +108,6 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         Target target = settings.target();
 
         this.longNames = target.equals(Target.LEAN);
-        this.desugared = target.equals(Target.LEAN);
         this.preferNative = !target.equals(Target.LEAN);
         this.noncomputable = target.equals(Target.LEANEST);
         this.lemmasTheoremsAndAxioms = target.equals(Target.LEANEST);
@@ -200,7 +197,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         node.id.accept(this);
 
         if (node.body instanceof LambdaNode lam && // todo: and lambda is not a varargs lambda!
-                info.inferredType().get() instanceof Schema schema &&
+                info.inferredType() instanceof Schema schema &&
                 schema.type() instanceof FunctionType ft) {
             String tcString = schema.generateContext().asLean();
 
@@ -212,7 +209,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
             // The type schema prints the ':'
             write(" ");
-            write(info.inferredType().get().reduce(i -> true).printAsLean(this.settings.target()));
+            write(info.inferredType().reduce(i -> true).printAsLean(this.settings.target()));
             write(" := ");
 
             out.newlineUp();
@@ -247,7 +244,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
         ValueInfo info = node.getInfo();
 
-        TypeObject type = info.inferredType().get().reduce(i -> true);
+        TypeObject type = info.inferredType().reduce(i -> true);
 
         if (node.body instanceof LambdaNode lambda &&
                 type instanceof Schema schema &&
@@ -316,7 +313,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
         ValueInfo info = node.getInfo();
 
-        TypeObject type = info.inferredType().get().reduce(i -> true);
+        TypeObject type = info.inferredType().reduce(i -> true);
 
         if (node.body instanceof LambdaNode lambda &&
                 type instanceof Schema schema &&
@@ -393,7 +390,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
         ValueInfo info = node.getInfo();
 
-        TypeObject type = info.inferredType().get().reduce(i -> true);
+        TypeObject type = info.inferredType().reduce(i -> true);
 
         if (node.body instanceof LambdaNode lambda &&
                 type instanceof Schema schema &&
@@ -822,7 +819,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         var args = new ArrayList<TypeObject>();
 
         for (String arg : node.arguments) {
-            TypeObject type = node.getType(arg).reduce(info -> true);
+            TypeObject type = node.getInferredType(arg).reduce(info -> true);
 
             args.add(type);
         }
@@ -839,7 +836,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                 .stream()
                 .map(arg -> String.format("(%s : %s)",
                         arg,
-                        node.getType(arg).printAsLean(settings.target())))
+                        node.getInferredType(arg).printAsLean(settings.target())))
                 .collect(Collectors.joining(" "));
     }
 

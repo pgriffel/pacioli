@@ -41,14 +41,14 @@ public class ValueInfo extends AbstractInfo {
     private final boolean isMonomorphic;
     private final boolean isRef;
     private final ValueDefinition definition;
-    private final Declaration declaredType;
+    private final Declaration typeDeclaration;
     private final ClassInfo typeClass;
     private final List<String> primitiveArgs;
 
     // Set during type inference
     private TypeObject inferredType;
 
-    public ValueInfo(
+    private ValueInfo(
             GeneralInfo info,
             boolean isMonomorphic,
             boolean isRef,
@@ -60,7 +60,7 @@ public class ValueInfo extends AbstractInfo {
         this.isMonomorphic = isMonomorphic;
         this.definition = definition;
         this.typeClass = typeClass;
-        this.declaredType = declaredType;
+        this.typeDeclaration = declaredType;
         this.isRef = isRef;
         this.primitiveArgs = primitiveArgs;
     }
@@ -88,18 +88,6 @@ public class ValueInfo extends AbstractInfo {
         return this.isMonomorphic;
     }
 
-    public Optional<TypeNode> declaredType() {
-        return Optional.ofNullable(this.declaredType).map(decl -> decl.typeNode);
-    }
-
-    public Optional<Declaration> declaration() {
-        return Optional.ofNullable(this.declaredType);
-    }
-
-    public Optional<TypeObject> inferredType() {
-        return Optional.ofNullable(inferredType);
-    }
-
     public Optional<ClassInfo> typeClass() {
         return Optional.ofNullable(this.typeClass);
     }
@@ -120,15 +108,56 @@ public class ValueInfo extends AbstractInfo {
         return Optional.ofNullable(this.primitiveArgs);
     }
 
+    public Optional<Declaration> declaration() {
+        return Optional.ofNullable(this.typeDeclaration);
+    }
+
+    /**
+     * Does the info have a declared type. Type declarations are optional. If a
+     * declaration exists, this is true. Does not depend on type inference.
+     */
+    public boolean hasDeclaredType() {
+        return this.typeDeclaration != null;
+    }
+
+    public TypeNode declaredType() {
+        if (this.typeDeclaration == null) {
+            new PacioliException(this.location(), "no declared type for %s", this.name());
+        }
+
+        return this.typeDeclaration.typeNode;
+    }
+
+    /**
+     * Does the info have an inferred type? Is false if type inference has not been
+     * done. Otherwise there should always be an inferred type.
+     */
+    public boolean hasInferredType() {
+        return this.inferredType != null;
+    }
+
+    public TypeObject inferredType() {
+        if (this.inferredType == null) {
+            new PacioliException(this.location(), "no inferred type for %s", this.name());
+        }
+
+        return inferredType;
+    }
+
+    /**
+     * True iff hasDeclaredType is true or hasInferredType is true
+     */
+    public boolean hasEffectiveType() {
+        return this.typeDeclaration != null || this.inferredType != null;
+    }
+
     /**
      * The declared type if available, otherwise the inferred type. Throws an error
      * if no type is known.
-     * 
-     * @return The declared or inferred type.
      */
-    public TypeObject publicType() {
-        if (declaredType != null) {
-            return declaredType.typeNode.evalType();
+    public TypeObject effectiveType() {
+        if (typeDeclaration != null) {
+            return typeDeclaration.typeNode.evalType();
         } else if (inferredType != null) {
             return inferredType;
         } else {
@@ -137,22 +166,8 @@ public class ValueInfo extends AbstractInfo {
         }
     }
 
-    /**
-     * The inferred type. Throws an error if no inferred type is known.
-     * 
-     * @return The inferred type.
-     */
-    public TypeObject localType() {
-        if (inferredType != null) {
-            return inferredType;
-        } else {
-            throw new RuntimeException("No type info (did you mean getType() instead of inferredType()?)",
-                    new PacioliException(location(), "no inferred type for %s ", name()));
-        }
-    }
-
     public Boolean isFunction() {
-        TypeObject type = publicType();
+        TypeObject type = effectiveType();
 
         if (type instanceof Schema schema) {
             return schema.type() instanceof FunctionType;
