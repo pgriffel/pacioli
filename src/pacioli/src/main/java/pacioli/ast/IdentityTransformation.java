@@ -414,12 +414,7 @@ public class IdentityTransformation implements Visitor {
 
     @Override
     public void visit(StatementNode node) {
-        StatementNode statement = new StatementNode(node.location(), (SequenceNode) expAccept(node.body));
-        statement.table = node.table;
-        statement.resultInfo = node.resultInfo;
-        statement.shadowed = node.shadowed;
-        statement.isVoid = node.isVoid;
-        returnNode(statement);
+        returnNode(node.transform((SequenceNode) expAccept(node.body)));
     }
 
     @Override

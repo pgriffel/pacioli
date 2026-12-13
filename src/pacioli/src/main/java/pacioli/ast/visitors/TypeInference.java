@@ -831,7 +831,7 @@ public class TypeInference extends IdentityVisitor {
 
         TypeObject resultType = new TypeVar();
 
-        ValueInfo resultInfo = node.resultInfo;
+        ValueInfo resultInfo = node.getResultInfo();
         resultInfo.setinferredType(resultType);
 
         TypeObject voidType = newVoidType();
@@ -839,7 +839,7 @@ public class TypeInference extends IdentityVisitor {
 
         Set<String> localNames = node.body.locallyAssignedNames();
         for (String name : localNames) {
-            ValueInfo info = node.table.lookup(name);
+            ValueInfo info = node.valueTable().lookup(name);
             var var = new TypeVar();
             info.setinferredType(var);
 
@@ -855,14 +855,14 @@ public class TypeInference extends IdentityVisitor {
                 node.sourceDescription());
         typing.addConstraint(voidType, itemTyping.type(), stMessage, node.location());
 
-        if (node.isVoid) {
+        if (node.isVoid()) {
             typing.addConstraint(voidType, resultType, stMessage, node.location());
         }
 
         typing.addConstraints(itemTyping);
 
         for (String name : itemTyping.assumedNames()) {
-            ValueInfo info = node.table.lookup(name);
+            ValueInfo info = node.valueTable().lookup(name);
             if (localNames.contains(name)) {
                 for (TypeVar var : itemTyping.assumptions(name)) {
                     String message = String.format(

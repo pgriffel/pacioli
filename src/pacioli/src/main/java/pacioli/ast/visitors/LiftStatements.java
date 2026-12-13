@@ -103,7 +103,7 @@ public class LiftStatements extends IdentityTransformation {
         // }
         //
         // Set<ValueInfo> localsInScope = Node.freeVars(node, node.table);
-        Set<ValueInfo> localsInScope = Node.freeVars(rec, node.table);
+        Set<ValueInfo> localsInScope = Node.freeVars(rec, node.valueTable());
 
         // Build an arg list for the helper to create. Create an
         // identifier for each used id.
@@ -121,7 +121,7 @@ public class LiftStatements extends IdentityTransformation {
         Location dummyLoc = nodeLocation.collapse();
 
         // A fresh id for the helper function
-        String liftedName = node.table.freshSymbolName();
+        String liftedName = node.valueTable().freshSymbolName();
         IdentifierNode fresh = new IdentifierNode(liftedName, dummyLoc);
 
         // Define a helper function for the lifted body

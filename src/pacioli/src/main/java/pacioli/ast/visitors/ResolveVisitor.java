@@ -504,17 +504,17 @@ public class ResolveVisitor extends IdentityVisitor {
                     returnsVoiditness.location().description());
         }
 
-        node.isVoid = returnsValueWitness == null;
+        node.setVoid(returnsValueWitness == null);
 
         // Create a symbol table for all assigned variables in scope and the result
         // place, and a table for the shadowed variables
-        node.table = new SymbolTable<ValueInfo>(valueTables.peek());
-        node.shadowed = new SymbolTable<ValueInfo>();
+        var table = new SymbolTable<ValueInfo>(valueTables.peek());
+        node.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
 
         // Find all assigned variables
         for (IdentifierNode id : node.body.locallyAssignedVariables()) {
 
-            ValueInfo info = node.table.lookupLocally(id.name());
+            ValueInfo info = table.lookupLocally(id.name());
 
             // Create a value info record for the mutable (IsRef == true) variable
             if (info == null) { // Equality in the set is not on names. The set does not make sense.
@@ -539,12 +539,12 @@ public class ResolveVisitor extends IdentityVisitor {
                 }
 
                 // Put the info in the symbol table
-                node.table.put(id.name(), info);
+                table.put(id.name(), info);
             }
         }
 
         // Create a place for the statement result
-        String resultName = node.table.freshSymbolName();
+        String resultName = table.freshSymbolName();
 
         // Create an info record for the result and put it in the symbol table
         ValueInfo info = ValueInfo.builder()
@@ -554,12 +554,12 @@ public class ResolveVisitor extends IdentityVisitor {
                 .location(node.location())
                 .isPublic(false)
                 .build();
-        node.table.put(resultName, info);
-        node.resultInfo = info;
+        table.put(resultName, info);
+        node.setResultInfo(info);
 
         // Resolve the body
         statementResult.push(resultName);
-        valueTables.push(node.table);
+        valueTables.push(table);
         node.body.accept(this);
         valueTables.pop();
         statementResult.pop();

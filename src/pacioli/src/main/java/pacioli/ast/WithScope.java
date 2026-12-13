@@ -60,7 +60,9 @@ public interface WithScope {
     }
 
     /**
-     * Gets a table. Throws an error if no table was set earlier.
+     * Gets a symbol table for values. Throws an error if no table was set earlier.
+     * 
+     * Short for pacioliTable().values()
      */
     default SymbolTable<ValueInfo> valueTable() {
         return this.pacioliTable().values();

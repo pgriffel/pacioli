@@ -22,37 +22,77 @@
 
 package pacioli.ast.expression;
 
+import java.util.Optional;
+
 import pacioli.ast.AbstractNode;
-import pacioli.ast.ValueContext;
 import pacioli.ast.Visitor;
+import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.info.ValueInfo;
 
-public class StatementNode extends AbstractNode implements ExpressionNode {
+public class StatementNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public final SequenceNode body;
+    public final SymbolTable<ValueInfo> shadowed;
 
     // Filled during resolve
-    public SymbolTable<ValueInfo> table; // TODO: contains globals. Why? Should they be filtered?!
-    public SymbolTable<ValueInfo> shadowed;
-    public boolean isVoid;
-
-    // Is the value info for the result place
-    public ValueInfo resultInfo;
+    private PacioliTable table;
+    private boolean voidResult;
+    private ValueInfo resultInfo; // Info for the result place
 
     public StatementNode(Location location, SequenceNode body) {
-        super(location);
-        this.body = body;
+        this(location, body, false, new SymbolTable<ValueInfo>(), null, null);
     }
 
-    private StatementNode(Location location, SequenceNode body, ValueContext context) {
+    public StatementNode(
+            Location location,
+            SequenceNode body,
+            boolean isVoid,
+            SymbolTable<ValueInfo> shadowed,
+            ValueInfo resultInfo,
+            PacioliTable table) {
         super(location);
         this.body = body;
+        this.voidResult = isVoid;
+        this.shadowed = shadowed;
+        this.resultInfo = resultInfo;
+        this.table = table;
+    }
+
+    public boolean isVoid() {
+        return voidResult;
+    }
+
+    public void setVoid(boolean voidResult) {
+        this.voidResult = voidResult;
+    }
+
+    public ValueInfo getResultInfo() {
+        return resultInfo;
+    }
+
+    public void setResultInfo(ValueInfo resultInfo) {
+        this.resultInfo = resultInfo;
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public void setTable(PacioliTable table) {
+        this.table = table;
+    }
+
+    @Override
+    public Optional<PacioliTable> getTable() {
+        return Optional.ofNullable(this.table);
+    }
+
+    public StatementNode transform(SequenceNode body) {
+        return new StatementNode(this.location(), body, this.voidResult, this.shadowed, this.resultInfo, this.table);
     }
 }

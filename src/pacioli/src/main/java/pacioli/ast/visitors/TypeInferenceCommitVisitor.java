@@ -148,13 +148,13 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
 
     @Override
     public void visit(StatementNode node) {
-        for (var info : node.table.localInfos()) {
+        for (var info : node.valueTable().localInfos()) {
             commit(info);
         }
         for (var info : node.shadowed.localInfos()) {
             commit(info);
         }
-        commit(node.resultInfo);
+        commit(node.getResultInfo());
         super.visit(node);
     }
 }

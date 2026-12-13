@@ -422,7 +422,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
         out.newlineUp();
 
         // A catch to get the result
-        String catcher = node.isVoid ? "_catch_void" : "_catch_result";
+        String catcher = node.isVoid() ? "_catch_void" : "_catch_result";
         out.format("application(var(\"%s\"),", baseGlobal(catcher));
 
         out.newlineUp();
