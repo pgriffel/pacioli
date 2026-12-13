@@ -596,7 +596,7 @@ public class Program {
             Declaration constructorDeclaration = new Declaration(
                     classInfo.location(),
                     constructorInfo.definition().get().id,
-                    constructorInfo.declaredType().get());
+                    constructorInfo.declaredType());
 
             if (Pacioli.Options.showClassRewriting) {
                 Pacioli.log("\n\nGenerated definitions for class %s:", classInfo.name());
@@ -615,7 +615,7 @@ public class Program {
                 Declaration memberDeclaration = new Declaration(
                         memberInfo.location(),
                         new IdentifierNode(memberInfo.name(), memberInfo.location()),
-                        memberInfo.declaredType().get());
+                        memberInfo.declaredType());
 
                 if (Pacioli.Options.showClassRewriting) {
                     Pacioli.log("\n%s", memberDeclaration.pretty());
@@ -758,7 +758,7 @@ public class Program {
                     inferValueDefinitionTypeRec(prog, (ValueInfo) pre, discovered, finished);
                 } else {
                     ValueInfo vinfo = (ValueInfo) pre;
-                    if (!vinfo.declaredType().isPresent() && !vinfo.name().equals("nmode")) {
+                    if (!vinfo.hasDeclaredType() && !vinfo.name().equals("nmode")) {
                         throw new RuntimeException("Type error",
                                 new PacioliException(pre.location(), "No type declared for %s", pre.name()));
                     }
@@ -818,8 +818,6 @@ public class Program {
 
         try {
 
-            Optional<TypeNode> declared = info.declaredType();
-
             // 2. Solve the typing. Don't simplify, because that might remove
             // type variables that are assigned to local variables. They are
             // needed to commit local variable types.
@@ -858,9 +856,9 @@ public class Program {
             TypeObject inferredType = solved.properIndexSets();
 
             // 6. Check the validity of the declared type
-            if (info.isFromFile(prog.file()) && declared.isPresent()) {
+            if (info.isFromFile(prog.file()) && info.hasDeclaredType()) {
 
-                Schema declaredSchema = (Schema) declared.get().evalType();
+                Schema declaredSchema = (Schema) info.declaredType().evalType();
 
                 TypeObject declaredType = declaredSchema
                         .instantiate()

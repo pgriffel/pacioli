@@ -29,7 +29,6 @@ import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
-import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
 
 /**

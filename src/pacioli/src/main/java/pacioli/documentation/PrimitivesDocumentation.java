@@ -177,7 +177,7 @@ public class PrimitivesDocumentation {
         }
 
         for (ValueInfo info : infos) {
-            if (info.isPublic() && info.declaredType().isPresent()) {
+            if (info.isPublic() && info.hasDeclaredType()) {
                 addInfo(info, generator);
             }
         }
@@ -187,14 +187,14 @@ public class PrimitivesDocumentation {
 
     static public void addInfo(ValueInfo info, DocumentationGenerator generator) {
 
-        TypeNode type = info.declaredType().get();
+        TypeNode type = info.declaredType();
         if (type instanceof SchemaNode && ((SchemaNode) type).type instanceof FunctionTypeNode) {
 
             List<String> args = null;
 
             // Get the arguments from the function definition if it exists. This
             // should work for the standard lib
-            if (info.definition().isPresent()) {
+            if (info.hasDeclaredType()) {
                 ExpressionNode body = info.definition().get().body;
                 if (body instanceof LambdaNode) {
                     LambdaNode lambda = (LambdaNode) body;

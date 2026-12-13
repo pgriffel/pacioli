@@ -109,7 +109,7 @@ public class AllIdentifiersVisitor extends IdentityVisitor {
     @Override
     public void visit(IdentifierNode node) {
         if (node.name().equals("nmode") || node.info().definition().isPresent()
-                || node.info().declaredType().isPresent() || !node.info().isGlobal()) {
+                || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             identifiers.add(new IdentifierInfo(node));
         } else {
             throw new RuntimeException("Visit error", new PacioliException(node.location(),

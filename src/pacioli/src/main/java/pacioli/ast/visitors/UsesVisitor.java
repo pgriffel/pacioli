@@ -52,8 +52,8 @@ public class UsesVisitor extends IdentityVisitor {
         // The UsesVisitor is called during type inference and during code generation.
         // In the first case the type is not yet present, in the second case it is.
         // TODO: it seems weird that uses gives different results!
-        if (node.getInfo().inferredType().isPresent()) {
-            infos.addAll(node.getInfo().inferredType().get().uses());
+        if (node.getInfo().hasInferredType()) {
+            infos.addAll(node.getInfo().inferredType().uses());
         }
 
         node.id.accept(this);
@@ -72,7 +72,7 @@ public class UsesVisitor extends IdentityVisitor {
     @Override
     public void visit(IdentifierNode node) {
         if (node.name().equals("nmode") || node.info().definition().isPresent()
-                || node.info().declaredType().isPresent() || !node.info().isGlobal()) {
+                || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             infos.add(node.info());
         } else {
             throw new RuntimeException("Visit error", new PacioliException(node.location(),

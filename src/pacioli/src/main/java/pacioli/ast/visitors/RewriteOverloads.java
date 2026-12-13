@@ -35,7 +35,7 @@ public class RewriteOverloads extends IdentityVisitor {
                     Pacioli.log(
                             "Rewriting call to overloaded function %s of class %s. Type is %s", node.id().name(),
                             node.id().info().typeClass().get().name(),
-                            node.id().info().publicType().pretty());
+                            node.id().info().effectiveType().pretty());
                 }
             }
         }

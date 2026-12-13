@@ -548,7 +548,7 @@ public class Bundle {
         Pacioli.println("");
 
         for (ValueInfo info : localInfos(includePrivate)) {
-            TypeObject type = rewriteTypes ? info.localType() : info.publicType();
+            TypeObject type = rewriteTypes ? info.inferredType() : info.effectiveType();
             String text = Pacioli.Options.printTypesAsString ? type.toString() : type.pretty();
 
             if (showDeclarations) {
@@ -778,9 +778,9 @@ public class Bundle {
                     info.isPublic() ? "public" : "private",
                     info.typeClass().isPresent() ? "overload" : "single",
                     def.isPresent() ? "has def" : "no def",
-                    info.declaredType().isPresent() ? "decl" : "no decl",
-                    info.inferredType().isPresent() ? "inferred" : "no type",
-                    info.inferredType().map(x -> x.pretty()).orElse("N/A"));
+                    info.hasDeclaredType() ? "decl" : "no decl",
+                    info.hasInferredType() ? "inferred" : "no type",
+                    info.hasInferredType() ? info.inferredType().pretty() : "N/A");
         }
 
     }
