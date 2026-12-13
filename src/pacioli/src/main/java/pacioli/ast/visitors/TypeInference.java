@@ -1002,7 +1002,7 @@ public class TypeInference extends IdentityVisitor {
             if (clause instanceof ComprehensionNode.GeneratorClause generator) {
                 Typing bodyTyping = typingAccept(generator.expression);
 
-                TypeVar var = setFreshVariableType(generator.table, generator.varName());
+                TypeVar var = setFreshVariableType(generator.valueTable(), generator.varName());
 
                 TypeObject varType = newCollectionType(generator, var);
 
@@ -1017,7 +1017,7 @@ public class TypeInference extends IdentityVisitor {
                 List<TypeObject> itemTypes = new ArrayList<>();
 
                 for (String name : generator.varNames()) {
-                    TypeVar var = setFreshVariableType(generator.table, name);
+                    TypeVar var = setFreshVariableType(generator.valueTable(), name);
                     itemTypes.add(var);
                 }
 
@@ -1039,7 +1039,7 @@ public class TypeInference extends IdentityVisitor {
             } else if (clause instanceof ComprehensionNode.AssignmentClause assignment) {
                 Typing valueTyping = typingAccept(assignment.value);
 
-                TypeVar var = setFreshVariableType(assignment.table, assignment.varName());
+                TypeVar var = setFreshVariableType(assignment.valueTable(), assignment.varName());
 
                 typing.addConstraints(valueTyping);
 
@@ -1051,7 +1051,7 @@ public class TypeInference extends IdentityVisitor {
 
                 List<TypeObject> itemTypes = new ArrayList<>();
                 for (String name : assignment.varNames()) {
-                    itemTypes.add(setFreshVariableType(assignment.table, name));
+                    itemTypes.add(setFreshVariableType(assignment.valueTable(), name));
                 }
 
                 TypeObject varsType = newTupleType(itemTypes);

@@ -29,13 +29,12 @@ import java.util.Optional;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.WithScope;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
-import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.info.ValueInfo;
 
 public class ComprehensionNode extends AbstractNode implements ExpressionNode {
 
@@ -179,23 +178,33 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
     /**
      * GeneratorClause
      */
-    public static final class GeneratorClause extends AbstractNode implements Clause {
+    public static final class GeneratorClause extends AbstractNode implements Clause, WithScope {
 
         public final GeneratorKind kind;
         public final IdentifierNode id;
         public final ExpressionNode expression;
 
-        public SymbolTable<ValueInfo> table;
+        private PacioliTable table;
 
         public GeneratorClause(
                 GeneratorKind kind,
                 IdentifierNode id,
                 ExpressionNode expression,
                 Location loc) {
+            this(loc, kind, id, expression, null);
+        }
+
+        public GeneratorClause(
+                Location loc,
+                GeneratorKind kind,
+                IdentifierNode id,
+                ExpressionNode expression,
+                PacioliTable table) {
             super(loc);
             this.kind = kind;
             this.id = id;
             this.expression = expression;
+            this.table = table;
         }
 
         public GeneratorClause transform(IdentifierNode id, ExpressionNode value) {
@@ -215,6 +224,16 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
 
         public String loopFunction() {
             return ComprehensionNode.loopFunction(this.kind);
+        }
+
+        @Override
+        public void setTable(PacioliTable table) {
+            this.table = table;
+        }
+
+        @Override
+        public Optional<PacioliTable> getTable() {
+            return Optional.ofNullable(this.table);
         }
     }
 
@@ -243,29 +262,37 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
     /**
      * TupleGeneratorClause
      */
-    public static final class TupleGeneratorClause extends AbstractNode implements Clause {
+    public static final class TupleGeneratorClause extends AbstractNode implements Clause, WithScope {
 
         public final GeneratorKind kind;
         public final List<IdentifierNode> ids;
         public final ExpressionNode expression;
 
-        public SymbolTable<ValueInfo> table;
+        private PacioliTable table;
 
         public TupleGeneratorClause(
                 GeneratorKind kind,
                 List<IdentifierNode> ids,
                 ExpressionNode expression,
                 Location loc) {
+            this(loc, kind, ids, expression, null);
+        }
+
+        private TupleGeneratorClause(
+                Location loc,
+                GeneratorKind kind,
+                List<IdentifierNode> ids,
+                ExpressionNode expression,
+                PacioliTable table) {
             super(loc);
             this.kind = kind;
             this.ids = ids;
             this.expression = expression;
+            this.table = table;
         }
 
         public TupleGeneratorClause transform(List<IdentifierNode> ids, ExpressionNode expression) {
-            var clause = new TupleGeneratorClause(this.kind, ids, expression, this.location());
-            clause.table = this.table;
-            return clause;
+            return new TupleGeneratorClause(this.location(), this.kind, ids, expression, this.table);
         }
 
         public void accept(Visitor visitor) {
@@ -285,17 +312,27 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
         public String loopFunction() {
             return ComprehensionNode.loopFunction(this.kind);
         }
+
+        @Override
+        public void setTable(PacioliTable table) {
+            this.table = table;
+        }
+
+        @Override
+        public Optional<PacioliTable> getTable() {
+            return Optional.ofNullable(this.table);
+        }
     }
 
     /**
      * AssignmentClause
      */
-    public static final class AssignmentClause extends AbstractNode implements Clause {
+    public static final class AssignmentClause extends AbstractNode implements Clause, WithScope {
 
         public final IdentifierNode id;
         public final ExpressionNode value;
 
-        public SymbolTable<ValueInfo> table;
+        private PacioliTable table;
 
         public AssignmentClause(IdentifierNode id, ExpressionNode value, Location loc) {
             super(loc);
@@ -303,10 +340,15 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
             this.value = value;
         }
 
+        private AssignmentClause(Location loc, IdentifierNode id, ExpressionNode value, PacioliTable table) {
+            super(loc);
+            this.id = id;
+            this.value = value;
+            this.table = table;
+        }
+
         public AssignmentClause transform(IdentifierNode id, ExpressionNode value) {
-            var clause = new AssignmentClause(id, value, this.location());
-            clause.table = this.table;
-            return clause;
+            return new AssignmentClause(this.location(), id, value, this.table);
         }
 
         public void accept(Visitor visitor) {
@@ -316,17 +358,27 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
         public String varName() {
             return this.id.name();
         }
+
+        @Override
+        public void setTable(PacioliTable table) {
+            this.table = table;
+        }
+
+        @Override
+        public Optional<PacioliTable> getTable() {
+            return Optional.ofNullable(this.table);
+        }
     }
 
     /**
      * TupleAssignmentClause
      */
-    public static final class TupleAssignmentClause extends AbstractNode implements Clause {
+    public static final class TupleAssignmentClause extends AbstractNode implements Clause, WithScope {
 
         public final List<IdentifierNode> ids;
         public final ExpressionNode value;
 
-        public SymbolTable<ValueInfo> table;
+        private PacioliTable table;
 
         public TupleAssignmentClause(List<IdentifierNode> ids, ExpressionNode value, Location loc) {
             super(loc);
@@ -334,10 +386,15 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
             this.value = value;
         }
 
+        public TupleAssignmentClause(Location loc, List<IdentifierNode> ids, ExpressionNode value, PacioliTable table) {
+            super(loc);
+            this.ids = ids;
+            this.value = value;
+            this.table = table;
+        }
+
         public TupleAssignmentClause transform(List<IdentifierNode> ids, ExpressionNode value) {
-            var clause = new TupleAssignmentClause(ids, value, this.location());
-            clause.table = this.table;
-            return clause;
+            return new TupleAssignmentClause(this.location(), ids, value, this.table);
         }
 
         public void accept(Visitor visitor) {
@@ -352,6 +409,16 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode {
             }
 
             return names;
+        }
+
+        @Override
+        public void setTable(PacioliTable table) {
+            this.table = table;
+        }
+
+        @Override
+        public Optional<PacioliTable> getTable() {
+            return Optional.ofNullable(this.table);
         }
     }
 

@@ -771,14 +771,17 @@ public class ResolveVisitor extends IdentityVisitor {
                 ValueInfo info = localValueInfo(name, generator.location(), true);
 
                 // Create a symbol table and add the info
-                generator.table = new SymbolTable<ValueInfo>(valueTables.peek());
-                generator.table.put(name, info);
+                SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
+
+                generator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+
+                table.put(name, info);
 
                 // Link the generator variable to the info
                 generator.id.setInfo(info);
 
                 // Resolve the generator expression
-                valueTables.push(generator.table);
+                valueTables.push(table);
                 pushedTables++;
 
             } else if (clause instanceof TupleGeneratorClause generator) {
@@ -786,7 +789,9 @@ public class ResolveVisitor extends IdentityVisitor {
                 generator.expression.accept(this);
 
                 // Create a symbol table
-                generator.table = new SymbolTable<ValueInfo>(valueTables.peek());
+                SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
+
+                generator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 // and add the info
                 for (IdentifierNode id : generator.ids) {
@@ -794,14 +799,14 @@ public class ResolveVisitor extends IdentityVisitor {
                     // Create an info for the generator variable
                     ValueInfo info = localValueInfo(name, generator.location(), true);
 
-                    generator.table.put(name, info);
+                    table.put(name, info);
 
                     // Link the generator variable to the info
                     id.setInfo(info);
                 }
 
                 // Resolve the generator expression
-                valueTables.push(generator.table);
+                valueTables.push(table);
                 pushedTables++;
 
             } else if (clause instanceof AssignmentClause assignment) {
@@ -813,21 +818,26 @@ public class ResolveVisitor extends IdentityVisitor {
                 ValueInfo info = localValueInfo(name, assignment.location(), true);
 
                 // Create a symbol table and add the info
-                assignment.table = new SymbolTable<ValueInfo>(valueTables.peek());
-                assignment.table.put(name, info);
+                SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
+
+                assignment.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+
+                table.put(name, info);
 
                 // Link the generator variable to the info
                 assignment.id.setInfo(info);
 
                 // Resolve the generator expression
-                valueTables.push(assignment.table);
+                valueTables.push(table);
                 pushedTables++;
 
             } else if (clause instanceof TupleAssignmentClause assignment) {
                 assignment.value.accept(this);
 
                 // Create a symbol table
-                assignment.table = new SymbolTable<ValueInfo>(valueTables.peek());
+                SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
+
+                assignment.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 // and add the info
                 for (IdentifierNode id : assignment.ids) {
@@ -835,14 +845,14 @@ public class ResolveVisitor extends IdentityVisitor {
                     // Create an info for the generator variable
                     ValueInfo info = localValueInfo(name, assignment.location(), true);
 
-                    assignment.table.put(name, info);
+                    table.put(name, info);
 
                     // Link the generator variable to the info
                     id.setInfo(info);
                 }
 
                 // Resolve the generator expression
-                valueTables.push(assignment.table);
+                valueTables.push(table);
                 pushedTables++;
 
             } else if (clause instanceof FilterClause filter) {
@@ -863,49 +873,60 @@ public class ResolveVisitor extends IdentityVisitor {
 
     @Override
     public void visit(ComprehensionNode.GeneratorClause node) {
-        String name = node.varName();
+        throw new RuntimeException("not used");
+        // String name = node.varName();
 
-        // Create an info for the generator variable
-        ValueInfo info = localValueInfo(name, node.location(), true);
+        // // Create an info for the generator variable
+        // ValueInfo info = localValueInfo(name, node.location(), true);
 
-        // Create a symbol table and add the info
-        node.table = new SymbolTable<ValueInfo>(valueTables.peek());
-        node.table.put(name, info);
+        // // Create a symbol table and add the info
+        // SymbolTable<ValueInfo> table = new
+        // SymbolTable<ValueInfo>(valueTables.peek());
 
-        // Link the generator variable to the info
-        node.id.setInfo(info);
+        // node.setTable(PacioliTable.initial(node.location().file(), table,
+        // typeTables.peek()));
+        // // node.table = new SymbolTable<ValueInfo>(valueTables.peek());
+        // table.put(name, info);
 
-        // Resolve the generator expression
-        valueTables.push(node.table);
-        node.expression.accept(this);
-        valueTables.pop();
+        // // Link the generator variable to the info
+        // node.id.setInfo(info);
+
+        // // Resolve the generator expression
+        // valueTables.push(table);
+        // node.expression.accept(this);
+        // valueTables.pop();
     }
 
     @Override
     public void visit(ComprehensionNode.FilterClause node) {
-        node.expression.accept(this);
+        throw new RuntimeException("not used");
+        // node.expression.accept(this);
     }
 
     @Override
     public void visit(ComprehensionNode.TupleGeneratorClause node) {
-        node.expression.accept(this);
-        for (IdentifierNode id : node.ids) {
-            id.setInfo(putLocal(valueTables.peek(), id.name(), id.location(), true));
-        }
+        throw new RuntimeException("not used");
+        // node.expression.accept(this);
+        // for (IdentifierNode id : node.ids) {
+        // id.setInfo(putLocal(valueTables.peek(), id.name(), id.location(), true));
+        // }
     }
 
     @Override
     public void visit(ComprehensionNode.AssignmentClause node) {
-        node.value.accept(this);
-        node.id.setInfo(putLocal(valueTables.peek(), node.id.name(), node.id.location(), true));
+        throw new RuntimeException("not used");
+        // node.value.accept(this);
+        // node.id.setInfo(putLocal(valueTables.peek(), node.id.name(),
+        // node.id.location(), true));
     }
 
     @Override
     public void visit(ComprehensionNode.TupleAssignmentClause node) {
-        node.value.accept(this);
-        for (IdentifierNode id : node.ids) {
-            id.setInfo(putLocal(valueTables.peek(), id.name(), id.location(), true));
-        }
+        throw new RuntimeException("not used");
+        // node.value.accept(this);
+        // for (IdentifierNode id : node.ids) {
+        // id.setInfo(putLocal(valueTables.peek(), id.name(), id.location(), true));
+        // }
     }
 
     @Override
