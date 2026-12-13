@@ -33,7 +33,6 @@ import pacioli.ast.WithScope;
 import pacioli.ast.sugar.LetTupleBindingNode;
 import pacioli.ast.visitors.DesugarVisitor;
 import pacioli.compiler.Location;
-import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
 
 public class LetNode extends AbstractNode implements ExpressionNode, WithScope {
