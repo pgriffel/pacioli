@@ -585,7 +585,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
         out.format("application(var(\"%s\"),", baseGlobal(op));
         node.items.accept(this);
         out.print(",");
-        node.lambdaBody.accept(this);
+        node.bodyAsLambda().accept(this);
         out.print(")");
         out.unmark();
     }

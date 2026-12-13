@@ -506,12 +506,12 @@ public class TypeInference extends IdentityVisitor {
         for (String arg : argNames) {
 
             // Create the type variable and add it to the list
-            String freshName = node.table.freshSymbolName();
+            String freshName = node.valueTable().freshSymbolName();
             TypeObject freshType = new TypeVar(freshName);
             argTypes.add(freshType);
 
             // Also store the type in the for node's symbol table
-            ValueInfo info = node.table.lookup(arg);
+            ValueInfo info = node.valueTable().lookup(arg);
             info.setinferredType(freshType);
 
         }
@@ -538,7 +538,7 @@ public class TypeInference extends IdentityVisitor {
         typing.addConstraints(bodyTyping);
 
         for (String name : bodyTyping.assumedNames()) {
-            ValueInfo info = node.table.lookup(name);
+            ValueInfo info = node.valueTable().lookup(name);
             if (argNames.contains(name)) {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, info.localType(),
