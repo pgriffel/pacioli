@@ -478,7 +478,7 @@ public class PrintVisitor implements Visitor {
             if (printVariableTypes && node.isResolved()) {
                 write(": ");
                 ValueInfo info = node.valueTable().lookup(arg);
-                if (info.hasEffectiveType()) {
+                if (info.hasInferredType()) {
                     write(info.effectiveType().pretty());
                 } else {
                     write("?");
@@ -785,7 +785,7 @@ public class PrintVisitor implements Visitor {
             if (printVariableTypes) {
                 ValueInfo info = node.valueTable().lookup(binding.var);
                 write(": ");
-                write(info.hasEffectiveType() ? info.effectiveType().pretty() : "?");
+                write(info.hasInferredType() ? info.effectiveType().pretty() : "?");
             }
             out.write(" = ");
             binding.value.accept(this);

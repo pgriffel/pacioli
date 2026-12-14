@@ -370,16 +370,13 @@ public class TypeInference extends IdentityVisitor {
 
     @Override
     public void visit(IdentifierNode node) {
-
         ValueInfo info = node.info();
 
-        if (info.hasDeclaredType()) {
-            returnNode(new Typing(
-                    info.declaredType().evalType().instantiate()
-                            .reduce(i -> i.isFromFile(node.location().file()))));
-        } else {
-            returnNode(new Typing(info.inferredType().instantiate()));
-        }
+        TypeObject type = info.effectiveType()
+                .instantiate()
+                .reduce(i -> i.isFromFile(node.location().file()));
+
+        returnNode(new Typing(type));
     }
 
     @Override
@@ -394,6 +391,16 @@ public class TypeInference extends IdentityVisitor {
         for (IfStatementNode.Case ohterCase : node.getOtherCases()) {
             addIfStatementConstraints(typing, ohterCase);
         }
+
+        node.getDefault().ifPresent(def -> {
+            Typing defaultTyping = typingAccept(def);
+
+            typing.addConstraintsAndAssumptions(defaultTyping);
+            typing.addConstraint(defaultTyping.type(), newVoidType(),
+                    String.format("While infering the type of\n%s\nthe default branche of an if must be a statement",
+                            def.sourceDescription()),
+                    def.location());
+        });
 
         returnNode(typing);
     }
