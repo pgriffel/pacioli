@@ -945,21 +945,19 @@ public class Bundle {
         ReferencesTable.Builder builder = ReferencesTable.builder();
 
         for (ValueInfo info : allValueInfos()) {
+            info.definition().ifPresent(def -> {
+                builder.entries(def.references());
+            });
 
-            if (info.definition().isPresent()) {
-                builder.entries(info.definition().get().references());
-            }
-
-            if (info.declaration().isPresent()) {
-                builder.entries(info.declaration().get().references());
-            }
+            info.declaration().ifPresent((decl -> {
+                builder.entries(decl.references());
+            }));
         }
 
         for (TypeInfo info : environment.types().allInfos()) {
-
-            if (info.definition().isPresent()) {
-                builder.entries(info.definition().get().references());
-            }
+            info.definition().ifPresent(def -> {
+                builder.entries(def.references());
+            });
         }
 
         for (Toplevel info : environment.toplevels()) {

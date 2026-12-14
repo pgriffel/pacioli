@@ -453,37 +453,38 @@ public class Program {
 
         List<TypeInfo> localTypeInfos = prog.types().allInfos(info -> info.isFromFile(prog.file()));
 
-        for (TypeInfo nfo : localTypeInfos) {
-            if (nfo instanceof IndexSetInfo && nfo.definition().isPresent()) {
+        for (TypeInfo info : localTypeInfos) {
+            if (info instanceof IndexSetInfo) {
+                info.definition().ifPresent(def -> {
+                    if (Pacioli.Options.showResolvingDetails) {
+                        Pacioli.log("Resolving index set %s", info.globalName());
+                    }
 
-                if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving index set %s", nfo.globalName());
-                }
-
-                nfo.definition().get().resolve(prog);
+                    def.resolve(prog);
+                });
             }
         }
 
-        for (TypeInfo nfo : localTypeInfos) {
-            if (nfo instanceof UnitInfo && nfo.definition().isPresent()) {
+        for (TypeInfo info : localTypeInfos) {
+            if (info instanceof UnitInfo) {
+                info.definition().ifPresent(def -> {
+                    if (Pacioli.Options.showResolvingDetails) {
+                        Pacioli.log("Resolving unit %s", info.globalName());
+                    }
 
-                if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving unit %s", nfo.globalName());
-                }
-
-                nfo.definition().get().resolve(prog);
+                    def.resolve(prog);
+                });
             }
         }
 
-        for (TypeInfo nfo : localTypeInfos) {
-            if (nfo instanceof ClassInfo classInfo) {
-
+        for (TypeInfo info : localTypeInfos) {
+            if (info instanceof ClassInfo classInfo) {
                 if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving class %s", nfo.globalName());
+                    Pacioli.log("Resolving class %s", info.globalName());
                 }
 
                 // Resolve the class definition itself
-                nfo.definition().get().resolve(prog);
+                info.definition().get().resolve(prog);
 
                 // Resolve all class instances
                 for (InstanceInfo instanceInfo : classInfo.instances()) {
@@ -494,57 +495,54 @@ public class Program {
             }
         }
 
-        for (TypeInfo nfo : localTypeInfos) {
-            if (nfo instanceof ParametricInfo && nfo.definition().isPresent()) {
+        for (TypeInfo info : localTypeInfos) {
+            if (info instanceof ParametricInfo) {
+                info.definition().ifPresent(def -> {
+                    if (Pacioli.Options.showResolvingDetails) {
+                        Pacioli.log("Resolving type %s", info.globalName());
+                    }
 
-                if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving type %s", nfo.globalName());
-                }
-
-                nfo.definition().get().resolve(prog);
+                    def.resolve(prog);
+                });
             }
 
             // This would be needed for hover info etc. How is resolving the doc identifier
             // done? It can be a value or a type!
-            // if (nfo.generalInfo().documentation().isPresent()) {
-            // nfo.generalInfo().documentation().get().resolve(prog);
-            // }
+            // nfo.generalInfo().documentation().ifPresent(doc -> {
+            // doc.resolve(prog);
+            // });
         }
 
-        for (ValueInfo nfo : prog.values().allInfos(info -> info.isFromFile(prog.file()))) {
-            if (nfo.definition().isPresent()) {
-
+        for (ValueInfo info : prog.values().allInfos(info -> info.isFromFile(prog.file()))) {
+            info.definition().ifPresent(def -> {
                 if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving value or function %s", nfo.globalName());
+                    Pacioli.log("Resolving value or function %s", info.globalName());
                 }
 
-                nfo.definition().get().resolve(prog);
-            }
+                def.resolve(prog);
+            });
 
-            if (nfo.declaration().isPresent()) {
-
+            info.declaration().ifPresent(decl -> {
                 if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving declaration %s", nfo.globalName());
+                    Pacioli.log("Resolving declaration %s", info.globalName());
                 }
 
-                nfo.declaration().get().resolve(prog);
-            }
+                decl.resolve(prog);
+            });
 
             // This would be needed for hover info etc. How is resolving the doc identifier
             // done? It can be a value or a type!
-            // if (nfo.generalInfo().documentation().isPresent()) {
-            // nfo.generalInfo().documentation().get().resolve(prog);
-            // }
-
+            // nfo.generalInfo().documentation().ifPresent(doc -> {
+            // doc.resolve(prog);
+            // });
         }
 
-        for (Toplevel definition : prog.toplevels()) {
-
+        for (Toplevel toplevel : prog.toplevels()) {
             if (Pacioli.Options.showResolvingDetails) {
-                Pacioli.log("Resolving toplevel %s", definition.name());
+                Pacioli.log("Resolving toplevel %s", toplevel.name());
             }
 
-            definition.resolve(prog);
+            toplevel.resolve(prog);
         }
     }
 
@@ -596,7 +594,7 @@ public class Program {
             Declaration constructorDeclaration = new Declaration(
                     classInfo.location(),
                     constructorInfo.definition().get().id,
-                    constructorInfo.declaredType());
+                    constructorInfo.declaration().get().typeNode);
 
             if (Pacioli.Options.showClassRewriting) {
                 Pacioli.log("\n\nGenerated definitions for class %s:", classInfo.name());
@@ -615,7 +613,7 @@ public class Program {
                 Declaration memberDeclaration = new Declaration(
                         memberInfo.location(),
                         new IdentifierNode(memberInfo.name(), memberInfo.location()),
-                        memberInfo.declaredType());
+                        memberInfo.declaration().get().typeNode);
 
                 if (Pacioli.Options.showClassRewriting) {
                     Pacioli.log("\n%s", memberDeclaration.pretty());
@@ -759,8 +757,7 @@ public class Program {
                 } else {
                     ValueInfo vinfo = (ValueInfo) pre;
                     if (!vinfo.hasDeclaredType() && !vinfo.name().equals("nmode")) {
-                        throw new RuntimeException("Type error",
-                                new PacioliException(pre.location(), "No type declared for %s", pre.name()));
+                        new PacioliException(pre.location(), "No type declared for %s", pre.name());
                     }
                 }
             }
@@ -856,9 +853,10 @@ public class Program {
             TypeObject inferredType = solved.properIndexSets();
 
             // 6. Check the validity of the declared type
-            if (info.isFromFile(prog.file()) && info.hasDeclaredType()) {
+            var declared = info.declaredType();
+            if (info.isFromFile(prog.file()) && declared.isPresent()) {
 
-                Schema declaredSchema = (Schema) info.declaredType().evalType();
+                Schema declaredSchema = (Schema) declared.get();
 
                 TypeObject declaredType = declaredSchema
                         .instantiate()

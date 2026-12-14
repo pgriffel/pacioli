@@ -187,7 +187,7 @@ public class PrimitivesDocumentation {
 
     static public void addInfo(ValueInfo info, DocumentationGenerator generator) {
 
-        TypeNode type = info.declaredType();
+        TypeNode type = info.declaration().get().typeNode;
         if (type instanceof SchemaNode && ((SchemaNode) type).type instanceof FunctionTypeNode) {
 
             List<String> args = null;

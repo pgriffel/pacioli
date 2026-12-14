@@ -457,7 +457,8 @@ public class DocumentState {
     }
 
     static String infoType(ValueInfo info) {
-        return (info.hasEffectiveType()) ? info.effectiveType().pretty() : "";
+        return (info.hasInferredType()) ? info.effectiveType().pretty()
+                : info.declaredType().map(t -> t.pretty()).orElse("?");
     }
 
     static String infoMarkup(ValueInfo info) {

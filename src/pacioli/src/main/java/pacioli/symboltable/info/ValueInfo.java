@@ -108,24 +108,30 @@ public class ValueInfo extends AbstractInfo {
         return Optional.ofNullable(this.primitiveArgs);
     }
 
-    public Optional<Declaration> declaration() {
-        return Optional.ofNullable(this.typeDeclaration);
-    }
-
     /**
-     * Does the info have a declared type. Type declarations are optional. If a
+     * Does the info have a declared type? Type declarations are optional. If a
      * declaration exists, this is true. Does not depend on type inference.
+     * 
+     * Short for declaration().isPresent() or for declaredType().isPresent()
      */
     public boolean hasDeclaredType() {
         return this.typeDeclaration != null;
     }
 
-    public TypeNode declaredType() {
-        if (this.typeDeclaration == null) {
-            new PacioliException(this.location(), "no declared type for %s", this.name());
-        }
+    /**
+     * A type Declaration, if it exists. Type declarations are optional.
+     * Does not depend on type inference.
+     */
+    public Optional<Declaration> declaration() {
+        return Optional.ofNullable(this.typeDeclaration);
+    }
 
-        return this.typeDeclaration.typeNode;
+    /**
+     * The declared type, if it exists. Type declarations are optional. Does not
+     * depend on type inference.
+     */
+    public Optional<TypeObject> declaredType() {
+        return this.declaration().map(decl -> decl.typeNode.evalType());
     }
 
     /**
@@ -136,6 +142,10 @@ public class ValueInfo extends AbstractInfo {
         return this.inferredType != null;
     }
 
+    /**
+     * The type inferred by type inference. Throws an error if type inference has
+     * not been done.
+     */
     public TypeObject inferredType() {
         if (this.inferredType == null) {
             new PacioliException(this.location(), "no inferred type for %s", this.name());
@@ -145,24 +155,18 @@ public class ValueInfo extends AbstractInfo {
     }
 
     /**
-     * True iff hasDeclaredType is true or hasInferredType is true
-     */
-    public boolean hasEffectiveType() {
-        return this.typeDeclaration != null || this.inferredType != null;
-    }
-
-    /**
      * The declared type if available, otherwise the inferred type. Throws an error
-     * if no type is known.
+     * if type inference has not been done.
      */
     public TypeObject effectiveType() {
+        if (inferredType == null) {
+            new PacioliException(location(), "no inferred type for %s", name());
+        }
+
         if (typeDeclaration != null) {
             return typeDeclaration.typeNode.evalType();
-        } else if (inferredType != null) {
-            return inferredType;
         } else {
-            throw new RuntimeException("No type info",
-                    new PacioliException(location(), "no inferred or declared type for %s", name()));
+            return inferredType;
         }
     }
 
