@@ -93,9 +93,9 @@ public class ParametricType implements TypeObject {
     public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
         ParametricType otherType = (ParametricType) other;
         if (args.size() != otherType.args.size()) {
-            throw new PacioliException("Number of arguments for '%s and '%s' differ",
-                    this.pretty(),
-                    otherType.pretty());
+            throw new PacioliException("Number of arguments do not agree: %s != %s",
+                    args.size(),
+                    otherType.args.size());
         }
         ConstraintSet constraints = new ConstraintSet();
         constraints.addConstraint(op, otherType.op, String.format("Type operator must match"));

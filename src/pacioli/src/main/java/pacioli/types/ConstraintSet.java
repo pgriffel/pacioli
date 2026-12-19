@@ -308,9 +308,9 @@ public class ConstraintSet implements Printable {
                     }
                 } catch (PacioliException ex) {
                     throw new PacioliException(constraint.location == null ? ex.location() : constraint.location,
-                            "\n%s:\n\n%s\n =\n%s \n\n%s", constraint.reason,
-                            left.unfresh().pretty(),
-                            right.unfresh().pretty(), ex.getLocalizedMessage());
+                            "\n%s:\n\n%s\n =\n%s\n\n%s", constraint.reason,
+                            left.unfresh().properIndexSets().pretty(),
+                            right.unfresh().properIndexSets().pretty(), ex.getLocalizedMessage());
                 }
             }
 
@@ -437,10 +437,10 @@ public class ConstraintSet implements Printable {
                     }
                 } catch (PacioliException ex) {
                     throw new PacioliException("\n%s:\n\n%s\n =\nnmode(%s, %s, %s) \n\n%s", constraint.reason,
-                            result.unfresh().pretty(),
-                            tensor.unfresh().pretty(),
+                            result.unfresh().properIndexSets().pretty(),
+                            tensor.unfresh().properIndexSets().pretty(),
                             n,
-                            matrix.unfresh().pretty(),
+                            matrix.unfresh().properIndexSets().pretty(),
                             ex.getLocalizedMessage());
                 }
             }
@@ -533,9 +533,9 @@ public class ConstraintSet implements Printable {
                     }
                 } catch (PacioliException ex) {
                     throw new PacioliException(constraint.location == null ? ex.location() : constraint.location,
-                            "\n%s:\n\n%s\n =\n%s \n\n%s", constraint.reason,
-                            left.unfresh().pretty(),
-                            right.unfresh().pretty(), ex.getLocalizedMessage());
+                            "\n%s:\n\n%s\n =\n%s\n\n%s", constraint.reason,
+                            left.unfresh().properIndexSets().pretty(),
+                            right.unfresh().properIndexSets().pretty(), ex.getLocalizedMessage());
                 }
             }
         }

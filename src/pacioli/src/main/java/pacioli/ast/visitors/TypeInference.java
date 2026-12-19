@@ -296,10 +296,13 @@ public class TypeInference extends IdentityVisitor {
             // that was put in the result type.
             TypeObject funType = new FunctionType(newTupleType(argTypes), resultType);
 
+            String description = node.function instanceof IdentifierNode id ? id.name() : "anonymous function";
+
             // Add the unification contraint that function type must equal the derived
             // function type.
-            String message = String.format("During inference %s\nthe inferred type must match known types",
-                    node.sourceDescription());
+            String message = String.format("During inference %s\nthe inferred type must match the %s type",
+                    node.sourceDescription(),
+                    description);
             typing.addConstraint(funType, funTyping.type(), message, node.location());
 
         }
