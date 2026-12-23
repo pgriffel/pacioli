@@ -27,6 +27,7 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
 import pacioli.symboltable.PacioliTable;
@@ -43,7 +44,7 @@ import pacioli.symboltable.PacioliTable;
  * "_for_array" to implement the loop. These are not known Pacioli primitives.
  * A ForNode is not lowered (for that reason).
  */
-public class ForNode extends AbstractNode implements ExpressionNode, WithScope {
+public final class ForNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public enum Kind {
         LIST, SET, ARRAY
@@ -89,6 +90,11 @@ public class ForNode extends AbstractNode implements ExpressionNode, WithScope {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     public ForNode transform(IdentifierNode var, ExpressionNode items, SequenceNode body) {

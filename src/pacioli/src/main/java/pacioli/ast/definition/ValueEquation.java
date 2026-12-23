@@ -24,6 +24,7 @@ package pacioli.ast.definition;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.compiler.Location;
@@ -42,7 +43,11 @@ public class ValueEquation extends AbstractNode implements TypeNode {
 
     @Override
     public void accept(Visitor visitor) {
-        visitor.accept(this);
+        visitor.visit(this);
     }
 
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
 }

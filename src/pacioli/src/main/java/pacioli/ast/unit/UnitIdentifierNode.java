@@ -26,6 +26,7 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.symboltable.info.UnitInfo;
 import pacioli.types.ast.TypeIdentifierNode;
@@ -67,5 +68,9 @@ public class UnitIdentifierNode extends AbstractNode implements UnitNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

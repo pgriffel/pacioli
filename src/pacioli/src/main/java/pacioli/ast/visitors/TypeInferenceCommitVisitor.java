@@ -23,15 +23,15 @@
 package pacioli.ast.visitors;
 
 import pacioli.ast.IdentityVisitor;
+import pacioli.ast.expression.ComprehensionNode;
 import pacioli.ast.expression.ForNode;
 import pacioli.ast.expression.ForTupleNode;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.expression.LetBindingNode;
+import pacioli.ast.expression.LetFunctionBindingNode;
 import pacioli.ast.expression.LetNode;
+import pacioli.ast.expression.LetTupleBindingNode;
 import pacioli.ast.expression.StatementNode;
-import pacioli.ast.sugar.LetFunctionBindingNode;
-import pacioli.ast.sugar.LetTupleBindingNode;
-import pacioli.ast.sugar.ComprehensionNode;
 import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.types.Substitution;

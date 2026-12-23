@@ -24,13 +24,16 @@ package pacioli.symboltable.info;
 
 import java.util.Optional;
 
+import pacioli.ast.definition.IndexSetDefinition;
+import pacioli.ast.definition.InstanceDefinition;
 import pacioli.ast.definition.TypeDefinition;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 
 public final class ParametricInfo extends AbstractInfo implements TypeInfo {
 
-    private final TypeDefinition definition;
+    private TypeDefinition definition;
 
     public ParametricInfo(String name, boolean isGlobal, boolean isPublic, Location location) {
         super(new GeneralInfo(name, isGlobal, isPublic, location));
@@ -59,6 +62,19 @@ public final class ParametricInfo extends AbstractInfo implements TypeInfo {
     @Override
     public Optional<TypeDefinition> definition() {
         return Optional.ofNullable(definition);
+    }
+
+    @Override
+    public ParametricInfo resolve(PacioliTable environment) {
+        return new ParametricInfo(
+                this.generalInfo(),
+                this.definition == null ? null : (TypeDefinition) this.definition.resolveAlt(environment));
+    }
+
+    public void resolve2(PacioliTable environment) {
+        if (this.definition != null) {
+            this.definition = (TypeDefinition) this.definition.resolveAlt(environment);
+        }
     }
 
     public static class Builder extends GeneralBuilder<Builder, ParametricInfo> {

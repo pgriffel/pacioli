@@ -24,10 +24,11 @@ package pacioli.ast.expression;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.symboltable.info.ValueInfo;
 
-public class ReturnNode extends AbstractNode implements ExpressionNode {
+public final class ReturnNode extends AbstractNode implements ExpressionNode {
 
     /**
      * Expression for the returned value.
@@ -50,12 +51,17 @@ public class ReturnNode extends AbstractNode implements ExpressionNode {
         this.resultInfo = resultInfo;
     }
 
-    public ExpressionNode transform(ExpressionNode value) {
+    public ReturnNode transform(ExpressionNode value) {
         return new ReturnNode(location(), value, this.resultInfo);
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

@@ -26,6 +26,7 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.info.TypeInfo;
@@ -35,16 +36,22 @@ public class SchemaNode extends AbstractNode implements TypeNode {
 
     public final List<QuantNode> quantNodes;
     public final TypeNode type;
+
     public SymbolTable<TypeInfo> table;
 
     public SchemaNode(Location location, List<QuantNode> quantNodes, TypeNode type) {
+        this(location, quantNodes, type, null);
+    }
+
+    public SchemaNode(Location location, List<QuantNode> quantNodes, TypeNode type, SymbolTable<TypeInfo> table) {
         super(location);
         this.quantNodes = quantNodes;
         this.type = type;
+        this.table = table;
     }
 
     public SchemaNode transform(TypeNode type) {
-        return new SchemaNode(location(), quantNodes, type);
+        return new SchemaNode(this.location(), this.quantNodes, type, this.table);
     }
 
     public TypeContext createContext() {
@@ -54,5 +61,10 @@ public class SchemaNode extends AbstractNode implements TypeNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

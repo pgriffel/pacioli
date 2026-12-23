@@ -20,23 +20,19 @@
  * SOFTWARE.
  */
 
-package pacioli.ast.sugar;
+package pacioli.ast.expression;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.definition.Declaration;
 import pacioli.ast.definition.Definition;
 import pacioli.ast.definition.Documentation;
 import pacioli.ast.definition.TypeDefinition;
 import pacioli.ast.definition.ValueDefinition;
-import pacioli.ast.expression.ApplicationNode;
-import pacioli.ast.expression.IdentifierNode;
-import pacioli.ast.expression.LambdaNode;
-import pacioli.ast.expression.StringNode;
-import pacioli.ast.expression.ExpressionNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.types.ast.FunctionTypeNode;
@@ -116,6 +112,11 @@ public class RecordDefinition extends AbstractNode implements Definition {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     @Override

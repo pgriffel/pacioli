@@ -33,6 +33,7 @@ import pacioli.ast.Node;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.BranchNode;
+import pacioli.ast.expression.ComprehensionNode;
 import pacioli.ast.expression.ConstNode;
 import pacioli.ast.expression.ConversionNode;
 import pacioli.ast.expression.DataDefinitionNode;
@@ -45,17 +46,16 @@ import pacioli.ast.expression.IfStatementNode;
 import pacioli.ast.expression.KeyNode;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.expression.LetBindingNode;
+import pacioli.ast.expression.LetFunctionBindingNode;
 import pacioli.ast.expression.LetNode;
+import pacioli.ast.expression.LetTupleBindingNode;
 import pacioli.ast.expression.ListLiteralNode;
 import pacioli.ast.expression.SetLiteralNode;
-import pacioli.ast.sugar.ComprehensionNode;
-import pacioli.ast.sugar.LetFunctionBindingNode;
-import pacioli.ast.sugar.LetTupleBindingNode;
-import pacioli.ast.sugar.RecordDefinition;
 import pacioli.compiler.PacioliException;
 import pacioli.ast.expression.MatrixLiteralNode;
 import pacioli.ast.expression.MatrixTypeNode;
 import pacioli.ast.expression.ProjectionNode;
+import pacioli.ast.expression.RecordDefinition;
 import pacioli.ast.expression.ReturnNode;
 import pacioli.ast.expression.ReturnVoidNode;
 import pacioli.ast.expression.SequenceNode;
@@ -208,7 +208,7 @@ public class TypeInference extends IdentityVisitor {
             }
 
             String message = String.format("During inference %s\nthe inferred type must follow the nmode rules",
-                    node.sourceDescription());
+                    node.location().description());
 
             typing.addNModeConstraint(resultType,
                     argTypes.get(0),
@@ -275,7 +275,7 @@ public class TypeInference extends IdentityVisitor {
             // // result equals the outcome
             // String message = String.format("During inference %s\nthe inferred type must
             // follow the nmode rules",
-            // node.sourceDescription());
+            // node.location().description());
             // typing.addConstraint(tensorType.nmode(n, matrixType), resultType, message);
 
             // } catch (PacioliException ex) {
@@ -301,7 +301,7 @@ public class TypeInference extends IdentityVisitor {
             // Add the unification contraint that function type must equal the derived
             // function type.
             String message = String.format("During inference %s\nthe inferred type must match the %s type",
-                    node.sourceDescription(),
+                    node.location().description(),
                     description);
             typing.addConstraint(funType, funTyping.type(), message, node.location());
 
@@ -340,14 +340,15 @@ public class TypeInference extends IdentityVisitor {
 
         // Add the constraint that the test must be Boolean
         typing.addConstraint(testTyping.type(), newBooleType(), String
-                .format("While infering the type of\n%s\nthe test of an if must be Boolean", node.sourceDescription()),
+                .format("While infering the type of\n%s\nthe test of an if must be Boolean",
+                        node.location().description()),
                 node.location());
 
         // Add the constraint that the positive and the negative branch must have the
         // same type
         typing.addConstraint(posTyping.type(), negTyping.type(),
                 String.format("While infering the type of\n%s\nthe branches of an if must have the same type",
-                        node.sourceDescription()),
+                        node.location().description()),
                 node.location());
 
         returnNode(typing);
@@ -401,7 +402,7 @@ public class TypeInference extends IdentityVisitor {
             typing.addConstraintsAndAssumptions(defaultTyping);
             typing.addConstraint(defaultTyping.type(), newVoidType(),
                     String.format("While infering the type of\n%s\nthe default branche of an if must be a statement",
-                            def.sourceDescription()),
+                            def.location().description()),
                     def.location());
         });
 
@@ -424,7 +425,7 @@ public class TypeInference extends IdentityVisitor {
                 condition.location());
         typing.addConstraint(mainBodyTyping.type(), newVoidType(),
                 String.format("While infering the type of\n%s\nthe then branche of an if must be a statement",
-                        body.sourceDescription()),
+                        body.location().description()),
                 body.location());
     }
 
@@ -484,7 +485,7 @@ public class TypeInference extends IdentityVisitor {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, node.getInferredType(name),
                             String.format("During type inference in %s\nLambda var %s must have the proper type",
-                                    node.sourceDescription(),
+                                    node.location().description(),
                                     name),
                             node.location());
                 }
@@ -547,7 +548,7 @@ public class TypeInference extends IdentityVisitor {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, node.getInferredType(name),
                             String.format("During type inference in %s\nLambda var %s must have the proper type",
-                                    node.sourceDescription(),
+                                    node.location().description(),
                                     name),
                             node.location());
                 }
@@ -593,7 +594,7 @@ public class TypeInference extends IdentityVisitor {
                 for (TypeVar var : bodyTyping.assumptions(name)) {
                     typing.addConstraint(var, node.getInferredType(name),
                             String.format("During type inference in %s\nLambda var %s must have the proper type",
-                                    node.sourceDescription(),
+                                    node.location().description(),
                                     name),
                             node.location());
                 }
@@ -666,7 +667,7 @@ public class TypeInference extends IdentityVisitor {
                     for (TypeVar var : bodyTyping.assumptions(name)) {
                         resultTyping.addInstanceConstraint(var, node.getInferredType(name), freeVars,
                                 String.format("During type inference in %s\nLet var %s must have the proper type",
-                                        node.sourceDescription(),
+                                        node.location().description(),
                                         name),
                                 node.location());
                     }
@@ -701,7 +702,7 @@ public class TypeInference extends IdentityVisitor {
 
             typing.addConstraint(bindingTyping.type(), newTupleType(argTypes),
                     String.format("During type inference in %s\nTuple vars must have the proper type",
-                            node.sourceDescription()),
+                            node.location().description()),
                     node.location());
 
             typing.addConstraints(bindingTyping);
@@ -714,7 +715,7 @@ public class TypeInference extends IdentityVisitor {
             // typing.addConstraint(var, info.localType(),
             // String.format("During type inference in %s\nLambda var %s must have the
             // proper type",
-            // node.sourceDescription(),
+            // node.location().description(),
             // name),
             // node.location());
             // }
@@ -841,7 +842,7 @@ public class TypeInference extends IdentityVisitor {
         Typing itemTyping = typingAccept(node.body);
 
         String stMessage = String.format("During inference %s\na statement must have type Void()",
-                node.sourceDescription());
+                node.location().description());
         typing.addConstraint(voidType, itemTyping.type(), stMessage, node.location());
 
         if (node.isVoid()) {

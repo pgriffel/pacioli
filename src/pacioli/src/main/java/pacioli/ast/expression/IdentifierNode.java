@@ -24,11 +24,12 @@ package pacioli.ast.expression;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.ValueInfo;
 
-public class IdentifierNode extends AbstractNode implements ExpressionNode {
+public final class IdentifierNode extends AbstractNode implements ExpressionNode {
 
     private static int counter = 0;
 
@@ -70,6 +71,11 @@ public class IdentifierNode extends AbstractNode implements ExpressionNode {
         visitor.visit(this);
     }
 
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
+
     public IdentifierNode collapseLocation() {
         return new IdentifierNode(this.location().collapse(), this.name, this.kind, this.info);
     }
@@ -93,6 +99,9 @@ public class IdentifierNode extends AbstractNode implements ExpressionNode {
     }
 
     public IdentifierNode rename(String name) {
+        if (this.info != null) {
+            throw new PacioliException(this.location(), "Cannot rename %s, it has an info", this.name);
+        }
         return new IdentifierNode(name, this.kind, this.location());
     }
 

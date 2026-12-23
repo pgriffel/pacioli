@@ -24,8 +24,11 @@ package pacioli.symboltable.info;
 
 import java.util.Optional;
 
+import pacioli.ast.definition.InstanceDefinition;
 import pacioli.ast.definition.TypeDefinition;
+import pacioli.ast.definition.UnitDefinition;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 
 public final class TypeVarInfo extends AbstractInfo implements TypeInfo {
@@ -55,6 +58,14 @@ public final class TypeVarInfo extends AbstractInfo implements TypeInfo {
     @Override
     public Optional<TypeDefinition> definition() {
         return Optional.empty();
+    }
+
+    @Override
+    public TypeVarInfo resolve(PacioliTable environment) {
+        return this;
+    }
+
+    public void resolve2(PacioliTable environment) {
     }
 
 }

@@ -25,6 +25,7 @@ package pacioli.types.ast;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
 public class TypeDivideNode extends AbstractNode implements TypeNode {
@@ -38,12 +39,17 @@ public class TypeDivideNode extends AbstractNode implements TypeNode {
         this.right = right;
     }
 
-    public Node transform(TypeNode left, TypeNode right) {
+    public TypeDivideNode transform(TypeNode left, TypeNode right) {
         return new TypeDivideNode(location(), left, right);
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

@@ -32,17 +32,17 @@ import pacioli.ast.definition.Declaration;
 import pacioli.ast.definition.Definition;
 import pacioli.ast.definition.MultiDeclaration;
 import pacioli.ast.expression.ApplicationNode;
+import pacioli.ast.expression.ComprehensionNode;
+import pacioli.ast.expression.ExponentNode;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdListNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.expression.LetBindingNode;
+import pacioli.ast.expression.LetFunctionBindingNode;
 import pacioli.ast.expression.LetNode;
-import pacioli.ast.sugar.ComprehensionNode;
-import pacioli.ast.sugar.ExponentNode;
-import pacioli.ast.sugar.LetFunctionBindingNode;
-import pacioli.ast.sugar.LetTupleBindingNode;
-import pacioli.ast.sugar.RecordDefinition;
+import pacioli.ast.expression.LetTupleBindingNode;
+import pacioli.ast.expression.RecordDefinition;
 import pacioli.compiler.PacioliException;
 
 /**

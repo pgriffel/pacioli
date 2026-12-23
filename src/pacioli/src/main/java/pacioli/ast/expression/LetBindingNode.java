@@ -25,9 +25,10 @@ package pacioli.ast.expression;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
-public class LetBindingNode extends AbstractNode implements ExpressionNode, LetNode.BindingNode {
+public final class LetBindingNode extends AbstractNode implements ExpressionNode, LetNode.BindingNode {
 
     public final String var;
     public final ExpressionNode value;
@@ -43,7 +44,12 @@ public class LetBindingNode extends AbstractNode implements ExpressionNode, LetN
         visitor.visit(this);
     }
 
-    public Node transform(ExpressionNode value) {
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
+
+    public LetBindingNode transform(ExpressionNode value) {
         return new LetBindingNode(location(), var, value);
     }
 

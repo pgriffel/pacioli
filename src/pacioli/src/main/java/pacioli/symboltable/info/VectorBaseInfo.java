@@ -27,17 +27,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import pacioli.ast.definition.InstanceDefinition;
+import pacioli.ast.definition.UnitDefinition;
 import pacioli.ast.definition.UnitVectorDefinition;
 import pacioli.ast.definition.UnitVectorDefinition.UnitDecl;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 import pacioli.types.type.matrix.ScalarBase;
 import uom.DimensionedNumber;
 
 public final class VectorBaseInfo extends UnitInfo {
 
-    private final UnitVectorDefinition definition;
-    private final List<UnitDecl> items;
+    private UnitVectorDefinition definition;
+    private List<UnitDecl> items;
     private final Map<String, UnitDecl> units;
 
     public VectorBaseInfo(String name, boolean isGlobal, boolean isPublic, Location location) {
@@ -83,6 +86,22 @@ public final class VectorBaseInfo extends UnitInfo {
     @Override
     public Optional<UnitVectorDefinition> definition() {
         return Optional.ofNullable(definition);
+    }
+
+    @Override
+    public VectorBaseInfo resolve(PacioliTable environment) {
+        return new VectorBaseInfo(
+                this.generalInfo(),
+                this.definition == null ? null : (UnitVectorDefinition) this.definition.resolveAlt(environment),
+                this.items);
+    }
+
+    public void resolve2(PacioliTable environment) {
+        this.definition = (UnitVectorDefinition) this.definition.resolveAlt(environment);
+        this.items = this.definition.items;
+        for (UnitDecl decl : this.items) {
+            this.units.put(decl.key.name(), decl);
+        }
     }
 
     public static class Builder extends GeneralBuilder<Builder, VectorBaseInfo> {

@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import pacioli.ast.definition.AliasDefinition;
 import pacioli.ast.definition.ClassDefinition;
 import pacioli.ast.definition.Declaration;
 import pacioli.ast.definition.TypeAssertion;
@@ -36,9 +37,10 @@ import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.expression.LetNode;
-import pacioli.ast.sugar.LetTupleBindingNode;
+import pacioli.ast.expression.LetTupleBindingNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.Transpiler;
 import pacioli.types.ast.FunctionTypeNode;
@@ -49,7 +51,7 @@ import pacioli.types.ast.TypeNode;
 
 public final class ClassInfo extends AbstractInfo implements TypeInfo {
 
-    private final ClassDefinition definition;
+    private ClassDefinition definition;
     private final List<InstanceInfo> instances;
 
     public ClassInfo(
@@ -78,6 +80,17 @@ public final class ClassInfo extends AbstractInfo implements TypeInfo {
 
     public List<InstanceInfo> instances() {
         return this.instances;
+    }
+
+    public ClassInfo resolve(PacioliTable environment) {
+        return new ClassInfo(
+                this.generalInfo(),
+                (ClassDefinition) this.definition.resolveAlt(environment),
+                this.instances.stream().map(x -> x.resolve(environment)).toList());
+    }
+
+    public void resolve2(PacioliTable environment) {
+        this.definition = (ClassDefinition) this.definition.resolveAlt(environment);
     }
 
     public ParametricInfo generateDictionaryDefinition() {

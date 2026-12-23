@@ -61,7 +61,6 @@ import pacioli.ast.expression.MatrixLiteralNode.ValueDecl;
 import pacioli.ast.expression.*;
 import pacioli.ast.expression.LetNode.BindingNode;
 import pacioli.ast.unit.*;
-import pacioli.ast.sugar.*;
 import pacioli.types.ast.*;
 import pacioli.types.ast.TypeIdentifierNode.Kind;
 
@@ -619,26 +618,26 @@ statement ::=
   | FOR:f idlist:ids from_for:l expr:e DO sequence:s END:n {: RESULT = new ForTupleNode(makeLoc(fxleft, nxright), l, ids, e, s); :}
 
   | IF:i expr:c THEN sequence:b stm_if_tail:t       {: var loc = makeLoc(ixleft, txright);
-                                                       var case = new IfStatementNode.Case(c, b);
-                                                       RESULT = t.pushCase(loc, case); :}
+                                                       var caseNode = new IfStatementNode.Case(c, b);
+                                                       RESULT = t.pushCase(loc, caseNode); :}
   | IF:i expr:c THEN sequence:b END:e               {: var loc = makeLoc(ixleft, exright);
-                                                       var case = new IfStatementNode.Case(c, b);
-                                                       RESULT = new IfStatementNode(loc, case, new ArrayList<>()); :}
+                                                       var caseNode = new IfStatementNode.Case(c, b);
+                                                       RESULT = new IfStatementNode(loc, caseNode, new ArrayList<>()); :}
   | IF:i expr:c THEN sequence:b ELSE sequence:d END:e         {: var loc = makeLoc(ixleft, exright);
-                                                                 var case = new IfStatementNode.Case(c, b);
-                                                                 RESULT = new IfStatementNode(loc, case, new ArrayList<>(), d); :}
+                                                                 var caseNode = new IfStatementNode.Case(c, b);
+                                                                 RESULT = new IfStatementNode(loc, caseNode, new ArrayList<>(), d); :}
  ;
 
 stm_if_tail ::= 
    ELSEIF:l expr:c THEN sequence:b stm_if_tail:t              {: var loc = makeLoc(lxleft, txright);
-                                                                 var case = new IfStatementNode.Case(c, b);
-                                                                 RESULT = t.pushCase(loc, case); :}
+                                                                 var caseNode = new IfStatementNode.Case(c, b);
+                                                                 RESULT = t.pushCase(loc, caseNode); :}
  | ELSEIF:l expr:c THEN sequence:b END:e                      {: var loc = makeLoc(lxleft, exright);
-                                                                 var case = new IfStatementNode.Case(c, b);
-                                                                 RESULT = new IfStatementNode(loc, case, new ArrayList<>()); :}
+                                                                 var caseNode = new IfStatementNode.Case(c, b);
+                                                                 RESULT = new IfStatementNode(loc, caseNode, new ArrayList<>()); :}
  | ELSEIF:l expr:c THEN sequence:b ELSE sequence:d END:e      {: var loc = makeLoc(lxleft, exright);
-                                                                 var case = new IfStatementNode.Case(c, b);
-                                                                 RESULT = new IfStatementNode(loc, case, new ArrayList<>(), d); :}
+                                                                 var caseNode = new IfStatementNode.Case(c, b);
+                                                                 RESULT = new IfStatementNode(loc, caseNode, new ArrayList<>(), d); :}
  ;
 
 from_for ::= 

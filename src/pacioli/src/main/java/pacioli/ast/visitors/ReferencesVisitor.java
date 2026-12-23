@@ -91,7 +91,7 @@ public class ReferencesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void accept(QuantNode node) {
+    public void visit(QuantNode node) {
         // Skip the ids
         for (TypePredicateNode condition : node.conditions) {
             condition.accept(this);

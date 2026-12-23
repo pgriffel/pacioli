@@ -26,13 +26,14 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
 import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.info.ValueInfo;
 
-public class StatementNode extends AbstractNode implements ExpressionNode, WithScope {
+public final class StatementNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public final SequenceNode body;
     public final SymbolTable<ValueInfo> shadowed;
@@ -80,6 +81,11 @@ public class StatementNode extends AbstractNode implements ExpressionNode, WithS
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     @Override

@@ -26,6 +26,7 @@ import java.util.Optional;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.IdentifierNode.Kind;
@@ -54,7 +55,12 @@ public class Documentation extends AbstractNode implements Definition {
         visitor.visit(this);
     }
 
-    public Node transform(ExpressionNode body) {
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
+
+    public Documentation transform(ExpressionNode body) {
         if (body instanceof StringNode node) {
             return new Documentation(location(), id, node);
 

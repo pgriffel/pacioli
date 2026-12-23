@@ -20,39 +20,25 @@
  * SOFTWARE.
  */
 
-package pacioli.ast.sugar;
+package pacioli.ast.expression;
 
 import java.util.List;
-import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
-import pacioli.ast.WithScope;
-import pacioli.ast.expression.ExpressionNode;
-import pacioli.ast.expression.IdentifierNode;
-import pacioli.ast.expression.LetNode;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
-import pacioli.symboltable.PacioliTable;
 
-/**
- * Syntactic sugar. Gets desugared into a normal LetBindingNode bound to a
- * LambdaNode.
- */
-public class LetFunctionBindingNode extends AbstractNode implements ExpressionNode, LetNode.BindingNode, WithScope {
+public final class LetTupleBindingNode extends AbstractNode implements ExpressionNode, LetNode.BindingNode {
 
-    public final IdentifierNode name;
-    public final List<IdentifierNode> args;
-    public final ExpressionNode body;
+    public final List<IdentifierNode> vars;
+    public final ExpressionNode value;
 
-    private PacioliTable table;
-
-    public LetFunctionBindingNode(Location location, IdentifierNode name, List<IdentifierNode> args,
-            ExpressionNode body) {
+    public LetTupleBindingNode(Location location, List<IdentifierNode> vars, ExpressionNode value) {
         super(location);
-        this.name = name;
-        this.args = args;
-        this.body = body;
+        this.vars = vars;
+        this.value = value;
     }
 
     @Override
@@ -61,16 +47,12 @@ public class LetFunctionBindingNode extends AbstractNode implements ExpressionNo
     }
 
     @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
-    @Override
-    public Optional<PacioliTable> getTable() {
-        return Optional.ofNullable(this.table);
+    public LetTupleBindingNode transform(ExpressionNode value) {
+        return new LetTupleBindingNode(location(), vars, value);
     }
 
-    public Node transform(ExpressionNode body) {
-        return new LetFunctionBindingNode(location(), name, args, body);
-    }
 }

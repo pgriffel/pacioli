@@ -77,6 +77,11 @@ public class ProgramNode extends AbstractNode {
         visitor.visit(this);
     }
 
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
+
     public void addInclude(IncludeNode node) {
         includes.add(node);
     }

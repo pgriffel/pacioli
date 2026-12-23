@@ -28,6 +28,7 @@ import java.util.Stack;
 import java.util.function.Function;
 
 import pacioli.Pacioli;
+import pacioli.compiler.PacioliBug;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.ParametricInfo;
 import pacioli.types.TypeVisitor;
@@ -57,13 +58,13 @@ public class ReduceTypes implements TypeVisitor {
     }
 
     public TypeObject typeNodeAccept(TypeObject child) {
-        // Pacioli.logln("accept: %s", child.getClass());
+        // Pacioli.log("accept: %s", child.getClass());
         child.accept(this);
         return nodeStack.pop();
     }
 
     public void returnTypeNode(TypeObject value) {
-        // Pacioli.logln("return: %s", value.getClass());
+        // Pacioli.log("return: %s", value.getClass());
         nodeStack.push(value);
     }
 
@@ -119,7 +120,7 @@ public class ReduceTypes implements TypeVisitor {
                     Pacioli.log("Reduced %s to %s", type.pretty(), reduced.pretty());
                 }
 
-                returnTypeNode(type.definition().get().constaint().reduce(opType).reduce(reduceCallback));
+                returnTypeNode(reduced);
             }
         } catch (PacioliException e) {
             throw new RuntimeException("Type error", e);

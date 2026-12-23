@@ -25,6 +25,7 @@ package pacioli.ast.definition;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.LambdaNode;
@@ -58,7 +59,7 @@ public class ValueDefinition extends AbstractNode implements Definition {
         this.isUserDefined = true;
     }
 
-    public Node transform(ExpressionNode body) {
+    public ValueDefinition transform(ExpressionNode body) {
         return new ValueDefinition(location(), id, body, isUserDefined);
     }
 
@@ -74,6 +75,11 @@ public class ValueDefinition extends AbstractNode implements Definition {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     public ValueInfo getInfo() {

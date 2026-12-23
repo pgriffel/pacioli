@@ -28,6 +28,7 @@ import java.util.Map;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.types.ast.TypeIdentifierNode;
@@ -41,7 +42,7 @@ import pacioli.types.ast.TypePerNode;
  * defines the data's type and additionally a name for each dimension
  * in the type. These names can be used in data queries.
  */
-public class DataDefinitionNode extends AbstractNode implements ExpressionNode {
+public final class DataDefinitionNode extends AbstractNode implements ExpressionNode {
 
     public static class Binding {
 
@@ -77,6 +78,11 @@ public class DataDefinitionNode extends AbstractNode implements ExpressionNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     /**

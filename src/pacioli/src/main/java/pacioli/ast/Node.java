@@ -42,6 +42,7 @@ import pacioli.ast.visitors.MatlabGenerator;
 import pacioli.ast.visitors.PrintVisitor;
 import pacioli.ast.visitors.ReferencesVisitor;
 import pacioli.ast.visitors.ResolveVisitor;
+import pacioli.ast.visitors.ResolveVisitorAlt;
 import pacioli.ast.visitors.RewriteOverloads;
 import pacioli.ast.visitors.UsesVisitor;
 import pacioli.compiler.ReferencesTable;
@@ -60,6 +61,8 @@ public interface Node extends Printable {
     public Location location();
 
     public void accept(Visitor visitor);
+
+    public <T> T accept(VisitorAlt<T> visitor);
 
     /**
      * Prints a nice human readable representation of the node to the given
@@ -118,6 +121,10 @@ public interface Node extends Printable {
      */
     default public void resolve(PacioliTable environment) {
         accept(new ResolveVisitor(environment));
+    }
+
+    default public Node resolveAlt(PacioliTable environment) {
+        return accept(new ResolveVisitorAlt(environment));
     }
 
     /**

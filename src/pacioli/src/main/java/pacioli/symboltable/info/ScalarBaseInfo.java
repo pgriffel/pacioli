@@ -24,14 +24,17 @@ package pacioli.symboltable.info;
 
 import java.util.Optional;
 
+import pacioli.ast.definition.InstanceDefinition;
+import pacioli.ast.definition.TypeDefinition;
 import pacioli.ast.definition.UnitDefinition;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 
 public final class ScalarBaseInfo extends UnitInfo {
 
     private final String symbol;
-    private final UnitDefinition definition;
+    private UnitDefinition definition;
 
     public ScalarBaseInfo(String name, boolean isGlobal, boolean isPublic, Location location, String symbol) {
         super(new GeneralInfo(name, isGlobal, isPublic, location));
@@ -66,6 +69,18 @@ public final class ScalarBaseInfo extends UnitInfo {
 
     public String symbol() {
         return this.symbol;
+    }
+
+    @Override
+    public ScalarBaseInfo resolve(PacioliTable environment) {
+        return new ScalarBaseInfo(
+                this.generalInfo(),
+                this.symbol,
+                this.definition == null ? null : (UnitDefinition) this.definition.resolveAlt(environment));
+    }
+
+    public void resolve2(PacioliTable environment) {
+        this.definition = (UnitDefinition) this.definition.resolveAlt(environment);
     }
 
     public static class Builder extends GeneralBuilder<Builder, ScalarBaseInfo> {

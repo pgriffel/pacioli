@@ -29,13 +29,13 @@ import java.util.Optional;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
-import pacioli.ast.sugar.LetTupleBindingNode;
 import pacioli.ast.visitors.DesugarVisitor;
 import pacioli.compiler.Location;
 import pacioli.symboltable.PacioliTable;
 
-public class LetNode extends AbstractNode implements ExpressionNode, WithScope {
+public final class LetNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public final BindingNode binding;
     public final ExpressionNode body;
@@ -62,6 +62,11 @@ public class LetNode extends AbstractNode implements ExpressionNode, WithScope {
     }
 
     @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
+
+    @Override
     public Optional<PacioliTable> getTable() {
         return Optional.ofNullable(this.table);
     }
@@ -71,7 +76,7 @@ public class LetNode extends AbstractNode implements ExpressionNode, WithScope {
         this.table = table;
     }
 
-    public Node transform(BindingNode binding, ExpressionNode body) {
+    public LetNode transform(BindingNode binding, ExpressionNode body) {
         LetNode node = new LetNode(binding, body, location());
         node.table = table;
         return node;

@@ -25,12 +25,14 @@ package pacioli.symboltable.info;
 import java.util.Optional;
 
 import pacioli.ast.definition.AliasDefinition;
+import pacioli.ast.definition.IndexSetDefinition;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 
 public final class AliasInfo extends UnitInfo {
 
-    private final AliasDefinition definition;
+    private AliasDefinition definition;
 
     public AliasInfo(GeneralInfo info, AliasDefinition definition) {
         super(info);
@@ -54,6 +56,14 @@ public final class AliasInfo extends UnitInfo {
     @Override
     public Optional<AliasDefinition> definition() {
         return Optional.ofNullable(definition);
+    }
+
+    public AliasInfo resolve(PacioliTable environment) {
+        return new AliasInfo(this.generalInfo(), (AliasDefinition) this.definition.resolveAlt(environment));
+    }
+
+    public void resolve2(PacioliTable environment) {
+        this.definition = (AliasDefinition) this.definition.resolveAlt(environment);
     }
 
     public static class Builder extends GeneralBuilder<Builder, AliasInfo> {

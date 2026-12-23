@@ -27,6 +27,7 @@ import java.util.Optional;
 import pacioli.ast.definition.Definition;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliFile;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 
 public interface Info {
@@ -49,4 +50,7 @@ public interface Info {
 
     boolean isFromFile(PacioliFile file);
 
+    Info resolve(PacioliTable environment);
+
+    void resolve2(PacioliTable environment);
 }

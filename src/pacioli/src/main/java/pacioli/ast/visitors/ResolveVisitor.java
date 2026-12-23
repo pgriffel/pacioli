@@ -45,9 +45,11 @@ import pacioli.ast.definition.UnitVectorDefinition.UnitDecl;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
+import pacioli.ast.expression.ComprehensionNode;
 import pacioli.ast.expression.ConversionNode;
 import pacioli.ast.expression.DataDefinitionNode;
 import pacioli.ast.expression.DataQueryNode;
+import pacioli.ast.expression.ExponentNode;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.ForNode;
 import pacioli.ast.expression.ForTupleNode;
@@ -55,23 +57,21 @@ import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.KeyNode;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.expression.LetBindingNode;
+import pacioli.ast.expression.LetFunctionBindingNode;
 import pacioli.ast.expression.LetNode;
-import pacioli.ast.sugar.ComprehensionNode;
-import pacioli.ast.sugar.ExponentNode;
-import pacioli.ast.sugar.LetFunctionBindingNode;
-import pacioli.ast.sugar.LetTupleBindingNode;
-import pacioli.ast.sugar.RecordDefinition;
-import pacioli.ast.sugar.ComprehensionNode.AssignmentClause;
-import pacioli.ast.sugar.ComprehensionNode.FilterClause;
-import pacioli.ast.sugar.ComprehensionNode.GeneratorClause;
-import pacioli.ast.sugar.ComprehensionNode.TupleAssignmentClause;
-import pacioli.ast.sugar.ComprehensionNode.TupleGeneratorClause;
+import pacioli.ast.expression.LetTupleBindingNode;
 import pacioli.ast.expression.MatrixLiteralNode;
 import pacioli.ast.expression.MatrixTypeNode;
+import pacioli.ast.expression.RecordDefinition;
 import pacioli.ast.expression.ReturnNode;
 import pacioli.ast.expression.ReturnVoidNode;
 import pacioli.ast.expression.StatementNode;
 import pacioli.ast.expression.TupleAssignmentNode;
+import pacioli.ast.expression.ComprehensionNode.AssignmentClause;
+import pacioli.ast.expression.ComprehensionNode.FilterClause;
+import pacioli.ast.expression.ComprehensionNode.GeneratorClause;
+import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
+import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
 import pacioli.ast.unit.UnitIdentifierNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
@@ -178,7 +178,7 @@ public class ResolveVisitor extends IdentityVisitor {
         String name = node.name();
 
         // Lookup the name in the symbol table stack and check it's existence
-        Info typeInfo = typeTables.peek().lookup(name);
+        TypeInfo typeInfo = typeTables.peek().lookup(name);
         if (typeInfo == null) {
             visitorThrow(node.location(), "Type identifier %s unknown", name);
         }
@@ -605,7 +605,7 @@ public class ResolveVisitor extends IdentityVisitor {
     @Override
     public void visit(BangTypeNode node) {
 
-        Info indexSetInfo = typeTables.peek().lookup(node.indexSetName());
+        TypeInfo indexSetInfo = typeTables.peek().lookup(node.indexSetName());
         if (indexSetInfo == null) {
             throw new RuntimeException("Name error",
                     new PacioliException(node.location(), "Index set %s unknown", node.indexSetName()));
@@ -615,7 +615,7 @@ public class ResolveVisitor extends IdentityVisitor {
         if (node.unit().isPresent()) {
             String fullName = node.indexSetName() + "!" + node.unitVecName();
 
-            Info unitInfo = typeTables.peek().lookup(fullName);
+            TypeInfo unitInfo = typeTables.peek().lookup(fullName);
             if (unitInfo == null) {
                 throw new RuntimeException("Name error",
                         new PacioliException(node.location(), "Vector unit %s unknown", fullName));
@@ -651,7 +651,7 @@ public class ResolveVisitor extends IdentityVisitor {
         String name = node.name();
 
         // Lookup the name in the symbol table stack and check it's existence
-        Info typeInfo = typeTables.peek().lookup(name);
+        TypeInfo typeInfo = typeTables.peek().lookup(name);
         if (typeInfo == null) {
             visitorThrow(node.location(), "Type identifier %s unknown", name);
         }

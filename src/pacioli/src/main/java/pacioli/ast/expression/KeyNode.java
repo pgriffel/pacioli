@@ -29,13 +29,14 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.definition.IndexSetDefinition;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.IndexSetInfo;
 import pacioli.types.ast.TypeIdentifierNode;
 
-public class KeyNode extends AbstractNode implements ExpressionNode {
+public final class KeyNode extends AbstractNode implements ExpressionNode {
 
     public final List<TypeIdentifierNode> indexSets;
 
@@ -77,6 +78,11 @@ public class KeyNode extends AbstractNode implements ExpressionNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     public Integer position(Integer index) {

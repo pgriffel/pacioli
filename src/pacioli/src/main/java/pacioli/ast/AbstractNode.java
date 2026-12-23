@@ -29,7 +29,6 @@ public abstract class AbstractNode implements Node {
     private final Location location;
 
     public AbstractNode(Location location) {
-        assert (location != null);
         this.location = location;
     }
 
@@ -37,9 +36,4 @@ public abstract class AbstractNode implements Node {
     public Location location() {
         return location;
     }
-
-    public String sourceDescription() {
-        return location.description();
-    }
-
 }

@@ -26,9 +26,10 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
-public class SequenceNode extends AbstractNode implements ExpressionNode {
+public final class SequenceNode extends AbstractNode implements ExpressionNode {
 
     public final List<ExpressionNode> items;
 
@@ -44,5 +45,10 @@ public class SequenceNode extends AbstractNode implements ExpressionNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

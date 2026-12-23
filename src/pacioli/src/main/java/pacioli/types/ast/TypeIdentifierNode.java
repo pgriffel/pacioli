@@ -24,8 +24,10 @@ package pacioli.types.ast;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.symboltable.info.Info;
+import pacioli.symboltable.info.TypeInfo;
 
 public class TypeIdentifierNode extends AbstractNode implements TypeNode {
 
@@ -69,14 +71,19 @@ public class TypeIdentifierNode extends AbstractNode implements TypeNode {
     private final Kind kind;
 
     // Set during resolving
-    public Info info;
+    public TypeInfo info;
 
     // Hack for syntax highlightihg. See DocumentState.tokenType.
     public boolean partOfKeyNode = false;
 
     public TypeIdentifierNode(Location location, String name) {
+        this(location, name, null);
+    }
+
+    public TypeIdentifierNode(Location location, String name, TypeInfo info) {
         super(location);
         this.name = name;
+        this.info = info;
         this.kind = null;
     }
 
@@ -97,5 +104,9 @@ public class TypeIdentifierNode extends AbstractNode implements TypeNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

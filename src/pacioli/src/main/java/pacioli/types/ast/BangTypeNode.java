@@ -26,24 +26,23 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
 public class BangTypeNode extends AbstractNode implements TypeNode {
 
     private final TypeIdentifierNode indexSet;
-    private final Optional<TypeIdentifierNode> unit;
+    private final TypeIdentifierNode unit; // can be null
 
     public BangTypeNode(Location location, TypeIdentifierNode indexSet) {
-        super(location);
-        this.indexSet = indexSet;
-        this.unit = Optional.empty();
+        this(location, indexSet, null);
     }
 
     public BangTypeNode(Location location, TypeIdentifierNode indexSet, TypeIdentifierNode unit) {
         super(location);
-        assert (!unit.name().contains("!"));
+        assert (unit == null || !unit.name().contains("!"));
         this.indexSet = indexSet;
-        this.unit = Optional.of(unit);
+        this.unit = unit;
     }
 
     public TypeIdentifierNode indexSet() {
@@ -51,7 +50,7 @@ public class BangTypeNode extends AbstractNode implements TypeNode {
     }
 
     public Optional<TypeIdentifierNode> unit() {
-        return unit;
+        return Optional.ofNullable(unit);
     }
 
     public String indexSetName() {
@@ -59,11 +58,16 @@ public class BangTypeNode extends AbstractNode implements TypeNode {
     }
 
     public String unitVecName() {
-        return unit.isPresent() ? unit.get().name() : "";
+        return unit != null ? unit.name() : "";
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

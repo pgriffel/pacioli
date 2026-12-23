@@ -25,11 +25,15 @@ package pacioli.symboltable.info;
 import java.util.List;
 import java.util.Optional;
 
+import pacioli.Pacioli;
 import pacioli.ast.definition.Declaration;
+import pacioli.ast.definition.InstanceDefinition;
+import pacioli.ast.definition.UnitDefinition;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 import pacioli.types.ast.TypeNode;
 import pacioli.types.type.FunctionType;
@@ -40,8 +44,8 @@ public class ValueInfo extends AbstractInfo {
 
     private final boolean isMonomorphic;
     private final boolean isRef;
-    private final ValueDefinition definition;
-    private final Declaration typeDeclaration;
+    private ValueDefinition definition;
+    private Declaration typeDeclaration;
     private final ClassInfo typeClass;
     private final List<String> primitiveArgs;
 
@@ -58,10 +62,10 @@ public class ValueInfo extends AbstractInfo {
             List<String> primitiveArgs) {
         super(info);
         this.isMonomorphic = isMonomorphic;
+        this.isRef = isRef;
         this.definition = definition;
         this.typeClass = typeClass;
         this.typeDeclaration = declaredType;
-        this.isRef = isRef;
         this.primitiveArgs = primitiveArgs;
     }
 
@@ -195,6 +199,34 @@ public class ValueInfo extends AbstractInfo {
 
     public boolean isOverloaded() {
         return this.typeClass != null;
+    }
+
+    @Override
+    public ValueInfo resolve(PacioliTable environment) {
+        return new ValueInfo(
+                this.generalInfo(),
+                this.isMonomorphic,
+                this.isRef,
+                this.definition == null ? null : (ValueDefinition) this.definition.resolveAlt(environment),
+                this.typeClass,
+                this.typeDeclaration,
+                this.primitiveArgs);
+    }
+
+    public void resolve2(PacioliTable environment) {
+        if (this.definition != null) {
+            this.definition = (ValueDefinition) this.definition.resolveAlt(environment);
+        }
+
+        if (this.typeDeclaration != null) {
+            this.typeDeclaration = (Declaration) this.typeDeclaration.resolveAlt(environment);
+        }
+
+        // This would be needed for hover info etc. How is resolving the doc identifier
+        // done? It can be a value or a type!
+        // this.generalInfo().documentation().ifPresent(doc -> {
+        // doc.resolve(env);
+        // });
     }
 
     public static class Builder extends GeneralBuilder<Builder, ValueInfo> {

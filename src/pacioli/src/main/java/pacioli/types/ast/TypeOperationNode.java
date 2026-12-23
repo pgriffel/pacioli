@@ -24,6 +24,7 @@ package pacioli.types.ast;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
 public class TypeOperationNode extends AbstractNode implements TypeNode {
@@ -42,5 +43,11 @@ public class TypeOperationNode extends AbstractNode implements TypeNode {
     @Override
     public void accept(Visitor visitor) {
         // visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        // return visitor.visit(this);
+        throw new RuntimeException("is this called?");
     }
 }

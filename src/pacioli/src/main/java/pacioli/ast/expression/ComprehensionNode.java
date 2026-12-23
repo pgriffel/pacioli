@@ -20,7 +20,7 @@
  * SOFTWARE.
  */
 
-package pacioli.ast.sugar;
+package pacioli.ast.expression;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,14 +29,13 @@ import java.util.Optional;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
-import pacioli.ast.expression.ExpressionNode;
-import pacioli.ast.expression.IdentifierNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.PacioliTable;
 
-public class ComprehensionNode extends AbstractNode implements ExpressionNode, WithScope {
+public final class ComprehensionNode extends AbstractNode implements ExpressionNode, WithScope {
 
     /**
      * The comprehension kind. Corresponds with the '[' ... ']' and '{' ... '}'
@@ -96,6 +95,11 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode, W
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     @Override
@@ -228,6 +232,11 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode, W
             visitor.visit(this);
         }
 
+        @Override
+        public <T> T accept(VisitorAlt<T> visitor) {
+            return visitor.visit(this);
+        }
+
         public String varName() {
             return this.id.name();
         }
@@ -266,6 +275,11 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode, W
         @Override
         public void accept(Visitor visitor) {
             visitor.visit(this);
+        }
+
+        @Override
+        public <T> T accept(VisitorAlt<T> visitor) {
+            return visitor.visit(this);
         }
     }
 
@@ -307,6 +321,11 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode, W
 
         public void accept(Visitor visitor) {
             visitor.visit(this);
+        }
+
+        @Override
+        public <T> T accept(VisitorAlt<T> visitor) {
+            return visitor.visit(this);
         }
 
         public List<String> varNames() {
@@ -365,6 +384,11 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode, W
             visitor.visit(this);
         }
 
+        @Override
+        public <T> T accept(VisitorAlt<T> visitor) {
+            return visitor.visit(this);
+        }
+
         public String varName() {
             return this.id.name();
         }
@@ -409,6 +433,11 @@ public class ComprehensionNode extends AbstractNode implements ExpressionNode, W
 
         public void accept(Visitor visitor) {
             visitor.visit(this);
+        }
+
+        @Override
+        public <T> T accept(VisitorAlt<T> visitor) {
+            return visitor.visit(this);
         }
 
         public List<String> varNames() {

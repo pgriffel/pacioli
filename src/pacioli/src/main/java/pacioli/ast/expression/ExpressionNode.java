@@ -29,10 +29,16 @@ import java.util.Set;
 import pacioli.ast.Node;
 import pacioli.ast.visitors.CollectStatementsVisitor;
 import pacioli.ast.visitors.TypeInference;
+import pacioli.compiler.PacioliBug;
 import pacioli.symboltable.PacioliTable;
 import pacioli.types.Typing;
 
-public interface ExpressionNode extends Node {
+public sealed interface ExpressionNode extends Node
+        permits LetNode, LetBindingNode, ApplicationNode, AssignmentNode, BranchNode, ConstNode, ConversionNode,
+        DataDefinitionNode, DataQueryNode, ForNode, ForTupleNode, IdentifierNode, IdListNode, IfStatementNode, KeyNode,
+        LambdaNode, ListLiteralNode, MatrixLiteralNode, MatrixTypeNode, ProjectionNode, ReturnNode, ReturnVoidNode,
+        SequenceNode, SetLiteralNode, StatementNode, StringNode, TupleAssignmentNode, WhileNode, ComprehensionNode,
+        ExponentNode, LetFunctionBindingNode, LetTupleBindingNode {
 
     default public Typing inferTyping(PacioliTable environment) {
         TypeInference visitor = new TypeInference(environment);
@@ -44,10 +50,16 @@ public interface ExpressionNode extends Node {
         Set<IdentifierNode> names = new HashSet<>();
         for (Node node : this.mutatingStatements()) {
             if (node instanceof AssignmentNode assignment) {
+                if (names.contains(assignment.var)) {
+                    throw new PacioliBug("huh?");
+                }
                 names.add(assignment.var);
             }
             if (node instanceof TupleAssignmentNode assignment) {
                 for (IdentifierNode var : assignment.vars) {
+                    if (names.contains(var)) {
+                        throw new PacioliBug("huh?");
+                    }
                     names.add(var);
                 }
             }

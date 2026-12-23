@@ -40,4 +40,8 @@ public class ImportNode extends AbstractNode {
         visitor.visit(this);
     }
 
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
 }

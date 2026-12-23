@@ -26,6 +26,7 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.compiler.CompilationSettings;
 import pacioli.compiler.Location;
@@ -50,6 +51,11 @@ public class MultiDeclaration extends AbstractNode implements Definition {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     @Override

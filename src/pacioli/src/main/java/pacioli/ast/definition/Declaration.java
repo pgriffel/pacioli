@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.compiler.Location;
 import pacioli.types.ast.TypeNode;
@@ -77,6 +78,11 @@ public class Declaration extends AbstractNode implements Definition {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     public boolean isPrimitive() {

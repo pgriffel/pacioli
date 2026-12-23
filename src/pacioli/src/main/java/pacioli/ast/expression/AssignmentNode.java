@@ -24,9 +24,10 @@ package pacioli.ast.expression;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
-public class AssignmentNode extends AbstractNode implements ExpressionNode {
+public final class AssignmentNode extends AbstractNode implements ExpressionNode {
 
     public final IdentifierNode var;
     public final ExpressionNode value;
@@ -40,6 +41,11 @@ public class AssignmentNode extends AbstractNode implements ExpressionNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     public AssignmentNode transform(ExpressionNode value) {

@@ -20,36 +20,26 @@
  * SOFTWARE.
  */
 
-package pacioli.ast.sugar;
+package pacioli.compiler;
 
-import java.util.List;
+public class PacioliBug extends PacioliException {
 
-import pacioli.ast.AbstractNode;
-import pacioli.ast.Node;
-import pacioli.ast.Visitor;
-import pacioli.ast.expression.ExpressionNode;
-import pacioli.ast.expression.IdentifierNode;
-import pacioli.ast.expression.LetNode;
-import pacioli.compiler.Location;
+    private final Location location;
 
-public class LetTupleBindingNode extends AbstractNode implements ExpressionNode, LetNode.BindingNode {
-
-    public final List<IdentifierNode> vars;
-    public final ExpressionNode value;
-
-    public LetTupleBindingNode(Location location, List<IdentifierNode> vars, ExpressionNode value) {
-        super(location);
-        this.vars = vars;
-        this.value = value;
+    public PacioliBug(String format, Object... args) {
+        this(null, format, args);
     }
 
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
+    public PacioliBug(Location location, String format, Object... args) {
+        super(location, format, args);
+        this.location = location;
     }
 
-    public LetTupleBindingNode transform(ExpressionNode value) {
-        return new LetTupleBindingNode(location(), vars, value);
+    public Location location() {
+        return location;
     }
 
+    public String messageWithLocation() {
+        return "Compiler bug:\n\n" + super.messageWithLocation();
+    }
 }

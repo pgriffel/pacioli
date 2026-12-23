@@ -26,9 +26,10 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
-public class ApplicationNode extends AbstractNode implements ExpressionNode {
+public final class ApplicationNode extends AbstractNode implements ExpressionNode {
 
     public final ExpressionNode function;
     public final List<ExpressionNode> arguments;
@@ -45,6 +46,11 @@ public class ApplicationNode extends AbstractNode implements ExpressionNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     public ApplicationNode transforms(ExpressionNode fun, List<ExpressionNode> args) {

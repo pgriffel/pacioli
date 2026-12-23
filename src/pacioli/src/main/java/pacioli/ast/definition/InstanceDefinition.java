@@ -27,6 +27,7 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
@@ -71,6 +72,11 @@ public class InstanceDefinition extends AbstractNode implements Definition {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     @Override

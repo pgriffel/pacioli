@@ -25,6 +25,7 @@ package pacioli.types.ast;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.unit.NumberUnitNode;
 import pacioli.compiler.Location;
 
@@ -45,12 +46,17 @@ public class TypePowerNode extends AbstractNode implements TypeNode {
         this.power = new NumberTypeNode(power.location(), power.pretty());
     }
 
-    public Node transform(TypeNode base) {
+    public TypePowerNode transform(TypeNode base) {
         return new TypePowerNode(location(), base, power);
     }
 
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 }

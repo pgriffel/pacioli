@@ -39,10 +39,12 @@ import pacioli.ast.definition.ValueEquation;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.BranchNode;
+import pacioli.ast.expression.ComprehensionNode;
 import pacioli.ast.expression.ConstNode;
 import pacioli.ast.expression.ConversionNode;
 import pacioli.ast.expression.DataDefinitionNode;
 import pacioli.ast.expression.DataQueryNode;
+import pacioli.ast.expression.ExponentNode;
 import pacioli.ast.expression.ForNode;
 import pacioli.ast.expression.ForTupleNode;
 import pacioli.ast.expression.IdListNode;
@@ -51,12 +53,15 @@ import pacioli.ast.expression.IfStatementNode;
 import pacioli.ast.expression.KeyNode;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.ast.expression.LetBindingNode;
+import pacioli.ast.expression.LetFunctionBindingNode;
 import pacioli.ast.expression.LetNode;
+import pacioli.ast.expression.LetTupleBindingNode;
 import pacioli.ast.expression.ListLiteralNode;
 import pacioli.ast.expression.SetLiteralNode;
 import pacioli.ast.expression.MatrixLiteralNode;
 import pacioli.ast.expression.MatrixTypeNode;
 import pacioli.ast.expression.ProjectionNode;
+import pacioli.ast.expression.RecordDefinition;
 import pacioli.ast.expression.ReturnNode;
 import pacioli.ast.expression.ReturnVoidNode;
 import pacioli.ast.expression.SequenceNode;
@@ -64,16 +69,11 @@ import pacioli.ast.expression.StatementNode;
 import pacioli.ast.expression.StringNode;
 import pacioli.ast.expression.TupleAssignmentNode;
 import pacioli.ast.expression.WhileNode;
-import pacioli.ast.sugar.ComprehensionNode;
-import pacioli.ast.sugar.ComprehensionNode.AssignmentClause;
-import pacioli.ast.sugar.ComprehensionNode.FilterClause;
-import pacioli.ast.sugar.ComprehensionNode.GeneratorClause;
-import pacioli.ast.sugar.ComprehensionNode.TupleAssignmentClause;
-import pacioli.ast.sugar.ComprehensionNode.TupleGeneratorClause;
-import pacioli.ast.sugar.ExponentNode;
-import pacioli.ast.sugar.LetFunctionBindingNode;
-import pacioli.ast.sugar.LetTupleBindingNode;
-import pacioli.ast.sugar.RecordDefinition;
+import pacioli.ast.expression.ComprehensionNode.AssignmentClause;
+import pacioli.ast.expression.ComprehensionNode.FilterClause;
+import pacioli.ast.expression.ComprehensionNode.GeneratorClause;
+import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
+import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
 import pacioli.ast.unit.NumberUnitNode;
 import pacioli.ast.unit.UnitIdentifierNode;
 import pacioli.ast.unit.UnitOperationNode;
@@ -207,13 +207,13 @@ public interface Visitor {
 
     void visit(ClassDefinition node);
 
-    void accept(ValueEquation node);
+    void visit(ValueEquation node);
 
     void visit(InstanceDefinition node);
 
-    void accept(TypeAssertion node);
+    void visit(TypeAssertion node);
 
-    void accept(QuantNode node);
+    void visit(QuantNode node);
 
     void visit(TypePredicateNode node);
 

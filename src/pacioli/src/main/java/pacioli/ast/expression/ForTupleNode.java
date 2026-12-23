@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
 import pacioli.ast.expression.ForNode.Kind;
 import pacioli.ast.visitors.TypeInferenceCommitVisitor;
@@ -40,11 +41,11 @@ import pacioli.types.Typing;
 /**
  * See ForNode
  */
-public class ForTupleNode extends AbstractNode implements ExpressionNode, WithScope {
+public final class ForTupleNode extends AbstractNode implements ExpressionNode, WithScope {
 
     public final List<IdentifierNode> vars;
     public final ExpressionNode items;
-    public final ExpressionNode body;
+    public final SequenceNode body;
     public final Kind kind;
 
     private PacioliTable table;
@@ -54,7 +55,7 @@ public class ForTupleNode extends AbstractNode implements ExpressionNode, WithSc
             ForNode.Kind kind,
             List<IdentifierNode> vars,
             ExpressionNode items,
-            ExpressionNode body) {
+            SequenceNode body) {
         this(location, kind, vars, items, body, null);
     }
 
@@ -63,7 +64,7 @@ public class ForTupleNode extends AbstractNode implements ExpressionNode, WithSc
             ForNode.Kind kind,
             List<IdentifierNode> vars,
             ExpressionNode items,
-            ExpressionNode body,
+            SequenceNode body,
             PacioliTable table) {
         super(location);
         this.kind = kind;
@@ -79,6 +80,11 @@ public class ForTupleNode extends AbstractNode implements ExpressionNode, WithSc
     }
 
     @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
+    }
+
+    @Override
     public void setTable(PacioliTable table) {
         this.table = table;
     }
@@ -88,7 +94,7 @@ public class ForTupleNode extends AbstractNode implements ExpressionNode, WithSc
         return Optional.of(this.table);
     }
 
-    public ForTupleNode transform(List<IdentifierNode> vars, ExpressionNode items, ExpressionNode body) {
+    public ForTupleNode transform(List<IdentifierNode> vars, ExpressionNode items, SequenceNode body) {
         return new ForTupleNode(location(), this.kind, vars, items, body, this.table);
     }
 

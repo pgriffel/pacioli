@@ -26,12 +26,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import pacioli.ast.definition.IndexSetDefinition;
 import pacioli.ast.definition.InstanceDefinition;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.LambdaNode;
+import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
 import pacioli.types.ast.QuantNode;
 import pacioli.types.ast.TypePredicateNode;
@@ -41,12 +43,19 @@ import pacioli.types.ast.TypePredicateNode;
  */
 public final class InstanceInfo extends AbstractInfo {
 
-    private final InstanceDefinition definition;
+    private InstanceDefinition definition;
 
     public InstanceInfo(
             InstanceDefinition definition,
             String uniqueSuffix) {
-        super(new GeneralInfo(definition.name() + uniqueSuffix, true, true, definition.location()));
+        // super(new GeneralInfo(definition.name() + uniqueSuffix, true, true,
+        // definition.location()));
+        // this.definition = definition;
+        this(new GeneralInfo(definition.name() + uniqueSuffix, true, true, definition.location()), definition);
+    }
+
+    public InstanceInfo(GeneralInfo generalInfo, InstanceDefinition definition) {
+        super(generalInfo);
         this.definition = definition;
     }
 
@@ -64,6 +73,14 @@ public final class InstanceInfo extends AbstractInfo {
     @Override
     public Optional<InstanceDefinition> definition() {
         return Optional.of(definition);
+    }
+
+    public InstanceInfo resolve(PacioliTable environment) {
+        return new InstanceInfo(this.generalInfo(), (InstanceDefinition) this.definition.resolveAlt(environment));
+    }
+
+    public void resolve2(PacioliTable environment) {
+        this.definition = (InstanceDefinition) this.definition.resolveAlt(environment);
     }
 
     public ValueInfo generateDefinition(String classConstructor) {

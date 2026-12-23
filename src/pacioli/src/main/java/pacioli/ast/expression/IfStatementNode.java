@@ -28,9 +28,10 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
+import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
-public class IfStatementNode extends AbstractNode implements ExpressionNode {
+public final class IfStatementNode extends AbstractNode implements ExpressionNode {
 
     public record Case(ExpressionNode condition, SequenceNode body) {
     }
@@ -77,6 +78,11 @@ public class IfStatementNode extends AbstractNode implements ExpressionNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     /**

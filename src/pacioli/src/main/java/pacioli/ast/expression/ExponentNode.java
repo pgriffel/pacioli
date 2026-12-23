@@ -20,7 +20,7 @@
  * SOFTWARE.
  */
 
-package pacioli.ast.sugar;
+package pacioli.ast.expression;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,15 +28,11 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.expression.ApplicationNode;
-import pacioli.ast.expression.ExpressionNode;
-import pacioli.ast.expression.IdentifierNode;
-import pacioli.ast.expression.LetBindingNode;
-import pacioli.ast.expression.LetNode;
+import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.LetNode.BindingNode;
 import pacioli.compiler.Location;
 
-public class ExponentNode extends AbstractNode implements ExpressionNode {
+public final class ExponentNode extends AbstractNode implements ExpressionNode {
 
     public final String op;
     public final ExpressionNode base;
@@ -52,6 +48,11 @@ public class ExponentNode extends AbstractNode implements ExpressionNode {
     @Override
     public void accept(Visitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public <T> T accept(VisitorAlt<T> visitor) {
+        return visitor.visit(this);
     }
 
     public ExponentNode transform(ExpressionNode transformedBase) {

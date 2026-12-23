@@ -33,6 +33,7 @@ import pacioli.ast.IdentityVisitor;
 import pacioli.ast.definition.AliasDefinition;
 import pacioli.ast.definition.Definition;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliBug;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.ClassInfo;
 import pacioli.symboltable.info.IndexSetInfo;
@@ -227,7 +228,10 @@ public class TypeEvaluator extends IdentityVisitor {
 
         // Find identifier info. The node must have been resolved.
         Info info = node.info;
-        assert (info != null);
+
+        if (info == null) {
+            throw new PacioliBug(node.location(), "Type identifier %s is not resolved", node.name());
+        }
 
         Optional<? extends Definition> definition = info.definition();
 
