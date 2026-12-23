@@ -75,12 +75,9 @@ public final class InstanceInfo extends AbstractInfo {
         return Optional.of(definition);
     }
 
-    public InstanceInfo resolve(PacioliTable environment) {
-        return new InstanceInfo(this.generalInfo(), (InstanceDefinition) this.definition.resolveAlt(environment));
-    }
-
-    public void resolve2(PacioliTable environment) {
-        this.definition = (InstanceDefinition) this.definition.resolveAlt(environment);
+    @Override
+    public void resolveDefinition(PacioliTable environment) {
+        this.definition = (InstanceDefinition) this.definition.resolve(environment);
     }
 
     public ValueInfo generateDefinition(String classConstructor) {

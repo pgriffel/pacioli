@@ -84,7 +84,7 @@ public class LiftStatements extends IdentityTransformation {
         // Pacioli.logln("RESOLVING IN LIFTS:\n%s", rec.pretty());
 
         // TODO:
-        rec.resolve(this.environment);
+        // rec.resolve(this.environment);
 
         // // Determine the used local ids
         // Set<SymbolInfo> uses = new HashSet<SymbolInfo>();

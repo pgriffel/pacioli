@@ -202,24 +202,13 @@ public class ValueInfo extends AbstractInfo {
     }
 
     @Override
-    public ValueInfo resolve(PacioliTable environment) {
-        return new ValueInfo(
-                this.generalInfo(),
-                this.isMonomorphic,
-                this.isRef,
-                this.definition == null ? null : (ValueDefinition) this.definition.resolveAlt(environment),
-                this.typeClass,
-                this.typeDeclaration,
-                this.primitiveArgs);
-    }
-
-    public void resolve2(PacioliTable environment) {
+    public void resolveDefinition(PacioliTable environment) {
         if (this.definition != null) {
-            this.definition = (ValueDefinition) this.definition.resolveAlt(environment);
+            this.definition = (ValueDefinition) this.definition.resolve(environment);
         }
 
         if (this.typeDeclaration != null) {
-            this.typeDeclaration = (Declaration) this.typeDeclaration.resolveAlt(environment);
+            this.typeDeclaration = (Declaration) this.typeDeclaration.resolve(environment);
         }
 
         // This would be needed for hover info etc. How is resolving the doc identifier

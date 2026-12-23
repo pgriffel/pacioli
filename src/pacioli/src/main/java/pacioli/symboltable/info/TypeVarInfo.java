@@ -61,11 +61,7 @@ public final class TypeVarInfo extends AbstractInfo implements TypeInfo {
     }
 
     @Override
-    public TypeVarInfo resolve(PacioliTable environment) {
-        return this;
-    }
-
-    public void resolve2(PacioliTable environment) {
+    public void resolveDefinition(PacioliTable environment) {
     }
 
 }

@@ -25,7 +25,6 @@ package pacioli.symboltable.info;
 import java.util.Optional;
 
 import pacioli.ast.definition.IndexSetDefinition;
-import pacioli.ast.visitors.ResolveVisitor;
 import pacioli.compiler.Location;
 import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
@@ -59,12 +58,9 @@ public final class IndexSetInfo extends AbstractInfo implements TypeInfo {
         return String.format("index_%s_%s", generalInfo().module(), name());
     }
 
-    public IndexSetInfo resolve(PacioliTable environment) {
-        return new IndexSetInfo(this.generalInfo(), (IndexSetDefinition) this.definition.resolveAlt(environment));
-    }
-
-    public void resolve2(PacioliTable environment) {
-        this.definition = (IndexSetDefinition) this.definition.resolveAlt(environment);
+    @Override
+    public void resolveDefinition(PacioliTable environment) {
+        this.definition = (IndexSetDefinition) this.definition.resolve(environment);
     }
 
     public static class Builder extends GeneralBuilder<Builder, IndexSetInfo> {

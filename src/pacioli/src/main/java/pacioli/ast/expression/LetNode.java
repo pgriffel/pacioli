@@ -96,7 +96,7 @@ public final class LetNode extends AbstractNode implements ExpressionNode, WithS
             // Get a apply identifier. Resolve it if a table is available.
             var apply = new IdentifierNode("apply", tupleBinding.location().collapse());
             if (this.table != null) {
-                apply.resolve(this.table);
+                apply = (IdentifierNode) apply.resolve(this.table);
             }
 
             // return an application of the created lambda to the binding's value

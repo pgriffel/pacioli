@@ -27,11 +27,12 @@ import pacioli.ast.Visitor;
 import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.compiler.Location;
+import pacioli.symboltable.PacioliTable;
 import pacioli.types.type.TypeObject;
 
 public class Toplevel extends AbstractNode implements Definition {
 
-    public final ExpressionNode body;
+    public ExpressionNode body;
 
     // Set during type inference
     public TypeObject type;
@@ -54,5 +55,9 @@ public class Toplevel extends AbstractNode implements Definition {
     @Override
     public <T> T accept(VisitorAlt<T> visitor) {
         return visitor.visit(this);
+    }
+
+    public void resolveDefinition(PacioliTable environment) {
+        this.body = (ExpressionNode) this.body.resolve(environment);
     }
 }

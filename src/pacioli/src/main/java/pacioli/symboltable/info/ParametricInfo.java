@@ -65,15 +65,9 @@ public final class ParametricInfo extends AbstractInfo implements TypeInfo {
     }
 
     @Override
-    public ParametricInfo resolve(PacioliTable environment) {
-        return new ParametricInfo(
-                this.generalInfo(),
-                this.definition == null ? null : (TypeDefinition) this.definition.resolveAlt(environment));
-    }
-
-    public void resolve2(PacioliTable environment) {
+    public void resolveDefinition(PacioliTable environment) {
         if (this.definition != null) {
-            this.definition = (TypeDefinition) this.definition.resolveAlt(environment);
+            this.definition = (TypeDefinition) this.definition.resolve(environment);
         }
     }
 

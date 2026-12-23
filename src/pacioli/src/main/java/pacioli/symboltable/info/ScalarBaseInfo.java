@@ -72,15 +72,8 @@ public final class ScalarBaseInfo extends UnitInfo {
     }
 
     @Override
-    public ScalarBaseInfo resolve(PacioliTable environment) {
-        return new ScalarBaseInfo(
-                this.generalInfo(),
-                this.symbol,
-                this.definition == null ? null : (UnitDefinition) this.definition.resolveAlt(environment));
-    }
-
-    public void resolve2(PacioliTable environment) {
-        this.definition = (UnitDefinition) this.definition.resolveAlt(environment);
+    public void resolveDefinition(PacioliTable environment) {
+        this.definition = (UnitDefinition) this.definition.resolve(environment);
     }
 
     public static class Builder extends GeneralBuilder<Builder, ScalarBaseInfo> {

@@ -27,10 +27,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-
-import org.apache.commons.io.file.Counters.PathCounters;
 
 import pacioli.Pacioli;
 import pacioli.ast.ExportNode;
@@ -47,7 +44,6 @@ import pacioli.ast.definition.TypeDefinition;
 import pacioli.ast.definition.UnitDefinition;
 import pacioli.ast.definition.UnitVectorDefinition;
 import pacioli.ast.definition.ValueDefinition;
-import pacioli.ast.definition.ValueEquation;
 import pacioli.ast.expression.ConversionNode;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
@@ -66,14 +62,12 @@ import pacioli.symboltable.info.ParametricInfo;
 import pacioli.symboltable.info.ScalarBaseInfo;
 import pacioli.symboltable.info.Info;
 import pacioli.symboltable.info.TypeInfo;
-import pacioli.symboltable.info.UnitInfo;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.symboltable.info.VectorBaseInfo;
 import pacioli.types.Substitution;
 import pacioli.types.Typing;
 import pacioli.types.ast.QuantNode;
 import pacioli.types.ast.SchemaNode;
-import pacioli.types.ast.TypeNode;
 import pacioli.types.type.Schema;
 import pacioli.types.type.TypeObject;
 
@@ -154,7 +148,6 @@ public class Program {
         programTable.setParent(environment);
 
         resolveLocalDefinitions(programTable);
-        // resolve(programTable);
 
         // Was for MATLAB
         // liftStatements(infos, environment);
@@ -450,245 +443,36 @@ public class Program {
      * @param environment
      * @throws Exception
      */
-    static private void resolve(PacioliTable prog) throws Exception {
-
-        Pacioli.trace("Resolving module '%s'", prog.file().module());
-
-        List<TypeInfo> localTypeInfos = prog.types().allInfos(info -> info.isFromFile(prog.file()));
-
-        for (TypeInfo info : localTypeInfos) {
-            if (info instanceof IndexSetInfo) {
-                info.definition().ifPresent(def -> {
-                    if (Pacioli.Options.showResolvingDetails) {
-                        Pacioli.log("Resolving index set %s", info.globalName());
-                    }
-
-                    def.resolve(prog);
-                });
-            }
-        }
-
-        for (TypeInfo info : localTypeInfos) {
-            if (info instanceof UnitInfo) {
-                info.definition().ifPresent(def -> {
-                    if (Pacioli.Options.showResolvingDetails) {
-                        Pacioli.log("Resolving unit %s", info.globalName());
-                    }
-
-                    def.resolve(prog);
-                });
-            }
-        }
-
-        for (TypeInfo info : localTypeInfos) {
-            if (info instanceof ClassInfo classInfo) {
-                if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving class %s", info.globalName());
-                }
-
-                // Resolve the class definition itself
-                info.definition().get().resolve(prog);
-
-                // Resolve all class instances
-                for (InstanceInfo instanceInfo : classInfo.instances()) {
-                    for (ValueEquation member : instanceInfo.definition().get().members) {
-                        member.body.resolve(prog);
-                    }
-                }
-            }
-        }
-
-        for (TypeInfo info : localTypeInfos) {
-            if (info instanceof ParametricInfo) {
-                info.definition().ifPresent(def -> {
-                    if (Pacioli.Options.showResolvingDetails) {
-                        Pacioli.log("Resolving type %s", info.globalName());
-                    }
-
-                    def.resolve(prog);
-                });
-            }
-
-            // This would be needed for hover info etc. How is resolving the doc identifier
-            // done? It can be a value or a type!
-            // nfo.generalInfo().documentation().ifPresent(doc -> {
-            // doc.resolve(prog);
-            // });
-        }
-
-        for (ValueInfo info : prog.values().allInfos(info -> info.isFromFile(prog.file()))) {
-            info.definition().ifPresent(def -> {
-                if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving value or function %s", info.globalName());
-                }
-
-                def.resolve(prog);
-            });
-
-            info.declaration().ifPresent(decl -> {
-                if (Pacioli.Options.showResolvingDetails) {
-                    Pacioli.log("Resolving declaration %s", info.globalName());
-                }
-
-                decl.resolve(prog);
-            });
-
-            // This would be needed for hover info etc. How is resolving the doc identifier
-            // done? It can be a value or a type!
-            // nfo.generalInfo().documentation().ifPresent(doc -> {
-            // doc.resolve(prog);
-            // });
-        }
-
-        for (Toplevel toplevel : prog.toplevels()) {
-            if (Pacioli.Options.showResolvingDetails) {
-                Pacioli.log("Resolving toplevel %s", toplevel.name());
-            }
-
-            toplevel.resolve(prog);
-        }
-    }
-
-    /**
-     * Sets the info field on relevant AST nodes.
-     * 
-     * This operations modifies the AST.
-     * 
-     * @param environment
-     * @throws Exception
-     */
     static private void resolveLocalDefinitions(PacioliTable env) throws Exception {
 
         Pacioli.trace("Resolving module '%s'", env.file().module());
 
-        // PacioliTable table = PacioliTable.empty(env.file());
-
         List<TypeInfo> localTypeInfos = env.types().allInfos(info -> info.isFromFile(env.file()));
 
-        // List<TypeInfo> resolvedTypeInfos = env
-        // .types()
-        // .allInfos(info -> info.isFromFile(env.file()))
-        // .stream()
-        // .map(info -> info.isFromFile(env.file()) ? (TypeInfo) info.resolve(env) :
-        // info)
-        // .toList();
-
-        // List<ValueInfo> resolvedValueInfos = env
-        // .values()
-        // .allInfos(info -> info.isFromFile(env.file()))
-        // .stream()
-        // .map(info -> info.isFromFile(env.file()) ? (ValueInfo) info.resolve(env) :
-        // info)
-        // .toList();
-
-        // List<Toplevel> resolvedToplevels = env
-        // .toplevels()
-        // .stream()
-        // .map(toplevel -> (Toplevel) toplevel.resolveAlt(env))
-        // .toList();
-
-        // return new PacioliTable(env.file(), resolvedValueInfos, resolvedTypeInfos,
-        // resolvedToplevels);
-
         for (TypeInfo info : localTypeInfos) {
-            info.resolve2(env);
-        }
-
-        // for (TypeInfo info : localTypeInfos) {
-        // if (info instanceof IndexSetInfo) {
-        // info.definition().ifPresent(def -> {
-        // if (Pacioli.Options.showResolvingDetails) {
-        // Pacioli.log("Resolving index set %s", info.globalName());
-        // }
-
-        // def.resolveAlt(env);
-        // });
-        // }
-        // }
-
-        // for (TypeInfo info : localTypeInfos) {
-        // if (info instanceof UnitInfo) {
-        // info.definition().ifPresent(def -> {
-        // if (Pacioli.Options.showResolvingDetails) {
-        // Pacioli.log("Resolving unit %s", info.globalName());
-        // }
-
-        // def.resolve(env);
-        // });
-        // }
-        // }
-
-        // for (TypeInfo info : localTypeInfos) {
-        // if (info instanceof ClassInfo classInfo) {
-        // if (Pacioli.Options.showResolvingDetails) {
-        // Pacioli.log("Resolving class %s", info.globalName());
-        // }
-
-        // // Resolve the class definition itself
-        // info.definition().get().resolve(env);
-
-        // // Resolve all class instances
-        // for (InstanceInfo instanceInfo : classInfo.instances()) {
-        // for (ValueEquation member : instanceInfo.definition().get().members) {
-        // member.body.resolve(env);
-        // }
-        // }
-        // }
-        // }
-
-        // for (TypeInfo info : localTypeInfos) {
-        // if (info instanceof ParametricInfo) {
-        // info.definition().ifPresent(def -> {
-        // if (Pacioli.Options.showResolvingDetails) {
-        // Pacioli.log("Resolving type %s", info.globalName());
-        // }
-
-        // def.resolve(env);
-        // });
-        // }
-
-        // // This would be needed for hover info etc. How is resolving the doc
-        // identifier
-        // // done? It can be a value or a type!
-        // // nfo.generalInfo().documentation().ifPresent(doc -> {
-        // // doc.resolve(prog);
-        // // });
-        // }
-
-        for (ValueInfo info : env.values().allInfos(info -> info.isFromFile(env.file()))) {
-            info.resolve2(env);
-            // info.definition().ifPresent(def -> {
-            // if (Pacioli.Options.showResolvingDetails) {
-            // Pacioli.log("Resolving value or function %s", info.globalName());
-            // }
-
-            // def.resolve(env);
-            // });
-
-            // info.declaration().ifPresent(decl -> {
-            // if (Pacioli.Options.showResolvingDetails) {
-            // Pacioli.log("Resolving declaration %s", info.globalName());
-            // }
-
-            // decl.resolve(env);
-            // });
-
-            // This would be needed for hover info etc. How is resolving the doc identifier
-            // done? It can be a value or a type!
-            // nfo.generalInfo().documentation().ifPresent(doc -> {
-            // doc.resolve(prog);
-            // });
-        }
-
-        for (Toplevel toplevel : env.toplevels()) {
             if (Pacioli.Options.showResolvingDetails) {
-                Pacioli.log("Resolving toplevel %s", toplevel.name());
+                Pacioli.log("Resolving toplevel %s", info.name());
             }
 
-            toplevel.resolve(env);
+            info.resolveDefinition(env);
         }
 
-        // return table;
+        for (ValueInfo info : env.values().allInfos(info -> info.isFromFile(env.file()))) {
+            if (Pacioli.Options.showResolvingDetails) {
+                Pacioli.log("Resolving toplevel %s", info.name());
+            }
+
+            info.resolveDefinition(env);
+        }
+
+        int i = 0;
+        for (Toplevel toplevel : env.toplevels()) {
+            if (Pacioli.Options.showResolvingDetails) {
+                Pacioli.log("Resolving toplevel %s", i++);
+            }
+
+            toplevel.resolveDefinition(env);
+        }
     }
 
     // -------------------------------------------------------------------------

@@ -190,7 +190,7 @@ public class LoweringVisitor extends IdentityTransformation {
                 loc);
 
         // Resolve the created code and infer types. See Program.java.
-        lowered.resolve(node.pacioliTable());
+        lowered = (ApplicationNode) lowered.resolve(node.pacioliTable());
         Typing typing = lowered.inferTyping(node.pacioliTable());
         Substitution inferenceSolution = typing.solveSubstitution(false);
         lowered.accept(new TypeInferenceCommitVisitor(inferenceSolution));

@@ -58,12 +58,9 @@ public final class AliasInfo extends UnitInfo {
         return Optional.ofNullable(definition);
     }
 
-    public AliasInfo resolve(PacioliTable environment) {
-        return new AliasInfo(this.generalInfo(), (AliasDefinition) this.definition.resolveAlt(environment));
-    }
-
-    public void resolve2(PacioliTable environment) {
-        this.definition = (AliasDefinition) this.definition.resolveAlt(environment);
+    @Override
+    public void resolveDefinition(PacioliTable environment) {
+        this.definition = (AliasDefinition) this.definition.resolve(environment);
     }
 
     public static class Builder extends GeneralBuilder<Builder, AliasInfo> {

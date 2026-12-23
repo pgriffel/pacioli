@@ -42,7 +42,6 @@ import pacioli.ast.visitors.MatlabGenerator;
 import pacioli.ast.visitors.PrintVisitor;
 import pacioli.ast.visitors.ReferencesVisitor;
 import pacioli.ast.visitors.ResolveVisitor;
-import pacioli.ast.visitors.ResolveVisitorAlt;
 import pacioli.ast.visitors.RewriteOverloads;
 import pacioli.ast.visitors.UsesVisitor;
 import pacioli.compiler.ReferencesTable;
@@ -119,12 +118,8 @@ public interface Node extends Printable {
      * @param pacioliTable A table with the available identifiers to match each
      *                     identifiers againts
      */
-    default public void resolve(PacioliTable environment) {
-        accept(new ResolveVisitor(environment));
-    }
-
-    default public Node resolveAlt(PacioliTable environment) {
-        return accept(new ResolveVisitorAlt(environment));
+    default public Node resolve(PacioliTable environment) {
+        return accept(new ResolveVisitor(environment));
     }
 
     /**

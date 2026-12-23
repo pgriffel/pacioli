@@ -50,7 +50,5 @@ public interface Info {
 
     boolean isFromFile(PacioliFile file);
 
-    Info resolve(PacioliTable environment);
-
-    void resolve2(PacioliTable environment);
+    void resolveDefinition(PacioliTable environment);
 }

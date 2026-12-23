@@ -30,76 +30,26 @@ import java.util.Stack;
 
 import com.github.pgriffel.mvm_api.values.matrix.IndexSet;
 import com.github.pgriffel.mvm_api.values.matrix.MatrixDimension;
-import pacioli.ast.IdentityVisitor;
+
+import pacioli.ast.Transformation;
 import pacioli.ast.Node;
-import pacioli.ast.definition.AliasDefinition;
-import pacioli.ast.definition.ClassDefinition;
-import pacioli.ast.definition.Declaration;
-import pacioli.ast.definition.IndexSetDefinition;
-import pacioli.ast.definition.InstanceDefinition;
-import pacioli.ast.definition.Toplevel;
-import pacioli.ast.definition.TypeDefinition;
-import pacioli.ast.definition.UnitDefinition;
-import pacioli.ast.definition.UnitVectorDefinition;
-import pacioli.ast.definition.UnitVectorDefinition.UnitDecl;
-import pacioli.ast.definition.ValueDefinition;
-import pacioli.ast.expression.ApplicationNode;
-import pacioli.ast.expression.AssignmentNode;
-import pacioli.ast.expression.ComprehensionNode;
-import pacioli.ast.expression.ConversionNode;
-import pacioli.ast.expression.DataDefinitionNode;
-import pacioli.ast.expression.DataQueryNode;
-import pacioli.ast.expression.ExponentNode;
-import pacioli.ast.expression.ExpressionNode;
-import pacioli.ast.expression.ForNode;
-import pacioli.ast.expression.ForTupleNode;
-import pacioli.ast.expression.IdentifierNode;
-import pacioli.ast.expression.KeyNode;
-import pacioli.ast.expression.LambdaNode;
-import pacioli.ast.expression.LetBindingNode;
-import pacioli.ast.expression.LetFunctionBindingNode;
-import pacioli.ast.expression.LetNode;
-import pacioli.ast.expression.LetTupleBindingNode;
-import pacioli.ast.expression.MatrixLiteralNode;
-import pacioli.ast.expression.MatrixTypeNode;
-import pacioli.ast.expression.RecordDefinition;
-import pacioli.ast.expression.ReturnNode;
-import pacioli.ast.expression.ReturnVoidNode;
-import pacioli.ast.expression.StatementNode;
-import pacioli.ast.expression.TupleAssignmentNode;
-import pacioli.ast.expression.ComprehensionNode.AssignmentClause;
-import pacioli.ast.expression.ComprehensionNode.FilterClause;
-import pacioli.ast.expression.ComprehensionNode.GeneratorClause;
-import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
-import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
-import pacioli.ast.unit.UnitIdentifierNode;
+import pacioli.ast.definition.*;
+import pacioli.ast.expression.*;
+import pacioli.ast.unit.*;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliBug;
 import pacioli.compiler.PacioliException;
 import pacioli.compiler.PacioliFile;
 import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.SymbolTable;
-import pacioli.symboltable.info.IndexSetInfo;
-import pacioli.symboltable.info.ParametricInfo;
-import pacioli.symboltable.info.ScalarBaseInfo;
-import pacioli.symboltable.info.Info;
-import pacioli.symboltable.info.TypeInfo;
-import pacioli.symboltable.info.TypeVarInfo;
-import pacioli.symboltable.info.UnitInfo;
-import pacioli.symboltable.info.ValueInfo;
-import pacioli.symboltable.info.VectorBaseInfo;
-import pacioli.symboltable.info.ValueInfo.Builder;
+import pacioli.symboltable.info.*;
 import pacioli.types.TypeContext;
-import pacioli.types.ast.BangTypeNode;
-import pacioli.types.ast.QuantNode;
-import pacioli.types.ast.SchemaNode;
-import pacioli.types.ast.TypeApplicationNode;
-import pacioli.types.ast.TypeIdentifierNode;
-import pacioli.types.ast.TypeNode;
+import pacioli.types.ast.*;
 import pacioli.types.type.TypeIdentifier;
 import pacioli.types.type.matrix.IndexType;
 import pacioli.types.type.matrix.MatrixType;
 
-public class ResolveVisitor extends IdentityVisitor {
+public class ResolveVisitor extends Transformation {
 
     private Deque<SymbolTable<TypeInfo>> typeTables = new ArrayDeque<>();
     private Deque<SymbolTable<ValueInfo>> valueTables = new ArrayDeque<>();
@@ -123,111 +73,58 @@ public class ResolveVisitor extends IdentityVisitor {
     // -------------------------------------------------------------------------
 
     @Override
-    public void visit(AliasDefinition node) {
-        node.id.accept(this);
-        node.unit.accept(this);
+    public Toplevel visit(Toplevel node) {
+        return new Toplevel(node.location(), (ExpressionNode) node.body.accept(this));
     }
 
     @Override
-    public void visit(Declaration node) {
-        node.id.accept(this);
-        node.typeNode.accept(this);
-    }
+    public TypeDefinition visit(TypeDefinition node) {
+        typeTables.push(createSymbolTable(node.createContext(), node.location()));
 
-    @Override
-    public void visit(IndexSetDefinition node) {
-        node.id.accept(this);
+        var resolved = super.visit(node);
 
-        if (node.isDynamic()) {
-            node.body().accept(this);
-        }
-    }
-
-    @Override
-    public void visit(Toplevel node) {
-        node.body.accept(this);
-    }
-
-    @Override
-    public void visit(TypeDefinition node) {
-        pushTypeContext(node.createContext(), node.location());
-
-        for (QuantNode quantNode : node.quantNodes) {
-            quantNode.accept(this);
-        }
-
-        node.lhs.accept(this);
-        node.rhs.accept(this);
         typeTables.pop();
+
+        return resolved;
     }
 
     @Override
-    public void visit(UnitDefinition node) {
-        node.id.accept(this);
-
-        if (node.body.isPresent()) {
-            node.body.get().accept(this);
-        }
-    }
-
-    @Override
-    public void visit(UnitVectorDefinition node) {
-        node.indexSetNode.accept(this);
-
-        // Find the node's name
+    public UnitVectorDefinition visit(UnitVectorDefinition node) {
         String name = node.name();
 
-        // Lookup the name in the symbol table stack and check it's existence
+        // Lookup the name in the symbol table stack, check it's existence and store it
+        // in the new unit node. TODO: is this the proper place? Should the accept
+        // called above do that?
         TypeInfo typeInfo = typeTables.peek().lookup(name);
+
         if (typeInfo == null) {
-            visitorThrow(node.location(), "Type identifier %s unknown", name);
+            throw new PacioliException(node.location(), "Type identifier %s unknown", name);
         }
 
-        node.unitNode.info = typeInfo;
+        var resolved = super.visit(node);
 
-        // node.unitNode.accept(this);
+        resolved.unitNode.info = typeInfo;
 
-        for (UnitDecl entry : node.items) {
-            entry.value.accept(this);
-        }
+        return resolved;
     }
 
     @Override
-    public void visit(ValueDefinition node) {
-        node.id.accept(this);
-        node.body.accept(this);
-    }
-
-    @Override
-    public void visit(ClassDefinition node) {
-        for (String memberName : node.memberNames()) {
-            SchemaNode schemaNode = node.memberSchemaNode(memberName);
-            pushTypeContext(schemaNode.createContext(), node.location());
-            schemaNode.table = typeTables.peek();
-            schemaNode.type.accept(this);
-            typeTables.pop();
-        }
-    }
-
-    @Override
-    public void visit(InstanceDefinition node) {
+    public InstanceDefinition visit(InstanceDefinition node) {
         throw new UnsupportedOperationException(
                 "Resolving class instances is part of type class resolving. This should not be called.");
     }
 
     @Override
-    public void visit(LambdaNode node) {
+    public LambdaNode visit(LambdaNode node) {
 
         // Create the node's symbol table
         SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
-
-        node.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         // Create a symbol info record for each lambda parameter and store it in the
         // table
         for (String arg : node.arguments) {
             // TODO: check that definition is left empty is okay
-            Builder builder = ValueInfo.builder()
+            ValueInfo.Builder builder = ValueInfo.builder()
                     .name(arg)
                     .isGlobal(false)
                     .isMonomorphic(true)
@@ -238,25 +135,26 @@ public class ResolveVisitor extends IdentityVisitor {
 
         // Push the symboltable on the stack and resolve the body
         valueTables.push(table);
-        node.expression.accept(this);
+
+        LambdaNode lambda = super.visit(node);
+
         valueTables.pop();
+
+        lambda.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+
+        return lambda;
     }
 
     @Override
-    public void visit(ForTupleNode node) {
-
-        node.items.accept(this);
-
+    public ForTupleNode visit(ForTupleNode node) {
         // Create the node's symbol table
         var table = new SymbolTable<ValueInfo>(valueTables.peek());
-
-        node.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         // Create a symbol info record for each lambda parameter and store it in the
         // table
         for (IdentifierNode arg : node.vars) {
             // TODO: check that definition is left empty is okay
-            Builder builder = ValueInfo.builder()
+            ValueInfo.Builder builder = ValueInfo.builder()
                     .name(arg.name())
                     .isGlobal(false)
                     .isMonomorphic(true)
@@ -267,25 +165,25 @@ public class ResolveVisitor extends IdentityVisitor {
 
         // Push the symboltable on the stack and resolve the body
         valueTables.push(table);
-        node.body.accept(this);
+        ForTupleNode forNode = super.visit(node);
         valueTables.pop();
+
+        forNode.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+
+        return forNode;
     }
 
     @Override
-    public void visit(ForNode node) {
-
-        node.items.accept(this);
-
+    public ForNode visit(ForNode node) {
         // Create the node's symbol table
-        SymbolTable<ValueInfo> table = valueTables.peek();
-
-        node.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+        // SymbolTable<ValueInfo> table = valueTables.peek();
+        var table = new SymbolTable<ValueInfo>(valueTables.peek());
 
         // Create a symbol info record for each lambda parameter and store it in the
         // table
         String arg = node.var.name();
         // TODO: check that definition is left empty is okay
-        Builder builder = ValueInfo.builder()
+        ValueInfo.Builder builder = ValueInfo.builder()
                 .name(arg)
                 .isGlobal(false)
                 .isMonomorphic(true)
@@ -295,12 +193,16 @@ public class ResolveVisitor extends IdentityVisitor {
 
         // Push the symboltable on the stack and resolve the body
         valueTables.push(table);
-        node.body.accept(this);
+        ForNode forNode = super.visit(node);
         valueTables.pop();
+
+        forNode.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+
+        return forNode;
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public IdentifierNode visit(IdentifierNode node) {
 
         // Lookup the info record
         ValueInfo info = valueTables.peek().lookup(node.name());
@@ -308,24 +210,28 @@ public class ResolveVisitor extends IdentityVisitor {
         // Check that it exists
         if (info == null) {
             if (!node.hasInfo()) {
-                visitorThrow(node.location(), "Identifier '%s' unknown", node.name());
+                throw new PacioliException(node.location(), "Identifier '%s' unknown", node.name());
+            } else {
+                return node;
             }
         } else {
             // Store the record in the identifier
-            node.setInfo(info);
+            // node.setInfo(info);
+            var id = new IdentifierNode(node.name(), node.kind(), node.location());
+            id.setInfo(info);
+            return id;
         }
     }
 
     @Override
-    public void visit(ApplicationNode node) {
-        node.function.accept(this);
+    public ApplicationNode visit(ApplicationNode node) {
 
-        if (node.function instanceof IdentifierNode) {
-            IdentifierNode id = (IdentifierNode) node.function;
-            if (id.info().definition().isPresent()) {
-                ValueDefinition def = (ValueDefinition) id.info().definition().get();
-                if (def.body instanceof LambdaNode) {
-                    LambdaNode lambda = (LambdaNode) def.body;
+        if (node.function instanceof IdentifierNode id) {
+            ValueInfo info = valueTables.peek().lookup(id.name());
+
+            info.definition().ifPresent(def -> {
+
+                if (def.body instanceof LambdaNode lambda) {
                     if (lambda.arguments.size() != node.arguments.size() && !lambda.varArgs) {
                         throw new RuntimeException("Cannot resolve",
                                 new PacioliException(node.location(),
@@ -334,159 +240,118 @@ public class ResolveVisitor extends IdentityVisitor {
                                         lambda.arguments.size()));
                     }
                 }
-            }
+            });
         }
 
-        for (ExpressionNode argument : node.arguments) {
-            argument.accept(this);
-        }
+        return super.visit(node);
     }
 
     @Override
-    public void visit(AssignmentNode node) {
+    public AssignmentNode visit(AssignmentNode node) {
 
         // Find the info. It should have been created in a statement node.
         ValueInfo info = valueTables.peek().lookup(node.var.name());
-        assert (info != null);
+
+        if (info == null) {
+            throw new PacioliBug(node.location(), "Variable '%s' is not resolved", node.var.name());
+        }
+
+        var resolved = super.visit(node);
 
         // Store the info in the variable and resolve the value
-        node.var.setInfo(info);
-        node.value.accept(this);
+        // TODO: this mutates the original var!!!
+        resolved.var.setInfo(info);
+
+        return resolved;
     }
 
     @Override
-    public void visit(KeyNode node) {
-        for (TypeIdentifierNode name : node.indexSets) {
-            TypeInfo symbolInfo = typeTables.peek().lookup(name.name());
+    public MatrixTypeNode visit(MatrixTypeNode node) {
+        var typeNode = (TypeNode) node.typeNode.accept(this);
 
-            if (symbolInfo instanceof IndexSetInfo indexSetInfo) {
-                name.info = indexSetInfo;
-            } else {
-                throw new PacioliException(node.location(), String.format("Index set '%s' unknown", name));
-            }
-        }
+        var resolved = node.transform(typeNode);
+
+        // Evaluate the matrix type and store the matrix type's row and column dimension
+        MatrixType matrixType = (MatrixType) typeNode.evalType();
+
+        resolved.rowDim = compileTimeMatrixDimension(matrixType.rowDimension());
+        resolved.columnDim = compileTimeMatrixDimension(matrixType.columnDimension());
+
+        return resolved;
     }
 
     @Override
-    public void visit(MatrixTypeNode node) {
+    public ConversionNode visit(ConversionNode node) {
+        var typeNode = (TypeNode) node.typeNode.accept(this);
 
-        // Resolve the matrix type
-        node.typeNode.accept(this);
+        var resolved = node.transform(typeNode);
 
-        // // Evaluate the matrix type
-        MatrixType matrixType;
-        try {
-            matrixType = node.evalType();
-        } catch (PacioliException e) {
-            throw new RuntimeException("Type error", e);
-        }
+        // Evaluate the matrix type and store the matrix type's row and column dimension
+        MatrixType matrixType = (MatrixType) typeNode.evalType();
 
-        // Store the matrix type's row and column dimension
-        node.rowDim = compileTimeMatrixDimension(matrixType.rowDimension());
-        node.columnDim = compileTimeMatrixDimension(matrixType.columnDimension());
-        // node.rowDim = matrixType.rowDimension;
-        // node.columnDim = matrixType.columnDimension;
+        resolved.rowDim = compileTimeMatrixDimension(matrixType.rowDimension());
+        resolved.columnDim = compileTimeMatrixDimension(matrixType.columnDimension());
 
         // Check that the dimensions exist
-        // if (node.rowDim == null || node.columnDim == null) {
-        // visitorThrow(node.typeNode.getLocation(), "Expected a closed matrix type");
-        // }
+        if (resolved.rowDim == null || resolved.columnDim == null) {
+            throw new PacioliException(node.typeNode.location(), "Expected a closed matrix type");
+        }
+
+        return resolved;
     }
 
     @Override
-    public void visit(ConversionNode node) {
+    public MatrixLiteralNode visit(MatrixLiteralNode node) {
+        var typeNode = (TypeNode) node.typeNode.accept(this);
 
-        // Resolve the matrix type
-        node.typeNode.accept(this);
+        var resolved = node.transform(typeNode);
 
-        // Evaluate the matrix type
-        MatrixType matrixType;
-        try {
-            matrixType = node.evalType();
-        } catch (PacioliException e) {
-            throw new RuntimeException("Type error", e);
-        }
+        // Evaluate the matrix type and store the matrix type's row and column dimension
+        MatrixType matrixType = (MatrixType) typeNode.evalType();
 
-        // Store the matrix type's row and column dimension
-        node.rowDim = compileTimeMatrixDimension(matrixType.rowDimension());
-        node.columnDim = compileTimeMatrixDimension(matrixType.columnDimension());
+        resolved.rowDim = compileTimeMatrixDimension(matrixType.rowDimension());
+        resolved.columnDim = compileTimeMatrixDimension(matrixType.columnDimension());
 
         // Check that the dimensions exist
-        if (node.rowDim == null || node.columnDim == null) {
-            visitorThrow(node.typeNode.location(), "Expected a closed matrix type");
+        if (resolved.rowDim == null || resolved.columnDim == null) {
+            throw new PacioliException(node.typeNode.location(), "Expected a closed matrix type");
         }
+
+        return resolved;
     }
 
     @Override
-    public void visit(MatrixLiteralNode node) {
-
-        // Resolve the matrix type
-        node.typeNode.accept(this);
-
-        // Evaluate the matrix type
-        MatrixType matrixType;
-        try {
-            matrixType = node.evalType();
-        } catch (PacioliException e) {
-            throw new RuntimeException("Type error", e);
-        }
-
-        // Store the matrix type's row and column dimension
-        node.rowDim = compileTimeMatrixDimension(matrixType.rowDimension());
-        node.columnDim = compileTimeMatrixDimension(matrixType.columnDimension());
-
-        // Check that the dimensions exist
-        if (node.rowDim == null || node.columnDim == null) {
-            visitorThrow(node.typeNode.location(), "Expected a closed matrix type");
-        }
-    }
-
-    @Override
-    public void visit(ReturnNode node) {
+    public ReturnNode visit(ReturnNode node) {
         if (statementResult.isEmpty()) {
-            throw new RuntimeException("No result place for return");
-        } else {
-            // Pick up the name for the result place that was set by the StatementNode
-            // visit.
-            String resultName = statementResult.peek();
-            assert (resultName != null);
-
-            // Find the info for the result place
-            SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
-            ValueInfo info = table.lookup(resultName);
-            assert (info != null);
-
-            // Store the info for later use.
-            node.resultInfo = info;
-
-            // Recur
-            node.value.accept(this);
+            throw new PacioliBug(node.location(), "No result place for return");
         }
+
+        var resolved = super.visit(node);
+
+        // Pick up the name for the result place that was set by the StatementNode
+        // visit and store the info for the result place for later use
+        resolved.resultInfo = valueTables.peek().lookup(statementResult.peek());
+
+        return resolved;
     }
 
     @Override
-    public void visit(ReturnVoidNode node) {
+    public ReturnVoidNode visit(ReturnVoidNode node) {
         if (statementResult.isEmpty()) {
-            throw new RuntimeException("No result place for return");
-        } else {
-
-            // Pick up the name for the result place that was set by the StatementNode
-            // visit.
-            String resultName = statementResult.peek();
-            assert (resultName != null);
-
-            // Find the info for the result place
-            SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
-            ValueInfo info = table.lookup(resultName);
-            assert (info != null);
-
-            // Store the info for later use.
-            node.resultInfo = info;
+            throw new PacioliBug(node.location(), "No result place for return");
         }
+
+        var resolved = super.visit(node);
+
+        // Pick up the name for the result place that was set by the StatementNode
+        // visit and store the info for the result place for later use
+        resolved.resultInfo = valueTables.peek().lookup(statementResult.peek());
+
+        return resolved;
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public StatementNode visit(StatementNode node) {
 
         ReturnNode returnsValueWitness = null;
         ReturnVoidNode returnsVoiditness = null;
@@ -509,12 +374,23 @@ public class ResolveVisitor extends IdentityVisitor {
                     returnsVoiditness.location().description());
         }
 
-        node.setVoid(returnsValueWitness == null);
-
         // Create a symbol table for all assigned variables in scope and the result
         // place, and a table for the shadowed variables
         var table = new SymbolTable<ValueInfo>(valueTables.peek());
-        node.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
+
+        // Create a place for the statement result
+        String resultName = table.freshSymbolName();
+
+        // Create an info record for the result and put it in the symbol table
+        ValueInfo resultInfo = ValueInfo.builder()
+                .name(resultName)
+                .isGlobal(false)
+                .isMonomorphic(false)
+                .location(node.location())
+                .isPublic(false)
+                .build();
+
+        table.put(resultName, resultInfo);
 
         // Find all assigned variables
         for (IdentifierNode id : node.body.locallyAssignedVariables()) {
@@ -522,7 +398,8 @@ public class ResolveVisitor extends IdentityVisitor {
             ValueInfo info = table.lookupLocally(id.name());
 
             // Create a value info record for the mutable (IsRef == true) variable
-            if (info == null) { // Equality in the set is not on names. The set does not make sense.
+            if (info == null) { // Equality in the set is not on names. The set does not make sense. Use
+                                // locallyAssignedNames where applicable!!!
                 info = ValueInfo.builder()
                         .name(id.name())
                         .isGlobal(false)
@@ -532,223 +409,191 @@ public class ResolveVisitor extends IdentityVisitor {
                         .isRef(true)
                         .build();
 
-                // If it shadows another value then remember that for initialization in
-                // generated code
-                ValueInfo shadowedInfo = valueTables.peek().lookup(id.name());
-                if (shadowedInfo != null) {
-
-                    if (!shadowedInfo.isGlobal()) {
-                        node.shadowed.put(id.name(), shadowedInfo);
-                    }
-
-                }
-
-                // Put the info in the symbol table
                 table.put(id.name(), info);
             }
         }
 
-        // Create a place for the statement result
-        String resultName = table.freshSymbolName();
-
-        // Create an info record for the result and put it in the symbol table
-        ValueInfo info = ValueInfo.builder()
-                .name(resultName)
-                .isGlobal(false)
-                .isMonomorphic(false)
-                .location(node.location())
-                .isPublic(false)
-                .build();
-        table.put(resultName, info);
-        node.setResultInfo(info);
-
         // Resolve the body
         statementResult.push(resultName);
         valueTables.push(table);
-        node.body.accept(this);
+        var resolved = super.visit(node);
         valueTables.pop();
         statementResult.pop();
+
+        // If an assigned variable shadows another value then remember that for
+        // initialization in generated code
+        for (IdentifierNode id : node.body.locallyAssignedVariables()) {
+            ValueInfo shadowedInfo = valueTables.peek().lookup(id.name());
+
+            if (shadowedInfo != null) {
+                if (!shadowedInfo.isGlobal()) {
+                    resolved.shadowed.put(id.name(), shadowedInfo);
+                }
+            }
+        }
+
+        resolved.setResultInfo(resultInfo);
+
+        resolved.setVoid(returnsValueWitness == null);
+        resolved.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
+
+        return resolved;
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public TupleAssignmentNode visit(TupleAssignmentNode node) {
 
-        // Guessed fixme based on assignment above:
+        var resolved = super.visit(node);
 
         // Find the info. It should have been created in a statement node.
-        for (IdentifierNode var : node.vars) {
+        for (IdentifierNode var : resolved.vars) {
             ValueInfo info = valueTables.peek().lookup(var.name());
             assert (info != null);
 
             // Store the info in the variable and resolve the value
             var.setInfo(info);
-
         }
-        node.tuple.accept(this);
 
-        /*
-         * // Fixme (fixed above?)
-         * List<IdentifierNode> resolvedVars = new ArrayList<IdentifierNode>();
-         * for (IdentifierNode var : node.vars) {
-         * IdentifierNode resolved = IdentifierNode.newLocalMutableVar(var.getName(),
-         * var.getLocation());
-         * resolvedVars.add(resolved);
-         * }
-         * // ExpressionNode resolvedTuple = expAccept(node.tuple);
-         * node.tuple.accept(this);
-         * // returnNode(new TupleAssignmentNode(node.getLocation(), resolvedVars,
-         * // resolvedTuple));
-         * 
-         */
+        return resolved;
     }
 
     @Override
-    public void visit(BangTypeNode node) {
+    public BangTypeNode visit(BangTypeNode node) {
 
         TypeInfo indexSetInfo = typeTables.peek().lookup(node.indexSetName());
+
         if (indexSetInfo == null) {
             throw new RuntimeException("Name error",
-                    new PacioliException(node.location(), "Index set %s unknown", node.indexSetName()));
+                    new PacioliException(node.location(), "Index set %s unknown",
+                            node.indexSetName()));
         }
-        node.indexSet().info = indexSetInfo;
+
+        var resolved = super.visit(node);
+
+        resolved.indexSet().info = indexSetInfo;
 
         if (node.unit().isPresent()) {
             String fullName = node.indexSetName() + "!" + node.unitVecName();
 
             TypeInfo unitInfo = typeTables.peek().lookup(fullName);
+
             if (unitInfo == null) {
                 throw new RuntimeException("Name error",
                         new PacioliException(node.location(), "Vector unit %s unknown", fullName));
             }
-            node.unit().get().info = unitInfo;
+
+            resolved.unit().get().info = unitInfo;
         }
+
+        return resolved;
     }
 
     @Override
-    public void visit(SchemaNode node) {
+    public SchemaNode visit(SchemaNode node) {
 
-        pushTypeContext(node.createContext(), node.location());
-        node.table = typeTables.peek();
-        for (QuantNode quantNode : node.quantNodes) {
-            quantNode.accept(this);
-        }
-        node.type.accept(this);
+        var table = createSymbolTable(node.createContext(), node.location());
+
+        typeTables.push(table);
+
+        var resolved = super.visit(node);
+
         typeTables.pop();
+
+        return resolved;
     }
 
     @Override
-    public void visit(TypeApplicationNode node) {
-        node.op.accept(this);
-        for (TypeNode arg : node.args) {
-            arg.accept(this);
-        }
-    }
-
-    @Override
-    public void visit(TypeIdentifierNode node) {
+    public TypeIdentifierNode visit(TypeIdentifierNode node) {
 
         // Find the node's name
         String name = node.name();
 
         // Lookup the name in the symbol table stack and check it's existence
         TypeInfo typeInfo = typeTables.peek().lookup(name);
+
         if (typeInfo == null) {
-            visitorThrow(node.location(), "Type identifier %s unknown", name);
+            throw new PacioliException(node.location(), "Type '%s' unknown", name);
         }
 
-        node.info = typeInfo;
+        return new TypeIdentifierNode(node.location(), name, typeInfo);
+
     }
 
-    /*
-     * @Override public void visit(TypePowerNode typePowerNode) throws
-     * PacioliException { // TODO Auto-generated method stub throw new
-     * RuntimeException("todo bangtype"); }
-     * 
-     * @Override public void visit(PrefixUnitTypeNode prefixUnitTypeNode) throws
-     * PacioliException { // TODO Auto-generated method stub throw new
-     * RuntimeException("todo bangtype"); }
-     * 
-     * @Override public void visit(TypeMultiplyNode typeMultiplyNode) throws
-     * PacioliException { // TODO Auto-generated method stub throw new
-     * RuntimeException("todo bangtype"); }
-     * 
-     * @Override public void visit(TypeDivideNode typeDivideNode) throws
-     * PacioliException { // TODO Auto-generated method stub throw new
-     * RuntimeException("todo bangtype"); }
-     * 
-     * @Override public void visit(TypeKroneckerNode typeKroneckerNode) throws
-     * PacioliException { // TODO Auto-generated method stub throw new
-     * RuntimeException("todo bangtype"); }
-     * 
-     * @Override public void visit(TypePerNode typePerNode) throws PacioliException
-     * { // TODO Auto-generated method stub throw new
-     * RuntimeException("todo bangtype"); }
-     */
-
     @Override
-    public void visit(UnitIdentifierNode node) {
-        TypeInfo symbolInfo = typeTables.peek().lookup(node.name());
-        UnitInfo unitInfo = (UnitInfo) symbolInfo;
+    public UnitIdentifierNode visit(UnitIdentifierNode node) {
+
+        UnitInfo unitInfo = (UnitInfo) typeTables.peek().lookup(node.name());
+
         if (unitInfo == null) {
-            throw new RuntimeException("Name error",
-                    new PacioliException(node.location(), "unit %s unknown", node.name()));
+            throw new PacioliException(node.location(), "unit %s unknown", node.name());
         }
-        node.info = unitInfo;
+
+        var resolved = super.visit(node);
+
+        resolved.info = unitInfo;
+
+        return resolved;
     }
 
     @Override
-    public void visit(LetNode node) {
+    public LetNode visit(LetNode node) {
 
         // Create the node's symbol table
         var table = new SymbolTable<ValueInfo>(valueTables.peek());
-        node.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
+
+        LetNode.BindingNode bindingNode;
 
         if (node.binding instanceof LetBindingNode binding) {
-            binding.accept(this);
+            bindingNode = (LetBindingNode) binding.accept(this);
+
             table.put(binding.var, localValueInfo(binding.var, node.location(), false));
         } else if (node.binding instanceof LetTupleBindingNode binding) {
-            binding.accept(this);
+            bindingNode = (LetTupleBindingNode) binding.accept(this);
+
             for (IdentifierNode var : binding.vars) {
-                var.setInfo(putLocal(table, var.name(), var.location(), false));
+                table.put(var.name(), localValueInfo(var.name(), var.location(), false));
             }
         } else if (node.binding instanceof LetFunctionBindingNode binding) {
+            bindingNode = (LetFunctionBindingNode) binding.accept(this);
+
             table.put(binding.name.name(), localValueInfo(binding.name.name(), node.location(), false));
-
-            SymbolTable<ValueInfo> bindingTable = resolveLambdaBody(binding.args, binding.body);
-
-            binding.setTable(PacioliTable.initial(node.location().file(), bindingTable, typeTables.peek()));
         } else {
             throw new RuntimeException("Unexpected let binding");
         }
 
         // Push the symboltable on the stack and resolve the body
         valueTables.push(table);
-        node.body.accept(this);
+        var body = (ExpressionNode) node.body.accept(this);
         valueTables.pop();
+
+        var letNode = node.transform(bindingNode, body);
+
+        letNode.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
+
+        return letNode;
     }
 
     @Override
-    public void visit(LetBindingNode node) {
-        node.value.accept(this);
+    public LetFunctionBindingNode visit(LetFunctionBindingNode node) {
+        SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
+
+        for (IdentifierNode argument : node.args) {
+            ValueInfo info = localValueInfo(argument.name(), argument.location(), true);
+            table.put(argument.name(), info);
+            // argument.setInfo(info); // why set this?
+        }
+
+        valueTables.push(table);
+        var binding = super.visit(node);
+        valueTables.pop();
+
+        binding.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+
+        return binding;
     }
 
     @Override
-    public void visit(LetTupleBindingNode node) {
-        node.value.accept(this);
-    }
-
-    @Override
-    public void visit(LetFunctionBindingNode node) {
-        node.body.accept(this);
-    }
-
-    @Override
-    public void visit(ExponentNode node) {
-        node.base.accept(this);
-    }
-
-    @Override
-    public void visit(ComprehensionNode node) {
+    public ComprehensionNode visit(ComprehensionNode node) {
         if (node.hasOperator()) {
             throw new UnsupportedOperationException("Comprehension op must have been desugared!");
         }
@@ -757,17 +602,18 @@ public class ResolveVisitor extends IdentityVisitor {
         var types = new SymbolTable<TypeInfo>(typeTables.peek());
 
         // Remember the current PacioliTable for lowering later
-        node.setTable(PacioliTable.initial(this.file, values, types));
+        // node.setTable(PacioliTable.initial(this.file, values, types));
 
         // valueTables.push(values);
 
         int pushedTables = 0;
+        List<ComprehensionNode.Clause> clauses = new ArrayList<>();
 
         // Resolve the comprehension clauses
         for (ComprehensionNode.Clause clause : node.clauses) {
             // clause.accept(this);
-            if (clause instanceof GeneratorClause generator) {
-                generator.expression.accept(this);
+            if (clause instanceof ComprehensionNode.GeneratorClause generator) {
+                var body = (ExpressionNode) generator.expression.accept(this);
 
                 String name = generator.varName();
 
@@ -777,25 +623,31 @@ public class ResolveVisitor extends IdentityVisitor {
                 // Create a symbol table and add the info
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                generator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                var resolvedGenerator = generator.transform(generator.id, body);
+
+                resolvedGenerator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 table.put(name, info);
 
                 // Link the generator variable to the info
-                generator.id.setInfo(info);
+                resolvedGenerator.id.setInfo(info);
+
+                clauses.add(resolvedGenerator);
 
                 // Resolve the generator expression
                 valueTables.push(table);
                 pushedTables++;
 
-            } else if (clause instanceof TupleGeneratorClause generator) {
+            } else if (clause instanceof ComprehensionNode.TupleGeneratorClause generator) {
 
-                generator.expression.accept(this);
+                var body = (ExpressionNode) generator.expression.accept(this);
+
+                var resolvedGenerator = generator.transform(generator.ids, body);
 
                 // Create a symbol table
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                generator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                resolvedGenerator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 // and add the info
                 for (IdentifierNode id : generator.ids) {
@@ -809,12 +661,16 @@ public class ResolveVisitor extends IdentityVisitor {
                     id.setInfo(info);
                 }
 
+                clauses.add(resolvedGenerator);
+
                 // Resolve the generator expression
                 valueTables.push(table);
                 pushedTables++;
 
-            } else if (clause instanceof AssignmentClause assignment) {
-                assignment.value.accept(this);
+            } else if (clause instanceof ComprehensionNode.AssignmentClause assignment) {
+                var assignmentValue = (ExpressionNode) assignment.value.accept(this);
+
+                var resovled = assignment.transform(assignment.id, assignmentValue);
 
                 String name = assignment.varName();
 
@@ -824,24 +680,28 @@ public class ResolveVisitor extends IdentityVisitor {
                 // Create a symbol table and add the info
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                assignment.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                resovled.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 table.put(name, info);
 
                 // Link the generator variable to the info
-                assignment.id.setInfo(info);
+                resovled.id.setInfo(info);
+
+                clauses.add(resovled);
 
                 // Resolve the generator expression
                 valueTables.push(table);
                 pushedTables++;
 
-            } else if (clause instanceof TupleAssignmentClause assignment) {
-                assignment.value.accept(this);
+            } else if (clause instanceof ComprehensionNode.TupleAssignmentClause assignment) {
+                var assignmentValue = (ExpressionNode) assignment.value.accept(this);
+
+                var resolved = assignment.transform(assignment.ids, assignmentValue);
 
                 // Create a symbol table
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                assignment.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                resolved.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 // and add the info
                 for (IdentifierNode id : assignment.ids) {
@@ -855,114 +715,31 @@ public class ResolveVisitor extends IdentityVisitor {
                     id.setInfo(info);
                 }
 
+                clauses.add(resolved);
+
                 // Resolve the generator expression
                 valueTables.push(table);
                 pushedTables++;
 
-            } else if (clause instanceof FilterClause filter) {
-                filter.expression.accept(this);
+            } else if (clause instanceof ComprehensionNode.FilterClause filter) {
+                clauses.add(filter.transform((ExpressionNode) filter.expression.accept(this)));
             } else {
                 throw new RuntimeException("Unknown comprehension case");
             }
         }
 
         // Resolve the comprehension expression
-        node.expression.accept(this);
+        var body = (ExpressionNode) node.expression.accept(this);
 
         for (int i = 0; i < pushedTables; i++) {
             valueTables.pop();
         }
 
-    }
+        var resolvedComprehension = node.transform(body, clauses);
 
-    @Override
-    public void visit(ComprehensionNode.GeneratorClause node) {
-        throw new RuntimeException("not used");
-        // String name = node.varName();
+        resolvedComprehension.setTable(PacioliTable.initial(this.file, values, types));
 
-        // // Create an info for the generator variable
-        // ValueInfo info = localValueInfo(name, node.location(), true);
-
-        // // Create a symbol table and add the info
-        // SymbolTable<ValueInfo> table = new
-        // SymbolTable<ValueInfo>(valueTables.peek());
-
-        // node.setTable(PacioliTable.initial(node.location().file(), table,
-        // typeTables.peek()));
-        // // node.table = new SymbolTable<ValueInfo>(valueTables.peek());
-        // table.put(name, info);
-
-        // // Link the generator variable to the info
-        // node.id.setInfo(info);
-
-        // // Resolve the generator expression
-        // valueTables.push(table);
-        // node.expression.accept(this);
-        // valueTables.pop();
-    }
-
-    @Override
-    public void visit(ComprehensionNode.FilterClause node) {
-        throw new RuntimeException("not used");
-        // node.expression.accept(this);
-    }
-
-    @Override
-    public void visit(ComprehensionNode.TupleGeneratorClause node) {
-        throw new RuntimeException("not used");
-        // node.expression.accept(this);
-        // for (IdentifierNode id : node.ids) {
-        // id.setInfo(putLocal(valueTables.peek(), id.name(), id.location(), true));
-        // }
-    }
-
-    @Override
-    public void visit(ComprehensionNode.AssignmentClause node) {
-        throw new RuntimeException("not used");
-        // node.value.accept(this);
-        // node.id.setInfo(putLocal(valueTables.peek(), node.id.name(),
-        // node.id.location(), true));
-    }
-
-    @Override
-    public void visit(ComprehensionNode.TupleAssignmentClause node) {
-        throw new RuntimeException("not used");
-        // node.value.accept(this);
-        // for (IdentifierNode id : node.ids) {
-        // id.setInfo(putLocal(valueTables.peek(), id.name(), id.location(), true));
-        // }
-    }
-
-    @Override
-    public void visit(RecordDefinition node) {
-        throw new UnsupportedOperationException("RecordDefinition cannot be resolved. It must be desugared.");
-        // pushTypeContext(TypeContext.fromQuantNodes(node.quantNodes),
-        // node.location());
-        // for (QuantNode quantNode : node.quantNodes) {
-        // quantNode.accept(this);
-        // }
-        // node.type.accept(this);
-        // for (RecordDefinition.FieldDefinition field : node.fields) {
-        // field.type.accept(this);
-        // }
-        // typeTables.pop();
-    }
-
-    @Override
-    public void visit(DataDefinitionNode node) {
-        node.declaredType.accept(this);
-    }
-
-    @Override
-    public void visit(DataQueryNode node) {
-        node.source.accept(this);
-        // for (ExpressionNode expr : node.contraDims) {
-        // expr.accept(this);
-        // }
-        // for (ExpressionNode expr : node.coDims) {
-        // expr.accept(this);
-        // }
-        // node.condition.accept(this);
+        return resolvedComprehension;
     }
 
     // this is not visitor logic. move to IndexType!?
@@ -990,9 +767,7 @@ public class ResolveVisitor extends IdentityVisitor {
         }
     }
 
-    private void pushTypeContext(TypeContext context, Location location) {
-
-        var file = location.file(); // todo: remove file from typevar info
+    private SymbolTable<TypeInfo> createSymbolTable(TypeContext context, Location location) {
 
         // Create the node's symbol table
         SymbolTable<TypeInfo> table = new SymbolTable<TypeInfo>(typeTables.peek());
@@ -1016,16 +791,11 @@ public class ResolveVisitor extends IdentityVisitor {
 
         }
 
-        // Store the table
-        typeTables.push(table);
+        return table;
 
     }
 
     private ValueInfo localValueInfo(String name, Location location, boolean monomorphic) {
-        // if (!location.fsFile().get().equals(this.file.fsFile())) {
-        // throw new RuntimeException(String.format("Ai \n%s \n%s", this.file,
-        // location.fsFile()));
-        // }
         return ValueInfo.builder()
                 .name(name)
                 .isGlobal(false)
@@ -1033,23 +803,5 @@ public class ResolveVisitor extends IdentityVisitor {
                 .location(location)
                 .isPublic(false)
                 .build();
-    }
-
-    private ValueInfo putLocal(SymbolTable<ValueInfo> table, String name, Location location,
-            boolean monomorphic) {
-        ValueInfo info = localValueInfo(name, location, monomorphic);
-        table.put(name, info);
-        return info;
-    }
-
-    private SymbolTable<ValueInfo> resolveLambdaBody(List<IdentifierNode> arguments, ExpressionNode body) {
-        SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
-        for (IdentifierNode argument : arguments) {
-            argument.setInfo(putLocal(table, argument.name(), argument.location(), true));
-        }
-        valueTables.push(table);
-        body.accept(this);
-        valueTables.pop();
-        return table;
     }
 }

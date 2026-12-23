@@ -111,7 +111,7 @@ public final class ForTupleNode extends AbstractNode implements ExpressionNode, 
         ExpressionNode app = new ApplicationNode(apply, Arrays.asList(function, tup), loc.collapse());
         ExpressionNode body = new LambdaNode(List.of(tupName), app, loc);
 
-        body.resolve(this.table);
+        body = (ExpressionNode) body.resolve(this.table);
         Typing typing = body.inferTyping(table);
         Substitution inferenceSolution = typing.solveSubstitution(false);
         body.accept(new TypeInferenceCommitVisitor(inferenceSolution));

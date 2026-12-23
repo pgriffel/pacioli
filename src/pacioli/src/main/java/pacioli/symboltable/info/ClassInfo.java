@@ -82,15 +82,9 @@ public final class ClassInfo extends AbstractInfo implements TypeInfo {
         return this.instances;
     }
 
-    public ClassInfo resolve(PacioliTable environment) {
-        return new ClassInfo(
-                this.generalInfo(),
-                (ClassDefinition) this.definition.resolveAlt(environment),
-                this.instances.stream().map(x -> x.resolve(environment)).toList());
-    }
-
-    public void resolve2(PacioliTable environment) {
-        this.definition = (ClassDefinition) this.definition.resolveAlt(environment);
+    @Override
+    public void resolveDefinition(PacioliTable environment) {
+        this.definition = (ClassDefinition) this.definition.resolve(environment);
     }
 
     public ParametricInfo generateDictionaryDefinition() {

@@ -89,15 +89,8 @@ public final class VectorBaseInfo extends UnitInfo {
     }
 
     @Override
-    public VectorBaseInfo resolve(PacioliTable environment) {
-        return new VectorBaseInfo(
-                this.generalInfo(),
-                this.definition == null ? null : (UnitVectorDefinition) this.definition.resolveAlt(environment),
-                this.items);
-    }
-
-    public void resolve2(PacioliTable environment) {
-        this.definition = (UnitVectorDefinition) this.definition.resolveAlt(environment);
+    public void resolveDefinition(PacioliTable environment) {
+        this.definition = (UnitVectorDefinition) this.definition.resolve(environment);
         this.items = this.definition.items;
         for (UnitDecl decl : this.items) {
             this.units.put(decl.key.name(), decl);
