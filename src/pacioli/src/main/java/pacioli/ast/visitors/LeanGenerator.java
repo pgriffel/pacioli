@@ -38,6 +38,7 @@ import pacioli.ast.definition.Toplevel;
 import pacioli.ast.definition.TypeDefinition;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.ApplicationNode;
+import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.BranchNode;
 import pacioli.ast.expression.ComprehensionNode;
 import pacioli.ast.expression.ConstNode;
@@ -997,6 +998,13 @@ public class LeanGenerator implements Traversal {
         writer.write(node.valueString().replace("\\", "\\\\").replace("\n", "\\n").replace("\"", "\\\""));
         writer.write('"');
         out.print(writer.toString());
+    }
+
+    @Override
+    public void traverse(AssignmentNode node) {
+        node.var.accept(this);
+        out.write(" := ");
+        node.value.accept(this);
     }
 
     @Override
