@@ -161,7 +161,7 @@ public class TypeInference implements Traversal {
         return this.typingStack.pop();
     }
 
-    private void returnNode(Typing value) {
+    private void returnTyping(Typing value) {
         this.typingStack.push(value);
     }
 
@@ -309,7 +309,7 @@ public class TypeInference implements Traversal {
         }
 
         // Return the result typing
-        returnNode(typing);
+        returnTyping(typing);
 
     }
 
@@ -320,7 +320,7 @@ public class TypeInference implements Traversal {
         typing.addConstraintsAndAssumptions(valueTyping);
         typing.addConstraint(node.var.info().inferredType(), valueTyping.type(),
                 "assigned variable must have proper type", node.location());
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -352,7 +352,7 @@ public class TypeInference implements Traversal {
                         node.location().description()),
                 node.location());
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -360,9 +360,9 @@ public class TypeInference implements Traversal {
 
         // Todo: handle this properly
         if (node.valueString().equals("true") || node.valueString().equals("false")) {
-            returnNode(new Typing(newBooleType()));
+            returnTyping(new Typing(newBooleType()));
         } else {
-            returnNode(new Typing(new MatrixType()));
+            returnTyping(new Typing(new MatrixType()));
         }
     }
 
@@ -370,7 +370,7 @@ public class TypeInference implements Traversal {
     public void traverse(ConversionNode node) {
         // Should the true arg be based on the local property?. Remove the argument!!!!
         // Is/should be solved during resolve.
-        returnNode(new Typing(node.typeNode.evalType()));
+        returnTyping(new Typing(node.typeNode.evalType()));
     }
 
     @Override
@@ -381,7 +381,7 @@ public class TypeInference implements Traversal {
                 .instantiate()
                 .reduce(i -> i.isFromFile(node.location().file()));
 
-        returnNode(new Typing(type));
+        returnTyping(new Typing(type));
     }
 
     @Override
@@ -407,7 +407,7 @@ public class TypeInference implements Traversal {
                     def.location());
         });
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     private void addIfStatementConstraints(Typing typing, IfStatementNode.Case ifCase) {
@@ -443,7 +443,7 @@ public class TypeInference implements Traversal {
         }
 
         // Create a typing with an index type from the type identifies.
-        returnNode(new Typing(new IndexList(typeIds, typeInfos)));
+        returnTyping(new Typing(new IndexList(typeIds, typeInfos)));
     }
 
     @Override
@@ -497,7 +497,7 @@ public class TypeInference implements Traversal {
             }
         }
 
-        returnNode(typing);
+        returnTyping(typing);
 
     }
 
@@ -560,7 +560,7 @@ public class TypeInference implements Traversal {
             }
         }
 
-        returnNode(typing);
+        returnTyping(typing);
 
     }
 
@@ -606,7 +606,7 @@ public class TypeInference implements Traversal {
             }
         }
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -679,7 +679,7 @@ public class TypeInference implements Traversal {
                 }
             }
 
-            returnNode(resultTyping);
+            returnTyping(resultTyping);
 
         } else if (node.binding instanceof LetTupleBindingNode letBinding) {
 
@@ -727,7 +727,7 @@ public class TypeInference implements Traversal {
             // }
             // }
 
-            returnNode(typing);
+            returnTyping(typing);
         } else {
             throw new RuntimeException("should be desugared");
         }
@@ -760,7 +760,7 @@ public class TypeInference implements Traversal {
         assert (type != null);
 
         // Create a typing from the type
-        returnNode(new Typing(type));
+        returnTyping(new Typing(type));
     }
 
     @Override
@@ -772,7 +772,7 @@ public class TypeInference implements Traversal {
         assert (type != null);
 
         // Create a typing from the type
-        returnNode(new Typing(type));
+        returnTyping(new Typing(type));
     }
 
     @Override
@@ -794,7 +794,7 @@ public class TypeInference implements Traversal {
         typing.addConstraint(node.resultInfo.inferredType(), valueTyping.type(),
                 "the types of returned values must agree", node.location());
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -802,7 +802,7 @@ public class TypeInference implements Traversal {
         Typing typing = new Typing(newVoidType());
         typing.addConstraint(node.resultInfo.inferredType(), typing.type(),
                 "a void statement, no value is returned", node.location());
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -814,7 +814,7 @@ public class TypeInference implements Traversal {
             typing.addConstraint(voidType, itemTyping.type(), "A statement must have type Void()", node.location());
             typing.addConstraintsAndAssumptions(itemTyping);
         }
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -870,14 +870,14 @@ public class TypeInference implements Traversal {
             }
         }
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
     public void traverse(StringNode stringNode) {
 
         // Return a typing with type string
-        returnNode(new Typing(newStringType()));
+        returnTyping(new Typing(newStringType()));
     }
 
     @Override
@@ -895,7 +895,7 @@ public class TypeInference implements Traversal {
         typing.addConstraintsAndAssumptions(tupleTyping);
         typing.addConstraint(tupleType, tupleTyping.type(),
                 "assigned variable must have proper type", node.location());
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -910,7 +910,7 @@ public class TypeInference implements Traversal {
                 "the test of a while must be boolean", node.location());
         typing.addConstraint(bodyTyping.type(), newVoidType(),
                 "the body of a while must be a statement", node.location());
-        returnNode(typing);
+        returnTyping(typing);
 
     }
 
@@ -918,7 +918,7 @@ public class TypeInference implements Traversal {
     public void traverse(DataDefinitionNode node) {
         // Should the true arg be based on the local property?. Remove the argument!!!!
         // Is/should be solved during resolve.
-        returnNode(new Typing(
+        returnTyping(new Typing(
                 new ParametricType(null, new OperatorConst(new TypeIdentifier("base", "Data"), findInfo("Data")),
                         List.of(node.declaredType.evalType()))));
 
@@ -931,7 +931,7 @@ public class TypeInference implements Traversal {
         if (body.isPresent()) {
             if (body.get().body instanceof DataDefinitionNode b) {
                 // TODO: create proper type from this source type and the query
-                returnNode(new Typing(b.declaredType.evalType()));
+                returnTyping(new Typing(b.declaredType.evalType()));
             } else {
                 throw new PacioliException(node.location(), "No data body in query");
             }
@@ -956,7 +956,7 @@ public class TypeInference implements Traversal {
             typing.addConstraintsAndAssumptions(elementTyping);
         }
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -975,7 +975,7 @@ public class TypeInference implements Traversal {
             typing.addConstraintsAndAssumptions(elementTyping);
         }
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override
@@ -1063,7 +1063,7 @@ public class TypeInference implements Traversal {
         typing.addConstraint(elementType, expressionTyping.type(),
                 "The comprehension expression must have the element type", node.expression.location());
 
-        returnNode(typing);
+        returnTyping(typing);
     }
 
     @Override

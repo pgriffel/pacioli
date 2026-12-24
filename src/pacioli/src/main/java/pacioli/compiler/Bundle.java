@@ -79,7 +79,6 @@ public class Bundle {
             "Index",
             "Boole",
             "Void",
-            "Ref",
             "String",
             "Report",
             "Identifier",
@@ -539,8 +538,7 @@ public class Bundle {
     }
 
     public void printTypes(boolean rewriteTypes, boolean includePrivate, boolean showDeclarations, boolean showDocs,
-            boolean showBodies)
-            {
+            boolean showBodies) {
 
         List<String> names = environment.values().allNames();
         Collections.sort(names);
@@ -903,8 +901,7 @@ public class Bundle {
         return orderedDefinitions;
     }
 
-    static <T extends Info> void insertValueInfo(T info, List<T> definitions, Set<T> discovered, Set<T> finished)
-            {
+    static <T extends Info> void insertValueInfo(T info, List<T> definitions, Set<T> discovered, Set<T> finished) {
 
         assert (info.definition().isPresent());
         Definition def = info.definition().get();
