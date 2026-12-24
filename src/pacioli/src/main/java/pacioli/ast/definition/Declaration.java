@@ -89,7 +89,11 @@ public class Declaration extends AbstractNode implements Definition {
         return this.isPrimitive;
     }
 
-    public Optional<List<String>> arguments() {
+    public Optional<List<IdentifierNode>> arguments() {
+        return Optional.ofNullable(this.arguments);
+    }
+
+    public Optional<List<String>> argumentNames() {
         return Optional.ofNullable(this.arguments).map(args -> {
             List<String> arguments = new ArrayList<>();
             for (IdentifierNode arg : args) {

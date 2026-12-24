@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import pacioli.ast.IdentityTransformation;
 import pacioli.ast.Node;
+import pacioli.ast.Transformation;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.ExpressionNode;
@@ -57,7 +57,7 @@ import pacioli.symboltable.info.ValueInfo;
  * Lifting statements before resolving would eliminate resolving twice, but
  * would make finding the used locals harder.
  */
-public class LiftStatements extends IdentityTransformation {
+public class LiftStatements implements Transformation {
 
     // final private Progam program;
     final private PacioliFile file;
@@ -72,12 +72,12 @@ public class LiftStatements extends IdentityTransformation {
 
     // Assumes resolved, does not produce result version:
 
-    public void visit(StatementNode node) {
+    public ApplicationNode visit(StatementNode node) {
 
         Location nodeLocation = node.location();
 
         // Lift the body's statements
-        ExpressionNode rec = new StatementNode(nodeLocation, (SequenceNode) expAccept(node.body));
+        ExpressionNode rec = new StatementNode(nodeLocation, (SequenceNode) node.body.accept(this));
 
         // FIXME. Problem with nested statements in loop.pacioli
         // Pacioli.logln("RESOLVING IN LIFTS:\n%s", node.pretty());
@@ -143,6 +143,6 @@ public class LiftStatements extends IdentityTransformation {
         }
 
         // Return an application of the helper to the identifiers
-        returnNode(new ApplicationNode(fresh, argIds, nodeLocation));
+        return new ApplicationNode(fresh, argIds, nodeLocation);
     }
 }

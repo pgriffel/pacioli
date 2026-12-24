@@ -25,9 +25,9 @@ package pacioli.ast.visitors;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import pacioli.ast.IdentityTransformation;
 import pacioli.ast.Node;
 import pacioli.ast.ProgramNode;
+import pacioli.ast.Transformation;
 import pacioli.ast.definition.Definition;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.BranchNode;
@@ -55,7 +55,7 @@ import pacioli.types.Typing;
  * resolved and typed, because lowering takes place after these steps.
  * 
  */
-public class LoweringVisitor extends IdentityTransformation {
+public class LoweringVisitor implements Transformation {
 
     // Global to capture newly introduced definitions
     private List<Definition> desugared = new ArrayList<>();
@@ -66,26 +66,26 @@ public class LoweringVisitor extends IdentityTransformation {
     // private Deque<SymbolTable<ValueInfo>> valueTables = new ArrayDeque<>();
 
     @Override
-    public void visit(ProgramNode node) {
+    public ProgramNode visit(ProgramNode node) {
 
         // Desugar the definitions.
         for (Definition def : node.definitions()) {
-            Node desugaredNode = nodeAccept(def);
+            Node desugaredNode = def.accept(this);
             assert (desugaredNode instanceof Definition);
             desugared.add((Definition) desugaredNode);
         }
 
-        returnNode(new ProgramNode(node.location(), node.includes(), node.imports(), node.exports(), desugared));
+        return new ProgramNode(node.location(), node.includes(), node.imports(), node.exports(), desugared);
     }
 
     @Override
-    public void visit(ExponentNode node) {
-        returnNode(node.asProducts());
+    public ExpressionNode visit(ExponentNode node) {
+        return node.asProducts();
     }
 
     @Override
-    public void visit(ComprehensionNode node) {
-        returnNode(desugarComprehension(node).lower());
+    public Node visit(ComprehensionNode node) {
+        return desugarComprehension(node).lower();
     }
 
     private static ExpressionNode desugarComprehension(ComprehensionNode node) throws PacioliException {

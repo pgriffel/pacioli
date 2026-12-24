@@ -28,20 +28,17 @@ import pacioli.ast.unit.*;
 import pacioli.types.ast.*;
 
 /**
- * A transformation walks the AST, creating a copy. Base class for AST
+ * A transformation walks the AST, creating a copy. Base for AST
  * transformations.
  * 
  * Not a full clone since structure might be shared. For non-leaf nodes it
  * recursively transforms its children and always creates a new node. Leaf nodes
  * might or might not be copied.
  */
-public class Transformation implements VisitorAlt<Node> {
-
-    public Transformation() {
-    }
+public interface Transformation extends VisitorAlt<Node> {
 
     @Override
-    public ProgramNode visit(ProgramNode program) {
+    default Node visit(ProgramNode program) {
         var includes = program.includes().stream().map(node -> (IncludeNode) node.accept(this)).toList();
         var imports = program.imports().stream().map(node -> (ImportNode) node.accept(this)).toList();
         var exports = program.exports().stream().map(node -> (ExportNode) node.accept(this)).toList();
@@ -51,22 +48,22 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public IncludeNode visit(IncludeNode node) {
+    default Node visit(IncludeNode node) {
         return node;
     }
 
     @Override
-    public ImportNode visit(ImportNode node) {
+    default Node visit(ImportNode node) {
         return node;
     }
 
     @Override
-    public ExportNode visit(ExportNode node) {
+    default Node visit(ExportNode node) {
         return node;
     }
 
     @Override
-    public AliasDefinition visit(AliasDefinition node) {
+    default Node visit(AliasDefinition node) {
         var id = (TypeIdentifierNode) node.id.accept(this);
         var unit = (UnitNode) node.unit.accept(this);
 
@@ -74,15 +71,15 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public Declaration visit(Declaration node) {
+    default Node visit(Declaration node) {
         var id = (IdentifierNode) node.id.accept(this);
         var type = (TypeNode) node.typeNode.accept(this);
 
-        return new Declaration(node.location(), id, type);
+        return new Declaration(node.location(), id, type, node.arguments().orElse(null), node.isPrimitive());
     }
 
     @Override
-    public IndexSetDefinition visit(IndexSetDefinition node) {
+    default Node visit(IndexSetDefinition node) {
         var id = (TypeIdentifierNode) node.id.accept(this);
 
         if (node.isDynamic()) {
@@ -93,17 +90,17 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public MultiDeclaration visit(MultiDeclaration node) {
+    default Node visit(MultiDeclaration node) {
         throw new RuntimeException("isn't this desugared?");
     }
 
     @Override
-    public Toplevel visit(Toplevel node) {
+    default Node visit(Toplevel node) {
         return new Toplevel(node.location(), (ExpressionNode) node.body.accept(this));
     }
 
     @Override
-    public TypeDefinition visit(TypeDefinition node) {
+    default Node visit(TypeDefinition node) {
         var quantNodes = node.quantNodes
                 .stream()
                 .map(quant -> (QuantNode) quant.accept(this))
@@ -116,7 +113,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public UnitDefinition visit(UnitDefinition node) {
+    default Node visit(UnitDefinition node) {
         var id = (TypeIdentifierNode) node.id.accept(this);
 
         if (node.body.isPresent()) {
@@ -129,7 +126,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public UnitVectorDefinition visit(UnitVectorDefinition node) {
+    default Node visit(UnitVectorDefinition node) {
         var indexSetNode = (TypeIdentifierNode) node.indexSetNode.accept(this);
 
         // var unitNode = (TypeIdentifierNode) node.unitNode.accept(this);
@@ -143,7 +140,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ValueDefinition visit(ValueDefinition node) {
+    default Node visit(ValueDefinition node) {
         var id = (IdentifierNode) node.id.accept(this);
         var body = (ExpressionNode) node.body.accept(this);
 
@@ -151,7 +148,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ClassDefinition visit(ClassDefinition node) {
+    default Node visit(ClassDefinition node) {
         var predicate = (TypePredicateNode) node.predicate.accept(this);
 
         var quantNodes = node.quantNodes
@@ -168,7 +165,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public InstanceDefinition visit(InstanceDefinition node) {
+    default Node visit(InstanceDefinition node) {
         var predicate = (TypePredicateNode) node.predicate.accept(this);
 
         var quantNodes = node.quantNodes
@@ -185,7 +182,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ApplicationNode visit(ApplicationNode node) {
+    default Node visit(ApplicationNode node) {
         var function = (ExpressionNode) node.function.accept(this);
 
         var args = node.arguments
@@ -197,12 +194,12 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public AssignmentNode visit(AssignmentNode node) {
+    default Node visit(AssignmentNode node) {
         return node.transform((ExpressionNode) node.value.accept(this));
     }
 
     @Override
-    public BranchNode visit(BranchNode node) {
+    default Node visit(BranchNode node) {
         var test = (ExpressionNode) node.test.accept(this);
         var positive = (ExpressionNode) node.positive.accept(this);
         var negative = (ExpressionNode) node.negative.accept(this);
@@ -211,22 +208,22 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ConstNode visit(ConstNode node) {
+    default Node visit(ConstNode node) {
         return node;
     }
 
     @Override
-    public ConversionNode visit(ConversionNode node) {
+    default Node visit(ConversionNode node) {
         return node.transform((TypeNode) node.typeNode.accept(this));
     }
 
     @Override
-    public IdentifierNode visit(IdentifierNode node) {
+    default Node visit(IdentifierNode node) {
         return node;
     }
 
     @Override
-    public IfStatementNode visit(IfStatementNode node) {
+    default Node visit(IfStatementNode node) {
         var main = new IfStatementNode.Case(
                 (ExpressionNode) node.getMainCase().condition().accept(this),
                 (SequenceNode) node.getMainCase().body().accept(this));
@@ -248,7 +245,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public KeyNode visit(KeyNode node) {
+    default Node visit(KeyNode node) {
         var indexSets = node.indexSets
                 .stream()
                 .map(id -> (TypeIdentifierNode) id.accept(this))
@@ -258,37 +255,37 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public LambdaNode visit(LambdaNode node) {
+    default Node visit(LambdaNode node) {
         return node.transform((ExpressionNode) node.expression.accept(this));
     }
 
     @Override
-    public MatrixLiteralNode visit(MatrixLiteralNode node) {
+    default Node visit(MatrixLiteralNode node) {
         return node.transform((TypeNode) node.typeNode.accept(this));
     }
 
     @Override
-    public MatrixTypeNode visit(MatrixTypeNode node) {
+    default Node visit(MatrixTypeNode node) {
         return node.transform((TypeNode) node.typeNode.accept(this));
     }
 
     @Override
-    public ProjectionNode visit(ProjectionNode node) {
+    default Node visit(ProjectionNode node) {
         throw new RuntimeException("todo");
     }
 
     @Override
-    public ReturnNode visit(ReturnNode node) {
+    default Node visit(ReturnNode node) {
         return node.transform((ExpressionNode) node.value.accept(this));
     }
 
     @Override
-    public ReturnVoidNode visit(ReturnVoidNode node) {
+    default Node visit(ReturnVoidNode node) {
         return node;
     }
 
     @Override
-    public SequenceNode visit(SequenceNode node) {
+    default Node visit(SequenceNode node) {
         var items = node.items
                 .stream()
                 .map(item -> (ExpressionNode) item.accept(this))
@@ -298,22 +295,22 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public StatementNode visit(StatementNode node) {
+    default Node visit(StatementNode node) {
         return node.transform((SequenceNode) node.body.accept(this));
     }
 
     @Override
-    public StringNode visit(StringNode node) {
+    default Node visit(StringNode node) {
         return node;
     }
 
     @Override
-    public TupleAssignmentNode visit(TupleAssignmentNode node) {
+    default Node visit(TupleAssignmentNode node) {
         return node.transform((ExpressionNode) node.tuple.accept(this));
     }
 
     @Override
-    public WhileNode visit(WhileNode node) {
+    default Node visit(WhileNode node) {
         var test = (ExpressionNode) node.test.accept(this);
         var body = (ExpressionNode) node.body.accept(this);
 
@@ -321,7 +318,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ForNode visit(ForNode node) {
+    default Node visit(ForNode node) {
         var items = (ExpressionNode) node.items.accept(this);
         var body = (SequenceNode) node.body.accept(this);
 
@@ -329,7 +326,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ForTupleNode visit(ForTupleNode node) {
+    default Node visit(ForTupleNode node) {
         var items = (ExpressionNode) node.items.accept(this);
         var body = (SequenceNode) node.body.accept(this);
 
@@ -337,12 +334,12 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public BangTypeNode visit(BangTypeNode node) {
+    default Node visit(BangTypeNode node) {
         return new BangTypeNode(node.location(), node.indexSet(), node.unit().orElse(null));
     }
 
     @Override
-    public FunctionTypeNode visit(FunctionTypeNode node) {
+    default Node visit(FunctionTypeNode node) {
         var domain = (TypeNode) node.domain.accept(this);
         var range = (TypeNode) node.range.accept(this);
 
@@ -350,12 +347,12 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public NumberTypeNode visit(NumberTypeNode node) {
+    default Node visit(NumberTypeNode node) {
         return node;
     }
 
     @Override
-    public SchemaNode visit(SchemaNode node) {
+    default Node visit(SchemaNode node) {
         var quantNodes = node.quantNodes
                 .stream()
                 .map(quantNode -> (QuantNode) quantNode.accept(this))
@@ -368,7 +365,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public TypeApplicationNode visit(TypeApplicationNode node) {
+    default Node visit(TypeApplicationNode node) {
         var op = (TypeIdentifierNode) node.op.accept(this);
 
         var args = node.args
@@ -380,24 +377,24 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public TypeIdentifierNode visit(TypeIdentifierNode node) {
+    default Node visit(TypeIdentifierNode node) {
         return node;
     }
 
     @Override
-    public TypePowerNode visit(TypePowerNode node) {
+    default Node visit(TypePowerNode node) {
         return node.transform((TypeNode) node.base.accept(this));
     }
 
     @Override
-    public PrefixUnitTypeNode visit(PrefixUnitTypeNode node) {
+    default Node visit(PrefixUnitTypeNode node) {
         var unit = (TypeIdentifierNode) node.unit.accept(this);
 
         return new PrefixUnitTypeNode(node.location(), node.prefix, unit);
     }
 
     @Override
-    public TypeMultiplyNode visit(TypeMultiplyNode node) {
+    default Node visit(TypeMultiplyNode node) {
         var left = (TypeNode) node.left.accept(this);
         var right = (TypeNode) node.right.accept(this);
 
@@ -405,7 +402,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public TypeDivideNode visit(TypeDivideNode node) {
+    default Node visit(TypeDivideNode node) {
         var left = (TypeNode) node.left.accept(this);
         var right = (TypeNode) node.right.accept(this);
 
@@ -413,7 +410,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public TypeKroneckerNode visit(TypeKroneckerNode node) {
+    default Node visit(TypeKroneckerNode node) {
         var left = (TypeNode) node.left.accept(this);
         var right = (TypeNode) node.right.accept(this);
 
@@ -421,7 +418,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public TypePerNode visit(TypePerNode node) {
+    default Node visit(TypePerNode node) {
         var left = (TypeNode) node.left.accept(this);
         var right = (TypeNode) node.right.accept(this);
 
@@ -429,17 +426,17 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public NumberUnitNode visit(NumberUnitNode node) {
+    default Node visit(NumberUnitNode node) {
         return node;
     }
 
     @Override
-    public UnitIdentifierNode visit(UnitIdentifierNode node) {
+    default Node visit(UnitIdentifierNode node) {
         return node.transform((TypeIdentifierNode) node.name.accept(this));
     }
 
     @Override
-    public UnitOperationNode visit(UnitOperationNode node) {
+    default Node visit(UnitOperationNode node) {
         var left = (UnitNode) node.left.accept(this);
         var right = (UnitNode) node.right.accept(this);
 
@@ -447,12 +444,12 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public UnitPowerNode visit(UnitPowerNode node) {
+    default Node visit(UnitPowerNode node) {
         return node.transform((UnitNode) node.base.accept(this));
     }
 
     @Override
-    public LetNode visit(LetNode node) {
+    default Node visit(LetNode node) {
         var binding = (LetNode.BindingNode) node.binding.accept(this);
         var body = (ExpressionNode) node.body.accept(this);
 
@@ -460,34 +457,34 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public LetBindingNode visit(LetBindingNode node) {
+    default Node visit(LetBindingNode node) {
         return node.transform((ExpressionNode) node.value.accept(this));
     }
 
     @Override
-    public LetTupleBindingNode visit(LetTupleBindingNode node) {
+    default Node visit(LetTupleBindingNode node) {
         return node.transform((ExpressionNode) node.value.accept(this));
     }
 
     @Override
-    public LetFunctionBindingNode visit(LetFunctionBindingNode node) {
+    default Node visit(LetFunctionBindingNode node) {
         return node.transform((ExpressionNode) node.body.accept(this));
     }
 
     @Override
-    public IdListNode visit(IdListNode node) {
+    default Node visit(IdListNode node) {
         var ids = node.ids.stream().map(id -> (IdentifierNode) id.accept(this)).toList();
 
         return new IdListNode(node.location(), ids);
     }
 
     @Override
-    public Documentation visit(Documentation node) {
+    default Node visit(Documentation node) {
         return node.transform((ExpressionNode) node.body.accept(this));
     }
 
     @Override
-    public ValueEquation visit(ValueEquation node) {
+    default Node visit(ValueEquation node) {
         var id = (IdentifierNode) node.id.accept(this);
         var body = (ExpressionNode) node.body.accept(this);
 
@@ -495,7 +492,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public TypeAssertion visit(TypeAssertion node) {
+    default Node visit(TypeAssertion node) {
         var id = (IdentifierNode) node.id.accept(this);
 
         var quantNodes = node.quantNodes
@@ -509,7 +506,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public QuantNode visit(QuantNode node) {
+    default Node visit(QuantNode node) {
         var ids = node.ids
                 .stream()
                 .map(id -> (TypeIdentifierNode) id.accept(this))
@@ -524,7 +521,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public TypePredicateNode visit(TypePredicateNode node) {
+    default Node visit(TypePredicateNode node) {
         var args = node.args
                 .stream()
                 .map(arg -> (TypeNode) arg.accept(this))
@@ -534,28 +531,28 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public DataDefinitionNode visit(DataDefinitionNode node) {
+    default Node visit(DataDefinitionNode node) {
         return new DataDefinitionNode(node.location(), (TypeNode) node.declaredType.accept(this), node.bindings);
     }
 
     @Override
-    public DataQueryNode visit(DataQueryNode node) {
+    default Node visit(DataQueryNode node) {
         var source = (IdentifierNode) node.source.accept(this);
         return new DataQueryNode(node.contraDims, node.coDims, source, node.condition, node.location());
     }
 
     @Override
-    public RecordDefinition visit(RecordDefinition node) {
+    default Node visit(RecordDefinition node) {
         return node;
     }
 
     @Override
-    public ExponentNode visit(ExponentNode node) {
+    default Node visit(ExponentNode node) {
         return node.transform((ExpressionNode) node.base.accept(this));
     }
 
     @Override
-    public ComprehensionNode visit(ComprehensionNode node) {
+    default Node visit(ComprehensionNode node) {
         var expr = (ExpressionNode) node.expression.accept(this);
 
         var clauses = node.clauses
@@ -567,7 +564,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ComprehensionNode.GeneratorClause visit(ComprehensionNode.GeneratorClause clause) {
+    default Node visit(ComprehensionNode.GeneratorClause clause) {
         var id = (IdentifierNode) clause.id.accept(this);
 
         var expression = (ExpressionNode) clause.expression.accept(this);
@@ -576,14 +573,14 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ComprehensionNode.FilterClause visit(ComprehensionNode.FilterClause clause) {
+    default ComprehensionNode.FilterClause visit(ComprehensionNode.FilterClause clause) {
         var expression = (ExpressionNode) clause.expression.accept(this);
 
         return clause.transform(expression);
     }
 
     @Override
-    public ComprehensionNode.TupleGeneratorClause visit(ComprehensionNode.TupleGeneratorClause clause) {
+    default Node visit(ComprehensionNode.TupleGeneratorClause clause) {
         var ids = clause.ids
                 .stream()
                 .map(id -> (IdentifierNode) id.accept(this))
@@ -595,7 +592,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ComprehensionNode.AssignmentClause visit(ComprehensionNode.AssignmentClause clause) {
+    default Node visit(ComprehensionNode.AssignmentClause clause) {
         var id = (IdentifierNode) clause.id.accept(this);
 
         var value = (ExpressionNode) clause.value.accept(this);
@@ -604,7 +601,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ComprehensionNode.TupleAssignmentClause visit(ComprehensionNode.TupleAssignmentClause clause) {
+    default Node visit(ComprehensionNode.TupleAssignmentClause clause) {
         var ids = clause.ids
                 .stream()
                 .map(id -> (IdentifierNode) id.accept(this))
@@ -616,7 +613,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public ListLiteralNode visit(ListLiteralNode node) {
+    default Node visit(ListLiteralNode node) {
         var elements = node.elements
                 .stream()
                 .map(element -> (ExpressionNode) element.accept(this))
@@ -626,7 +623,7 @@ public class Transformation implements VisitorAlt<Node> {
     }
 
     @Override
-    public SetLiteralNode visit(SetLiteralNode node) {
+    default Node visit(SetLiteralNode node) {
         var elements = node.elements
                 .stream()
                 .map(element -> (ExpressionNode) element.accept(this))

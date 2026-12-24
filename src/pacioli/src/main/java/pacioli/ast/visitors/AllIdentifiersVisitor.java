@@ -26,7 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Node;
 import pacioli.ast.Traversal;
 import pacioli.ast.expression.IdentifierNode;

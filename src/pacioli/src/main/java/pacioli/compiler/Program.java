@@ -245,7 +245,7 @@ public class Program {
                         .isGlobal(true)
                         .declaredType(def)
                         .isPublic(false)
-                        .primitiveArgs(def.arguments().orElse(null));
+                        .primitiveArgs(def.argumentNames().orElse(null));
             }
         }
 
@@ -596,7 +596,7 @@ public class Program {
         for (ValueInfo info : prog.values().allInfos()) {
             if (info.definition().isPresent() && info.isFromFile(prog.file())) {
                 ValueDefinition definition = info.definition().get();
-                ExpressionNode newBody = new TransformConversions().expAccept(definition.body);
+                ExpressionNode newBody = (ExpressionNode) definition.body.accept(new TransformConversions());
                 definition.body = newBody;
 
             }

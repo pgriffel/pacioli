@@ -28,7 +28,6 @@ import java.util.Stack;
 
 import pacioli.ast.Node;
 import pacioli.ast.Traversal;
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.ExpressionNode;

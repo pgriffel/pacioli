@@ -25,7 +25,6 @@ package pacioli.ast.visitors;
 import java.util.ArrayList;
 import java.util.List;
 
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Traversal;
 import pacioli.ast.definition.Toplevel;
 import pacioli.ast.expression.ApplicationNode;

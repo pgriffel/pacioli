@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Stack;
 
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Traversal;
 import pacioli.ast.definition.AliasDefinition;
 import pacioli.ast.definition.Definition;

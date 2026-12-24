@@ -26,11 +26,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import pacioli.ast.Node;
-import pacioli.ast.IdentityTransformation;
 import pacioli.ast.ProgramNode;
+import pacioli.ast.Transformation;
 import pacioli.ast.definition.Declaration;
 import pacioli.ast.definition.Definition;
 import pacioli.ast.definition.MultiDeclaration;
+import pacioli.ast.definition.TypeDefinition;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.ComprehensionNode;
 import pacioli.ast.expression.ExponentNode;
@@ -54,13 +55,13 @@ import pacioli.compiler.PacioliException;
  * 
  * See the LoweringVisitor for further simplifications later on.
  */
-public class DesugarVisitor extends IdentityTransformation {
+public class DesugarVisitor implements Transformation {
 
     // Global to capture newly introduced definitions
     List<Definition> desugared = new ArrayList<>();
 
     @Override
-    public void visit(ProgramNode node) {
+    public ProgramNode visit(ProgramNode node) {
 
         // Create single declarations for the multideclarations
         List<Definition> noMultis = new ArrayList<Definition>();
@@ -77,12 +78,12 @@ public class DesugarVisitor extends IdentityTransformation {
 
         // Desugar the definitions.
         for (Definition def : noMultis) {
-            Node desugaredNode = nodeAccept(def);
+            Node desugaredNode = def.accept(this);
             assert (desugaredNode instanceof Definition);
             desugared.add((Definition) desugaredNode);
         }
 
-        returnNode(new ProgramNode(node.location(), node.includes(), node.imports(), node.exports(), desugared));
+        return new ProgramNode(node.location(), node.includes(), node.imports(), node.exports(), desugared);
     }
 
     /**
@@ -90,9 +91,9 @@ public class DesugarVisitor extends IdentityTransformation {
      * construction is needed to resolve the ambiguity of singleton tuples.
      *
      */
-    public void visit(IdListNode node) {
+    public IdentifierNode visit(IdListNode node) {
         if (node.ids.size() == 1 && node.ids.get(0) instanceof IdentifierNode) {
-            returnNode(node.ids.get(0));
+            return node.ids.get(0);
         } else {
             throw new RuntimeException("Visit error", new PacioliException(node.location(),
                     "Didn't expect tuple destructuring here. Did you mean tuple(...)? Destructuring a tuple is only possible in a let or comprehension, or by applying a function to the tuple."));
@@ -100,9 +101,9 @@ public class DesugarVisitor extends IdentityTransformation {
     }
 
     @Override
-    public void visit(LetNode node) {
+    public Node visit(LetNode node) {
 
-        ExpressionNode desugaredBody = (ExpressionNode) nodeAccept(node.body);
+        ExpressionNode desugaredBody = (ExpressionNode) node.body.accept(this);
 
         if (node.binding instanceof LetTupleBindingNode tup) {
             boolean DESUGAR_LET_TUPLE_BINDING = false;
@@ -110,35 +111,35 @@ public class DesugarVisitor extends IdentityTransformation {
             if (DESUGAR_LET_TUPLE_BINDING) {
                 ExpressionNode fun = new LambdaNode(freshUnderscores(idNames(tup.vars)), desugaredBody, tup.location());
 
-                returnNode(new ApplicationNode(
+                return new ApplicationNode(
                         new IdentifierNode("apply", tup.location().collapse()),
-                        Arrays.asList(fun, expAccept(tup.value)),
-                        tup.location()));
+                        Arrays.asList(fun, (ExpressionNode) tup.value.accept(this)),
+                        tup.location());
             } else {
                 var vars = freshUnderscores2(tup.vars);
 
                 LetTupleBindingNode desugaredBinding = new LetTupleBindingNode(
                         tup.location(),
                         vars,
-                        (ExpressionNode) nodeAccept(tup.value));
+                        (ExpressionNode) tup.value.accept(this));
 
-                returnNode(new LetNode(desugaredBinding, desugaredBody, node.location()));
+                return new LetNode(desugaredBinding, desugaredBody, node.location());
             }
 
         } else if (node.binding instanceof LetFunctionBindingNode nd) {
             List<String> eArgs = freshUnderscores(idNames(nd.args)); // remove fresh underscors
-            ExpressionNode eFun = new LambdaNode(eArgs, expAccept(nd.body), nd.location());
+            ExpressionNode eFun = new LambdaNode(eArgs, (ExpressionNode) nd.body.accept(this), nd.location());
             LetBindingNode bind = new LetBindingNode(nd.location(), nd.name.name(), eFun);
 
-            returnNode(new LetNode(bind, expAccept(node.body), node.location()));
+            return new LetNode(bind, (ExpressionNode) node.body.accept(this), node.location());
 
         } else if (node.binding instanceof LetBindingNode bind) {
             LetBindingNode desugaredBinding = new LetBindingNode(
                     node.binding.location(),
                     bind.var,
-                    expAccept(bind.value));
+                    (ExpressionNode) bind.value.accept(this));
 
-            returnNode(new LetNode(desugaredBinding, desugaredBody, node.location()));
+            return new LetNode(desugaredBinding, desugaredBody, node.location());
 
         } else {
             throw new RuntimeException("Unexpected binding");
@@ -186,7 +187,7 @@ public class DesugarVisitor extends IdentityTransformation {
     }
 
     @Override
-    public void visit(RecordDefinition node) {
+    public TypeDefinition visit(RecordDefinition node) {
 
         for (RecordDefinition.FieldDefinition binding : node.fields) {
 
@@ -203,17 +204,16 @@ public class DesugarVisitor extends IdentityTransformation {
         this.desugared.add(node.constructorDeclaration());
         this.desugared.add(node.constructorDefinition());
 
-        returnNode(node.typeDefinition());
-
+        return node.typeDefinition();
     }
 
     @Override
-    public void visit(ExponentNode node) {
-        returnNode(node.asProducts());
+    public Node visit(ExponentNode node) {
+        return node.asProducts();
     }
 
     @Override
-    public void visit(ComprehensionNode.TupleGeneratorClause clause) {
+    public ComprehensionNode.TupleGeneratorClause visit(ComprehensionNode.TupleGeneratorClause clause) {
 
         // Replace underscores
         List<IdentifierNode> ids = new ArrayList<>();
@@ -222,13 +222,13 @@ public class DesugarVisitor extends IdentityTransformation {
             ids.add(id.freshIfUnderscore());
         }
 
-        ExpressionNode expression = expAccept(clause.expression);
+        var expression = (ExpressionNode) clause.expression.accept(this);
 
-        returnNode(clause.transform(ids, expression));
+        return clause.transform(ids, expression);
     }
 
     @Override
-    public void visit(ComprehensionNode.TupleAssignmentClause clause) {
+    public ComprehensionNode.TupleAssignmentClause visit(ComprehensionNode.TupleAssignmentClause clause) {
 
         // Replace underscores
         List<IdentifierNode> ids = new ArrayList<>();
@@ -237,13 +237,13 @@ public class DesugarVisitor extends IdentityTransformation {
             ids.add(id.freshIfUnderscore());
         }
 
-        ExpressionNode value = expAccept(clause.value);
+        var value = (ExpressionNode) clause.value.accept(this);
 
-        returnNode(clause.transform(ids, value));
+        return clause.transform(ids, value);
     }
 
     @Override
-    public void visit(ComprehensionNode node) {
+    public Node visit(ComprehensionNode node) {
         if (node.hasOperator()) {
             // Remove the operator
             var withoutOp = new ComprehensionNode(node.kind, node.expression,
@@ -258,11 +258,11 @@ public class DesugarVisitor extends IdentityTransformation {
             }
 
             // Add a function call that does the equivalent of the operator
-            returnNode(new ApplicationNode(node.operatorFunction(), Arrays.asList(comp),
-                    node.location()));
+            return new ApplicationNode(node.operatorFunction(), Arrays.asList(comp),
+                    node.location());
 
         } else {
-            super.visit(node);
+            return Transformation.super.visit(node);
         }
     }
 

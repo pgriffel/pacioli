@@ -22,7 +22,6 @@
 
 package pacioli.ast.visitors;
 
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Node;
 import pacioli.ast.Traversal;
 import pacioli.ast.expression.AssignmentNode;

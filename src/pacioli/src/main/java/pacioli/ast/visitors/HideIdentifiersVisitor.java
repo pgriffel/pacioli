@@ -25,7 +25,7 @@ package pacioli.ast.visitors;
 import java.util.ArrayList;
 import java.util.List;
 
-import pacioli.ast.IdentityTransformation;
+import pacioli.ast.Transformation;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.unit.UnitIdentifierNode;
 import pacioli.types.ast.TypeApplicationNode;
@@ -41,36 +41,36 @@ import pacioli.types.ast.TypeNode;
  * all show up when hovering over identifiers in a record definition. To fix
  * this all these identifiers are hidden during desugaring.
  */
-public class HideIdentifiersVisitor extends IdentityTransformation {
+public class HideIdentifiersVisitor implements Transformation {
 
     @Override
-    public void visit(TypeIdentifierNode node) {
-        returnNode(node.collapseLocation());
+    public TypeIdentifierNode visit(TypeIdentifierNode node) {
+        return node.collapseLocation();
     }
 
     @Override
-    public void visit(IdentifierNode node) {
-        returnNode(node.collapseLocation());
+    public IdentifierNode visit(IdentifierNode node) {
+        return node.collapseLocation();
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
-        if (nodeAccept(node.name) instanceof TypeIdentifierNode id) {
+    public UnitIdentifierNode visit(UnitIdentifierNode node) {
+        if (node.name.accept(this) instanceof TypeIdentifierNode id) {
             var copy = new UnitIdentifierNode(node.location().collapse(), node.prefix, id);
             copy.info = node.info;
-            returnNode(copy);
+            return copy;
         } else {
             throw new RuntimeException("expected a TypeIdentifierNode");
         }
     }
 
     @Override
-    public void visit(TypeApplicationNode node) {
+    public TypeApplicationNode visit(TypeApplicationNode node) {
         List<TypeNode> args = new ArrayList<TypeNode>();
         for (TypeNode arg : node.args) {
-            args.add(typeAccept(arg));
+            args.add((TypeNode) arg.accept(this));
         }
-        returnNode(node.transform((TypeIdentifierNode) node.op.hideIdentifiers(), args));
+        return node.transform((TypeIdentifierNode) node.op.hideIdentifiers(), args);
     }
 
 }

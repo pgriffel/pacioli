@@ -25,7 +25,8 @@ package pacioli.ast.visitors;
 import java.util.ArrayList;
 import java.util.List;
 
-import pacioli.ast.IdentityTransformation;
+import pacioli.ast.Node;
+import pacioli.ast.Transformation;
 import pacioli.ast.expression.ConversionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.MatrixLiteralNode;
@@ -47,12 +48,12 @@ import uom.Unit;
  * This is more generic than what is needed because currently conversions are
  * toplevels and cannot occur everywhere in an expression as is handled here.
  */
-public class TransformConversions extends IdentityTransformation {
+public class TransformConversions implements Transformation {
 
     public TransformConversions() {
     }
 
-    public void visit(ConversionNode node) {
+    public Node visit(ConversionNode node) {
 
         Location location = node.location();
 
@@ -155,9 +156,9 @@ public class TransformConversions extends IdentityTransformation {
             MatrixLiteralNode literal = new MatrixLiteralNode(location, node.typeNode, conversionFactors);
             literal.rowDim = node.rowDim;
             literal.columnDim = node.columnDim;
-            returnNode(literal);
+            return literal;
         } else {
-            returnNode(node);
+            return node;
         }
     }
 }

@@ -49,7 +49,7 @@ import pacioli.types.type.TypeIdentifier;
 import pacioli.types.type.matrix.IndexType;
 import pacioli.types.type.matrix.MatrixType;
 
-public class ResolveVisitor extends Transformation {
+public class ResolveVisitor implements Transformation {
 
     private Deque<SymbolTable<TypeInfo>> typeTables = new ArrayDeque<>();
     private Deque<SymbolTable<ValueInfo>> valueTables = new ArrayDeque<>();
@@ -81,7 +81,7 @@ public class ResolveVisitor extends Transformation {
     public TypeDefinition visit(TypeDefinition node) {
         typeTables.push(createSymbolTable(node.createContext(), node.location()));
 
-        var resolved = super.visit(node);
+        var resolved = (TypeDefinition) Transformation.super.visit(node);
 
         typeTables.pop();
 
@@ -101,7 +101,7 @@ public class ResolveVisitor extends Transformation {
             throw new PacioliException(node.location(), "Type identifier %s unknown", name);
         }
 
-        var resolved = super.visit(node);
+        var resolved = (UnitVectorDefinition) Transformation.super.visit(node);
 
         resolved.unitNode.info = typeInfo;
 
@@ -136,7 +136,7 @@ public class ResolveVisitor extends Transformation {
         // Push the symboltable on the stack and resolve the body
         valueTables.push(table);
 
-        LambdaNode lambda = super.visit(node);
+        var lambda = (LambdaNode) Transformation.super.visit(node);
 
         valueTables.pop();
 
@@ -165,7 +165,7 @@ public class ResolveVisitor extends Transformation {
 
         // Push the symboltable on the stack and resolve the body
         valueTables.push(table);
-        ForTupleNode forNode = super.visit(node);
+        var forNode = (ForTupleNode) Transformation.super.visit(node);
         valueTables.pop();
 
         forNode.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
@@ -193,7 +193,7 @@ public class ResolveVisitor extends Transformation {
 
         // Push the symboltable on the stack and resolve the body
         valueTables.push(table);
-        ForNode forNode = super.visit(node);
+        var forNode = (ForNode) Transformation.super.visit(node);
         valueTables.pop();
 
         forNode.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
@@ -243,7 +243,7 @@ public class ResolveVisitor extends Transformation {
             });
         }
 
-        return super.visit(node);
+        return (ApplicationNode) Transformation.super.visit(node);
     }
 
     @Override
@@ -256,7 +256,7 @@ public class ResolveVisitor extends Transformation {
             throw new PacioliBug(node.location(), "Variable '%s' is not resolved", node.var.name());
         }
 
-        var resolved = super.visit(node);
+        var resolved = (AssignmentNode) Transformation.super.visit(node);
 
         // Store the info in the variable and resolve the value
         // TODO: this mutates the original var!!!
@@ -326,7 +326,7 @@ public class ResolveVisitor extends Transformation {
             throw new PacioliBug(node.location(), "No result place for return");
         }
 
-        var resolved = super.visit(node);
+        var resolved = (ReturnNode) Transformation.super.visit(node);
 
         // Pick up the name for the result place that was set by the StatementNode
         // visit and store the info for the result place for later use
@@ -341,7 +341,7 @@ public class ResolveVisitor extends Transformation {
             throw new PacioliBug(node.location(), "No result place for return");
         }
 
-        var resolved = super.visit(node);
+        var resolved = (ReturnVoidNode) Transformation.super.visit(node);
 
         // Pick up the name for the result place that was set by the StatementNode
         // visit and store the info for the result place for later use
@@ -416,7 +416,7 @@ public class ResolveVisitor extends Transformation {
         // Resolve the body
         statementResult.push(resultName);
         valueTables.push(table);
-        var resolved = super.visit(node);
+        var resolved = (StatementNode) Transformation.super.visit(node);
         valueTables.pop();
         statementResult.pop();
 
@@ -443,7 +443,7 @@ public class ResolveVisitor extends Transformation {
     @Override
     public TupleAssignmentNode visit(TupleAssignmentNode node) {
 
-        var resolved = super.visit(node);
+        var resolved = (TupleAssignmentNode) Transformation.super.visit(node);
 
         // Find the info. It should have been created in a statement node.
         for (IdentifierNode var : resolved.vars) {
@@ -468,7 +468,7 @@ public class ResolveVisitor extends Transformation {
                             node.indexSetName()));
         }
 
-        var resolved = super.visit(node);
+        var resolved = (BangTypeNode) Transformation.super.visit(node);
 
         resolved.indexSet().info = indexSetInfo;
 
@@ -495,7 +495,7 @@ public class ResolveVisitor extends Transformation {
 
         typeTables.push(table);
 
-        var resolved = super.visit(node);
+        var resolved = (SchemaNode) Transformation.super.visit(node);
 
         typeTables.pop();
 
@@ -528,7 +528,7 @@ public class ResolveVisitor extends Transformation {
             throw new PacioliException(node.location(), "unit %s unknown", node.name());
         }
 
-        var resolved = super.visit(node);
+        var resolved = (UnitIdentifierNode) Transformation.super.visit(node);
 
         resolved.info = unitInfo;
 
@@ -584,7 +584,7 @@ public class ResolveVisitor extends Transformation {
         }
 
         valueTables.push(table);
-        var binding = super.visit(node);
+        var binding = (LetFunctionBindingNode) Transformation.super.visit(node);
         valueTables.pop();
 
         binding.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));

@@ -25,7 +25,6 @@ package pacioli.ast.visitors;
 import java.math.BigDecimal;
 import java.util.Stack;
 
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Traversal;
 import pacioli.ast.definition.AliasDefinition;
 import pacioli.ast.unit.NumberUnitNode;

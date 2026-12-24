@@ -87,7 +87,7 @@ public interface Node extends Printable {
      * @return A copy of node with all syntactice sugar replaced
      */
     default public Node desugar() {
-        return new DesugarVisitor().nodeAccept(this);
+        return accept(new DesugarVisitor());
     }
 
     /**
@@ -96,11 +96,11 @@ public interface Node extends Printable {
      * @return A copy of node with all remaining syntactice sugar replaced
      */
     default public Node lower() {
-        return new LoweringVisitor().nodeAccept(this);
+        return accept(new LoweringVisitor());
     }
 
     default public Node hideIdentifiers() {
-        return new HideIdentifiersVisitor().nodeAccept(this);
+        return accept(new HideIdentifiersVisitor());
     }
 
     default public void rewriteOverloads() {
@@ -149,7 +149,7 @@ public interface Node extends Printable {
     }
 
     default public Node liftStatements(PacioliFile file, PacioliTable prog, PacioliTable env) {
-        return new LiftStatements(file, prog, env).nodeAccept(this);
+        return accept(new LiftStatements(file, prog, env));
     }
 
     default public <N extends Node> N liftStatements(PacioliFile file, PacioliTable program, PacioliTable env,
