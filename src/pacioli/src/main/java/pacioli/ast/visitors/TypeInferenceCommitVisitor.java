@@ -22,7 +22,7 @@
 
 package pacioli.ast.visitors;
 
-import pacioli.ast.IdentityVisitor;
+import pacioli.ast.Traversal;
 import pacioli.ast.expression.ComprehensionNode;
 import pacioli.ast.expression.ForNode;
 import pacioli.ast.expression.ForTupleNode;
@@ -45,7 +45,7 @@ import pacioli.types.type.TypeObject;
  * the proper constraint. After solving the constraints, this visitor replaces
  * the type variable with the solved type.
  */
-public class TypeInferenceCommitVisitor extends IdentityVisitor {
+public class TypeInferenceCommitVisitor implements Traversal {
 
     private final Substitution substitution;
 
@@ -60,7 +60,7 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(LetNode node) {
+    public void traverse(LetNode node) {
         if (node.isResolved()) {
             if (node.binding instanceof LetBindingNode letBinding) {
                 commit(node.valueTable().lookup(letBinding.var));
@@ -77,41 +77,41 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
                 }
             }
         }
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 
     @Override
-    public void visit(LambdaNode node) {
+    public void traverse(LambdaNode node) {
         SymbolTable<ValueInfo> table = node.valueTable();
 
         for (String arg : node.arguments) {
             commit(table.lookup(arg));
         }
 
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 
     @Override
-    public void visit(ForNode node) {
+    public void traverse(ForNode node) {
         if (node.isResolved()) {
             commit(node.valueTable().lookup(node.var.name()));
         }
 
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 
     @Override
-    public void visit(ForTupleNode node) {
+    public void traverse(ForTupleNode node) {
         if (node.isResolved()) {
             for (var var : node.vars) {
                 commit(node.valueTable().lookup(var.name()));
             }
         }
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 
     @Override
-    public void visit(ComprehensionNode node) {
+    public void traverse(ComprehensionNode node) {
         for (var clause : node.clauses) {
             if (clause instanceof ComprehensionNode.GeneratorClause generator) {
                 commit(generator.id.info());
@@ -127,11 +127,11 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
                 }
             }
         }
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
         for (var info : node.valueTable().localInfos()) {
             commit(info);
         }
@@ -139,6 +139,6 @@ public class TypeInferenceCommitVisitor extends IdentityVisitor {
             commit(info);
         }
         commit(node.getResultInfo());
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 }

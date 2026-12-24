@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Stack;
 
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.IdentityVisitor;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
@@ -47,7 +48,7 @@ import pacioli.compiler.PacioliException;
  * StatementNode. Not nested StatenmentNodes! All statement that can mutate the
  * vars in the StatementNode's table. Thus, assignments and returns only.
  */
-public class CollectStatementsVisitor extends IdentityVisitor {
+public class CollectStatementsVisitor implements Traversal {
 
     private Stack<List<Node>> typeStack = new Stack<List<Node>>();
 
@@ -66,31 +67,31 @@ public class CollectStatementsVisitor extends IdentityVisitor {
     // -------------------------------------------------------------------------
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
     }
 
     @Override
-    public void visit(AssignmentNode node) {
+    public void traverse(AssignmentNode node) {
         typeStack.peek().add(node);
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
         typeStack.peek().add(node);
     }
 
     @Override
-    public void visit(ReturnNode node) {
+    public void traverse(ReturnNode node) {
         typeStack.peek().add(node);
     }
 
     @Override
-    public void visit(ReturnVoidNode node) {
+    public void traverse(ReturnVoidNode node) {
         typeStack.peek().add(node);
     }
 
     @Override
-    public void visit(SequenceNode node) {
+    public void traverse(SequenceNode node) {
         for (ExpressionNode st : node.items) {
             List<Node> all = nodeAccept(st);
             for (Node n : all) {
@@ -105,7 +106,7 @@ public class CollectStatementsVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(IfStatementNode node) {
+    public void traverse(IfStatementNode node) {
         typeStack.peek().addAll(nodeAccept(node.getMainCase().body()));
         for (var clause : node.getOtherCases()) {
             typeStack.peek().addAll(nodeAccept(clause.body()));
@@ -116,22 +117,22 @@ public class CollectStatementsVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(WhileNode node) {
+    public void traverse(WhileNode node) {
         typeStack.peek().addAll(nodeAccept(node.body));
     }
 
     @Override
-    public void visit(ForNode node) {
+    public void traverse(ForNode node) {
         typeStack.peek().addAll(nodeAccept(node.body));
     }
 
     @Override
-    public void visit(ForTupleNode node) {
+    public void traverse(ForTupleNode node) {
         typeStack.peek().addAll(nodeAccept(node.body));
     }
 
     @Override
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
     }
 
 }

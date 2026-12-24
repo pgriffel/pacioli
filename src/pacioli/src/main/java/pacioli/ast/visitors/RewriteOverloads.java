@@ -23,12 +23,12 @@
 package pacioli.ast.visitors;
 
 import pacioli.Pacioli;
-import pacioli.ast.IdentityVisitor;
+import pacioli.ast.Traversal;
 import pacioli.ast.expression.ApplicationNode;
 
-public class RewriteOverloads extends IdentityVisitor {
+public class RewriteOverloads implements Traversal {
 
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
         if (node.hasId()) {
             if (node.id().info().typeClass().isPresent()) {
                 if (Pacioli.Options.showClassRewriting) {

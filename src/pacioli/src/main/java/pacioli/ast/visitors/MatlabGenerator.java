@@ -25,7 +25,7 @@ package pacioli.ast.visitors;
 import java.util.ArrayList;
 import java.util.List;
 
-import pacioli.ast.IdentityVisitor;
+import pacioli.ast.Traversal;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.BranchNode;
@@ -66,7 +66,7 @@ import pacioli.types.ast.TypeMultiplyNode;
 import pacioli.types.ast.TypePerNode;
 import pacioli.types.ast.TypePowerNode;
 
-public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
+public class MatlabGenerator implements Traversal {
 
     Printer out;
     CompilationSettings settings;
@@ -83,7 +83,7 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
         // Is this if necessary?
         if (node.function instanceof IdentifierNode) {
             IdentifierNode id = (IdentifierNode) node.function;
@@ -96,18 +96,18 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
             node.function.accept(this);
         }
         out.write("(");
-        out.writeCommaSeparated(node.arguments, this);
+        // out.writeCommaSeparated(node.arguments, this);
         out.write(")");
     }
 
     @Override
-    public void visit(AssignmentNode node) {
+    public void traverse(AssignmentNode node) {
         out.format("%s = ", node.var.name());
         node.value.accept(this);
     }
 
     @Override
-    public void visit(BranchNode node) {
+    public void traverse(BranchNode node) {
         out.write("_if(");
         node.test.accept(this);
         out.write(", @() ");
@@ -118,18 +118,18 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ConstNode node) {
+    public void traverse(ConstNode node) {
         out.format("%s", node.valueString());
     }
 
     @Override
-    public void visit(ConversionNode node) {
+    public void traverse(ConversionNode node) {
         throw new RuntimeException("No dynamic conversions in MATLAB",
                 new PacioliException(node.location(), "The type %s is not closed", node.typeNode.pretty()));
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         if (node.isGlobal()) {
             if (false) {
                 out.write("fetch_global(\"");
@@ -152,7 +152,7 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(IfStatementNode node) {
+    public void traverse(IfStatementNode node) {
         out.write("FIXME");
         // out.write("if (");
         // node.test.accept(this);
@@ -170,25 +170,25 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
         out.format("{%s,%s}", node.position(), node.size());
     }
 
     @Override
-    public void visit(LambdaNode node) {
+    public void traverse(LambdaNode node) {
         List<String> args = new ArrayList<String>();
         for (String arg : node.arguments) {
             args.add(arg.toLowerCase());
         }
         out.write("(@(");
-        out.writeStringsCommaSeparated(args, this);
+        // out.writeStringsCommaSeparated(args, this);
         out.write(")");
         node.expression.accept(this);
         out.format(")");
     }
 
     @Override
-    public void visit(MatrixLiteralNode node) {
+    public void traverse(MatrixLiteralNode node) {
 
         int nrRows = node.rowDim.size();
         int nrColumns = node.columnDim.size();
@@ -224,12 +224,12 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(MatrixTypeNode node) {
+    public void traverse(MatrixTypeNode node) {
         out.format("ones(%s, %s)", node.rowDim.size(), node.columnDim.size());
     }
 
     @Override
-    public void visit(ProjectionNode node) {
+    public void traverse(ProjectionNode node) {
         out.format("%s", node.getClass());
         // old (wrong) code
         // return String.format("(@(%s) %s)", numString(), body.compileToMATLAB());
@@ -237,7 +237,7 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ReturnNode node) {
+    public void traverse(ReturnNode node) {
         out.write("result = ");
         node.value.accept(this);
         out.newline();
@@ -246,7 +246,7 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(SequenceNode node) {
+    public void traverse(SequenceNode node) {
         for (ExpressionNode item : node.items) {
             item.accept(this);
             out.write(";");
@@ -255,18 +255,18 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
         node.body.accept(this);
 
     }
 
     @Override
-    public void visit(StringNode node) {
+    public void traverse(StringNode node) {
         out.format("\"%s\"", node.valueString());
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
         String tmpVar = freshName();
         out.format("%s = ", tmpVar);
         node.tuple.accept(this);
@@ -278,7 +278,7 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(WhileNode node) {
+    public void traverse(WhileNode node) {
         out.write("while (");
         node.test.accept(this);
         out.write(")");
@@ -290,103 +290,103 @@ public class MatlabGenerator extends IdentityVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(BangTypeNode node) {
+    public void traverse(BangTypeNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(FunctionTypeNode node) {
+    public void traverse(FunctionTypeNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(NumberTypeNode node) {
+    public void traverse(NumberTypeNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(SchemaNode node) {
+    public void traverse(SchemaNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(TypeApplicationNode node) {
+    public void traverse(TypeApplicationNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(TypeIdentifierNode node) {
+    public void traverse(TypeIdentifierNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(TypePowerNode node) {
+    public void traverse(TypePowerNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(PrefixUnitTypeNode node) {
+    public void traverse(PrefixUnitTypeNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(TypeMultiplyNode node) {
+    public void traverse(TypeMultiplyNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(TypeDivideNode node) {
+    public void traverse(TypeDivideNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(TypeKroneckerNode node) {
+    public void traverse(TypeKroneckerNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(TypePerNode node) {
+    public void traverse(TypePerNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(NumberUnitNode node) {
+    public void traverse(NumberUnitNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
+    public void traverse(UnitIdentifierNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(UnitOperationNode node) {
+    public void traverse(UnitOperationNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(UnitPowerNode node) {
+    public void traverse(UnitPowerNode node) {
         out.format("%s", node.getClass());
 
     }
 
     @Override
-    public void visit(LetNode node) {
+    public void traverse(LetNode node) {
         node.asApplication().accept(this);
     }
 }

@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.Stack;
 
 import pacioli.ast.IdentityVisitor;
+import pacioli.ast.Traversal;
 import pacioli.ast.definition.AliasDefinition;
 import pacioli.ast.definition.Definition;
 import pacioli.compiler.Location;
@@ -80,7 +81,7 @@ import pacioli.types.type.matrix.VectorUnitVar;
 import uom.Fraction;
 import uom.Unit;
 
-public class TypeEvaluator extends IdentityVisitor {
+public class TypeEvaluator implements Traversal {
 
     private Stack<TypeObject> typeStack;
 
@@ -108,8 +109,8 @@ public class TypeEvaluator extends IdentityVisitor {
         if (type instanceof MatrixType mt) {
             return mt;
         } else {
-            visitorThrow(location, "Expected a matrix type, not a %s", type.description());
-            throw new RuntimeException(" visitorThrow broken?");
+            throw new PacioliException(location, "Expected a matrix type, not a %s", type.description());
+            // throw new RuntimeException(" visitorThrow broken?");
         }
     }
 
@@ -122,7 +123,7 @@ public class TypeEvaluator extends IdentityVisitor {
     // -------------------------------------------------------------------------
 
     @Override
-    public void visit(BangTypeNode node) {
+    public void traverse(BangTypeNode node) {
 
         // The index type and row unit for the to be created matrix type
         IndexType indexType;
@@ -167,20 +168,20 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(FunctionTypeNode node) {
+    public void traverse(FunctionTypeNode node) {
         returnType(new FunctionType(typeAccept(node.domain), typeAccept(node.range)));
     }
 
     @Override
-    public void visit(NumberTypeNode node) {
+    public void traverse(NumberTypeNode node) {
         if (!new BigDecimal(node.number).equals(BigDecimal.ONE)) {
-            visitorThrow(node.location(), "Didn't expect number, just a 1");
+            throw new PacioliException(node.location(), "Didn't expect number, just a 1");
         }
         returnType(new MatrixType(ScalarBase.ONE));
     }
 
     @Override
-    public void visit(SchemaNode node) {
+    public void traverse(SchemaNode node) {
         List<TypePredicate> predicates = new ArrayList<>();
         for (QuantNode quantNode : node.quantNodes) {
             for (TypePredicateNode condition : quantNode.conditions) {
@@ -196,7 +197,7 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypeApplicationNode node) {
+    public void traverse(TypeApplicationNode node) {
 
         // Evaluate the arguments
         List<TypeObject> types = new ArrayList<TypeObject>();
@@ -224,7 +225,7 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypeIdentifierNode node) {
+    public void traverse(TypeIdentifierNode node) {
 
         // Find identifier info. The node must have been resolved.
         Info info = node.info;
@@ -302,7 +303,7 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(PrefixUnitTypeNode node) {
+    public void traverse(PrefixUnitTypeNode node) {
         if (node.unit.info instanceof ScalarBaseInfo scalarBaseInfo) {
             returnType(new MatrixType(Unit.from(new ScalarBaseUnit(node.prefix.name(), scalarBaseInfo))));
         } else {
@@ -311,7 +312,7 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypeMultiplyNode node) {
+    public void traverse(TypeMultiplyNode node) {
 
         MatrixType left = matrixTypeAccept(node.left, node.location());
         MatrixType right = matrixTypeAccept(node.right, node.location());
@@ -327,7 +328,7 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypeDivideNode node) {
+    public void traverse(TypeDivideNode node) {
 
         MatrixType left = matrixTypeAccept(node.left, node.location());
         MatrixType right = matrixTypeAccept(node.right, node.location());
@@ -347,13 +348,13 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypePowerNode node) {
+    public void traverse(TypePowerNode node) {
         returnType(matrixTypeAccept(node.base, node.location())
                 .raise(new Fraction(Integer.parseInt(node.power.pretty()))));
     }
 
     @Override
-    public void visit(TypeKroneckerNode node) {
+    public void traverse(TypeKroneckerNode node) {
 
         // This can be a matrix type or an index set element type. The former
         // is something like X! % Y!. The latter something like X % Y. In the
@@ -373,7 +374,7 @@ public class TypeEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypePerNode node) {
+    public void traverse(TypePerNode node) {
         var left = matrixTypeAccept(node.left, node.left.location());
         var right = matrixTypeAccept(node.right, node.right.location());
         returnType(left.join(right.transpose().reciprocal()));

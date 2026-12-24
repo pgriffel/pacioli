@@ -25,8 +25,8 @@ package pacioli.ast.visitors;
 import java.util.HashSet;
 import java.util.Set;
 
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.definition.UnitDefinition;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.IdentifierNode;
@@ -38,7 +38,7 @@ import pacioli.types.ast.QuantNode;
 import pacioli.types.ast.TypeIdentifierNode;
 import pacioli.types.ast.TypePredicateNode;
 
-public class UsesVisitor extends IdentityVisitor {
+public class UsesVisitor implements Traversal {
 
     Set<Info> infos = new HashSet<Info>();
 
@@ -48,7 +48,7 @@ public class UsesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ValueDefinition node) {
+    public void traverse(ValueDefinition node) {
         // The UsesVisitor is called during type inference and during code generation.
         // In the first case the type is not yet present, in the second case it is.
         // TODO: it seems weird that uses gives different results!
@@ -61,7 +61,7 @@ public class UsesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypeIdentifierNode node) {
+    public void traverse(TypeIdentifierNode node) {
         assert (node.info != null);
         // assert (node.info.definition().isPresent());
         if (node.info.definition().isPresent()) {
@@ -70,7 +70,7 @@ public class UsesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         if (node.name().equals("nmode") || node.info().definition().isPresent()
                 || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             infos.add(node.info());
@@ -81,21 +81,21 @@ public class UsesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(UnitDefinition node) {
+    public void traverse(UnitDefinition node) {
         if (node.body.isPresent()) {
             node.body.get().accept(this);
         }
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
+    public void traverse(UnitIdentifierNode node) {
         assert (node.info != null);
         assert (node.info.definition().isPresent());
         infos.add(node.info);
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
         node.body.accept(this);
         for (Info info : node.shadowed.allInfos()) {
             infos.add(info);
@@ -103,7 +103,7 @@ public class UsesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(QuantNode node) {
+    public void traverse(QuantNode node) {
         // Skip the ids
         for (TypePredicateNode condition : node.conditions) {
             condition.accept(this);

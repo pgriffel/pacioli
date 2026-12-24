@@ -24,6 +24,7 @@ package pacioli.ast.visitors;
 
 import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.ConstNode;
 import pacioli.ast.expression.IdentifierNode;
@@ -33,7 +34,7 @@ import pacioli.ast.expression.StringNode;
 import pacioli.ast.expression.TupleAssignmentNode;
 import pacioli.ast.expression.BranchNode;
 
-public class CountNodes extends IdentityVisitor {
+public class CountNodes implements Traversal {
 
     private int count = 0;
 
@@ -51,46 +52,46 @@ public class CountNodes extends IdentityVisitor {
     // -------------------------------------------------------------------------
 
     @Override
-    public void visit(AssignmentNode node) {
+    public void traverse(AssignmentNode node) {
         count++;
         node.value.accept(this);
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
         count++;
         node.tuple.accept(this);
     }
 
     @Override
-    public void visit(BranchNode node) {
+    public void traverse(BranchNode node) {
         count += 5;
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 
     @Override
-    public void visit(LetNode node) {
+    public void traverse(LetNode node) {
         count += 5;
-        super.visit(node);
+        Traversal.super.traverse(node);
     }
 
     @Override
-    public void visit(ConstNode node) {
+    public void traverse(ConstNode node) {
         count++;
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         count++;
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
         count++;
     }
 
     @Override
-    public void visit(StringNode node) {
+    public void traverse(StringNode node) {
         count++;
     }
 

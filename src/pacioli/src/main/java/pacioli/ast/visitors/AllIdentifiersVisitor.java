@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.KeyNode;
 import pacioli.ast.unit.UnitIdentifierNode;
@@ -40,7 +41,7 @@ import pacioli.types.ast.TypeIdentifierNode;
  * Quick copy from usesVisitor for the language server. Collects all identifers
  * in an AST.
  */
-public class AllIdentifiersVisitor extends IdentityVisitor {
+public class AllIdentifiersVisitor implements Traversal {
 
     public static class IdentifierInfo {
         public final Node identifier;
@@ -101,13 +102,13 @@ public class AllIdentifiersVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypeIdentifierNode node) {
+    public void traverse(TypeIdentifierNode node) {
         assert (node.info != null);
         identifiers.add(new IdentifierInfo(node));
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         if (node.name().equals("nmode") || node.info().definition().isPresent()
                 || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             identifiers.add(new IdentifierInfo(node));
@@ -118,14 +119,14 @@ public class AllIdentifiersVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
+    public void traverse(UnitIdentifierNode node) {
         assert (node.info != null);
         assert (node.info.definition().isPresent());
         identifiers.add(new IdentifierInfo(node));
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
         // Just the Index set ids. Skip the keys.
         for (TypeIdentifierNode id : node.indexSets) {
             id.accept(this);

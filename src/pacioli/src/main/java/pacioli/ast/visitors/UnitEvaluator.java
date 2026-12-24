@@ -26,12 +26,14 @@ import java.math.BigDecimal;
 import java.util.Stack;
 
 import pacioli.ast.IdentityVisitor;
+import pacioli.ast.Traversal;
 import pacioli.ast.definition.AliasDefinition;
 import pacioli.ast.unit.NumberUnitNode;
 import pacioli.ast.unit.UnitIdentifierNode;
 import pacioli.ast.unit.UnitNode;
 import pacioli.ast.unit.UnitOperationNode;
 import pacioli.ast.unit.UnitPowerNode;
+import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.AliasInfo;
 import pacioli.symboltable.info.ScalarBaseInfo;
 import pacioli.types.type.matrix.ScalarBase;
@@ -39,7 +41,7 @@ import pacioli.types.type.matrix.ScalarBaseUnit;
 import uom.DimensionedNumber;
 import uom.Fraction;
 
-public class UnitEvaluator extends IdentityVisitor {
+public class UnitEvaluator implements Traversal {
 
     private Stack<DimensionedNumber<ScalarBase>> dimNumStack = new Stack<DimensionedNumber<ScalarBase>>();
 
@@ -63,12 +65,12 @@ public class UnitEvaluator extends IdentityVisitor {
     // -------------------------------------------------------------------------
 
     @Override
-    public void visit(NumberUnitNode node) {
+    public void traverse(NumberUnitNode node) {
         returnNode(ScalarBase.ONE.multiply(new BigDecimal(node.number)));
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
+    public void traverse(UnitIdentifierNode node) {
         if (node.info instanceof AliasInfo) {
             AliasDefinition def = (AliasDefinition) node.info.definition().get();
             returnNode(unitAccept(def.unit));
@@ -83,7 +85,7 @@ public class UnitEvaluator extends IdentityVisitor {
     }
 
     @Override
-    public void visit(UnitOperationNode node) {
+    public void traverse(UnitOperationNode node) {
 
         DimensionedNumber<ScalarBase> left = unitAccept(node.left);
         DimensionedNumber<ScalarBase> right = unitAccept(node.right);
@@ -93,12 +95,12 @@ public class UnitEvaluator extends IdentityVisitor {
         } else if ("/".equals(node.operator)) {
             returnNode(left.divide(right));
         } else {
-            visitorThrow(node.location(), "Unit operator %s unknown", node.operator);
+            throw new PacioliException(node.location(), "Unit operator %s unknown", node.operator);
         }
     }
 
     @Override
-    public void visit(UnitPowerNode node) {
+    public void traverse(UnitPowerNode node) {
         returnNode(unitAccept(node.base).raise(new Fraction(Integer.parseInt(node.power.pretty()))));
     }
 }

@@ -24,8 +24,8 @@ package pacioli.ast.visitors;
 
 import java.util.ArrayList;
 import java.util.List;
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.definition.UnitDefinition;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.StatementNode;
@@ -38,7 +38,7 @@ import pacioli.types.ast.QuantNode;
 import pacioli.types.ast.TypeIdentifierNode;
 import pacioli.types.ast.TypePredicateNode;
 
-public class ReferencesVisitor extends IdentityVisitor {
+public class ReferencesVisitor implements Traversal {
 
     List<Entry> infos = new ArrayList<>();
 
@@ -48,7 +48,7 @@ public class ReferencesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(TypeIdentifierNode node) {
+    public void traverse(TypeIdentifierNode node) {
         assert (node.info != null);
 
         if (node.info.definition().isPresent()) {
@@ -57,7 +57,7 @@ public class ReferencesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         if (node.name().equals("nmode") || node.info().definition().isPresent()
                 || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             infos.add(new Entry(node.name(), node.location(), Kind.VALUE));
@@ -68,21 +68,21 @@ public class ReferencesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(UnitDefinition node) {
+    public void traverse(UnitDefinition node) {
         if (node.body.isPresent()) {
             node.body.get().accept(this);
         }
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
+    public void traverse(UnitIdentifierNode node) {
         assert (node.info != null);
         assert (node.info.definition().isPresent());
         infos.add(new Entry(node.name(), node.location(), Kind.UNIT));
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
         node.body.accept(this);
         for (Info info : node.shadowed.allInfos()) {
             // Fixme: the shadowed list does not store the nodes.
@@ -91,7 +91,7 @@ public class ReferencesVisitor extends IdentityVisitor {
     }
 
     @Override
-    public void visit(QuantNode node) {
+    public void traverse(QuantNode node) {
         // Skip the ids
         for (TypePredicateNode condition : node.conditions) {
             condition.accept(this);

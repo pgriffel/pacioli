@@ -28,8 +28,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.Stack;
 
-import pacioli.ast.IdentityVisitor;
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.BranchNode;
@@ -80,7 +80,7 @@ import pacioli.types.type.Var;
 import pacioli.types.type.matrix.IndexList;
 import pacioli.types.type.matrix.MatrixType;
 
-public class TypeInference extends IdentityVisitor {
+public class TypeInference implements Traversal {
 
     private Stack<Typing> typingStack = new Stack<Typing>();
     private PacioliTable defaultTypes;
@@ -169,7 +169,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
 
         // Create the result typing. Its type is a variable
         // After unification the type variable will be the desired type.
@@ -313,7 +313,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(AssignmentNode node) {
+    public void traverse(AssignmentNode node) {
         Typing valueTyping = typingAccept(node.value);
         Typing typing = new Typing(newVoidType());
         typing.addConstraintsAndAssumptions(valueTyping);
@@ -323,7 +323,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(BranchNode node) {
+    public void traverse(BranchNode node) {
 
         // Infer the part's typings
         Typing testTyping = typingAccept(node.test);
@@ -355,7 +355,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ConstNode node) {
+    public void traverse(ConstNode node) {
 
         // Todo: handle this properly
         if (node.valueString().equals("true") || node.valueString().equals("false")) {
@@ -366,14 +366,14 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ConversionNode node) {
+    public void traverse(ConversionNode node) {
         // Should the true arg be based on the local property?. Remove the argument!!!!
         // Is/should be solved during resolve.
         returnNode(new Typing(node.typeNode.evalType()));
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         ValueInfo info = node.info();
 
         TypeObject type = info.effectiveType()
@@ -384,7 +384,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(IfStatementNode node) {
+    public void traverse(IfStatementNode node) {
 
         // The typing to return
         Typing typing = new Typing(newVoidType());
@@ -430,7 +430,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
 
         // Create a list of type identifiers for all the key's dimensions
         List<TypeIdentifier> typeIds = new ArrayList<TypeIdentifier>();
@@ -446,7 +446,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ForNode node) {
+    public void traverse(ForNode node) {
 
         String varName = node.var.name();
 
@@ -501,7 +501,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ForTupleNode node) {
+    public void traverse(ForTupleNode node) {
 
         // A list for the argument types
         List<TypeObject> argTypes = new ArrayList<TypeObject>();
@@ -564,7 +564,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(LambdaNode node) {
+    public void traverse(LambdaNode node) {
 
         // A list for the argument types
         List<TypeObject> argTypes = new ArrayList<TypeObject>();
@@ -609,7 +609,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(LetNode node) {
+    public void traverse(LetNode node) {
         if (node.binding instanceof LetBindingNode) {
 
             Set<Var> freeVars = new HashSet<Var>();
@@ -733,25 +733,25 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(LetBindingNode node) {
+    public void traverse(LetBindingNode node) {
         // returnNode(typingAccept(node.value));
         throw new RuntimeException("not used");
     }
 
     @Override
-    public void visit(LetTupleBindingNode node) {
+    public void traverse(LetTupleBindingNode node) {
         // node.value.accept(this);
         throw new RuntimeException("not used");
     }
 
     @Override
-    public void visit(LetFunctionBindingNode node) {
+    public void traverse(LetFunctionBindingNode node) {
         node.body.accept(this);
         throw new RuntimeException("obsolete");
     }
 
     @Override
-    public void visit(MatrixLiteralNode node) {
+    public void traverse(MatrixLiteralNode node) {
 
         // Evaluate the node's type node
         TypeObject type = node.typeNode.evalType();
@@ -763,7 +763,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(MatrixTypeNode node) {
+    public void traverse(MatrixTypeNode node) {
 
         // Evaluate the node's type node
         TypeObject type = node.typeNode.evalType();
@@ -775,13 +775,13 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ProjectionNode projectionNode) {
+    public void traverse(ProjectionNode projectionNode) {
         na();
 
     }
 
     @Override
-    public void visit(ReturnNode node) {
+    public void traverse(ReturnNode node) {
 
         // Recur
         Typing valueTyping = typingAccept(node.value);
@@ -797,7 +797,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ReturnVoidNode node) {
+    public void traverse(ReturnVoidNode node) {
         Typing typing = new Typing(newVoidType());
         typing.addConstraint(node.resultInfo.inferredType(), typing.type(),
                 "a void statement, no value is returned", node.location());
@@ -805,7 +805,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(SequenceNode node) {
+    public void traverse(SequenceNode node) {
         TypeObject voidType = newVoidType();
         Typing typing = new Typing(voidType);
         for (ExpressionNode item : node.items) {
@@ -817,7 +817,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
 
         TypeObject resultType = new TypeVar();
 
@@ -873,14 +873,14 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(StringNode stringNode) {
+    public void traverse(StringNode stringNode) {
 
         // Return a typing with type string
         returnNode(new Typing(newStringType()));
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
 
         List<TypeObject> varTypes = new ArrayList<TypeObject>();
         for (IdentifierNode var : node.vars) {
@@ -898,7 +898,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(WhileNode node) {
+    public void traverse(WhileNode node) {
         Typing testTyping = typingAccept(node.test);
         Typing bodyTyping = typingAccept(node.body);
 
@@ -914,7 +914,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(DataDefinitionNode node) {
+    public void traverse(DataDefinitionNode node) {
         // Should the true arg be based on the local property?. Remove the argument!!!!
         // Is/should be solved during resolve.
         returnNode(new Typing(
@@ -925,7 +925,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(DataQueryNode node) {
+    public void traverse(DataQueryNode node) {
         var body = node.source.info().definition();
         if (body.isPresent()) {
             if (body.get().body instanceof DataDefinitionNode b) {
@@ -940,7 +940,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ListLiteralNode node) {
+    public void traverse(ListLiteralNode node) {
 
         TypeObject resultType = new TypeVar();
 
@@ -959,7 +959,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(SetLiteralNode node) {
+    public void traverse(SetLiteralNode node) {
 
         TypeObject resultType = new TypeVar();
 
@@ -978,7 +978,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(ComprehensionNode node) {
+    public void traverse(ComprehensionNode node) {
 
         if (node.hasOperator()) {
             throw new UnsupportedOperationException("Comprehension op must have been desugared!");
@@ -1066,7 +1066,7 @@ public class TypeInference extends IdentityVisitor {
     }
 
     @Override
-    public void visit(RecordDefinition node) {
+    public void traverse(RecordDefinition node) {
         node.type.evalType();
         for (RecordDefinition.FieldDefinition field : node.fields) {
             field.type.evalType();
