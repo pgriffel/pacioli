@@ -36,9 +36,9 @@ import pacioli.types.type.TypeObject;
 public interface WithScope {
 
     /**
-     * Sets a table.
+     * Sets a table. Returns a copy if itself with the table set.
      */
-    void setTable(PacioliTable table);
+    Node withTable(PacioliTable table);
 
     /**
      * Gets a table if it was set earlier.

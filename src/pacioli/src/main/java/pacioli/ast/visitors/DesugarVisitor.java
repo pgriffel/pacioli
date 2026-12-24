@@ -254,7 +254,7 @@ public class DesugarVisitor implements Transformation {
 
             // Don't forget a possible table
             if (node.isResolved()) {
-                comp.setTable(node.pacioliTable());
+                comp = comp.withTable(node.pacioliTable());
             }
 
             // Add a function call that does the equivalent of the operator

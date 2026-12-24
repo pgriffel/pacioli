@@ -140,7 +140,7 @@ public class ResolveVisitor implements Transformation {
 
         valueTables.pop();
 
-        lambda.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+        lambda = lambda.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         return lambda;
     }
@@ -168,7 +168,7 @@ public class ResolveVisitor implements Transformation {
         var forNode = (ForTupleNode) Transformation.super.visit(node);
         valueTables.pop();
 
-        forNode.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+        forNode = forNode.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         return forNode;
     }
@@ -196,7 +196,7 @@ public class ResolveVisitor implements Transformation {
         var forNode = (ForNode) Transformation.super.visit(node);
         valueTables.pop();
 
-        forNode.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+        forNode = forNode.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         return forNode;
     }
@@ -435,7 +435,8 @@ public class ResolveVisitor implements Transformation {
         resolved.setResultInfo(resultInfo);
 
         resolved.setVoid(returnsValueWitness == null);
-        resolved.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
+
+        resolved = resolved.withTable(PacioliTable.initial(this.file, table, typeTables.peek()));
 
         return resolved;
     }
@@ -568,7 +569,7 @@ public class ResolveVisitor implements Transformation {
 
         var letNode = node.transform(bindingNode, body);
 
-        letNode.setTable(PacioliTable.initial(this.file, table, typeTables.peek()));
+        letNode = letNode.withTable(PacioliTable.initial(this.file, table, typeTables.peek()));
 
         return letNode;
     }
@@ -587,7 +588,7 @@ public class ResolveVisitor implements Transformation {
         var binding = (LetFunctionBindingNode) Transformation.super.visit(node);
         valueTables.pop();
 
-        binding.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+        binding = binding.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
         return binding;
     }
@@ -625,7 +626,8 @@ public class ResolveVisitor implements Transformation {
 
                 var resolvedGenerator = generator.transform(generator.id, body);
 
-                resolvedGenerator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                resolvedGenerator = resolvedGenerator
+                        .withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 table.put(name, info);
 
@@ -647,7 +649,8 @@ public class ResolveVisitor implements Transformation {
                 // Create a symbol table
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                resolvedGenerator.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                resolvedGenerator = resolvedGenerator
+                        .withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 // and add the info
                 for (IdentifierNode id : generator.ids) {
@@ -680,7 +683,7 @@ public class ResolveVisitor implements Transformation {
                 // Create a symbol table and add the info
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                resovled.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                resovled = resovled.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 table.put(name, info);
 
@@ -701,7 +704,7 @@ public class ResolveVisitor implements Transformation {
                 // Create a symbol table
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                resolved.setTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
+                resolved = resolved.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 // and add the info
                 for (IdentifierNode id : assignment.ids) {
@@ -737,9 +740,10 @@ public class ResolveVisitor implements Transformation {
 
         var resolvedComprehension = node.transform(body, clauses);
 
-        resolvedComprehension.setTable(PacioliTable.initial(this.file, values, types));
+        // resolvedComprehension.setTable(PacioliTable.initial(this.file, values,
+        // types));
 
-        return resolvedComprehension;
+        return resolvedComprehension.withTable(PacioliTable.initial(this.file, values, types));
     }
 
     // this is not visitor logic. move to IndexType!?

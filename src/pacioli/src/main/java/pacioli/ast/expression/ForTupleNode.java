@@ -47,7 +47,7 @@ public final class ForTupleNode extends AbstractNode implements ExpressionNode, 
     public final SequenceNode body;
     public final Kind kind;
 
-    private PacioliTable table;
+    private final PacioliTable table;
 
     public ForTupleNode(
             Location location,
@@ -79,8 +79,8 @@ public final class ForTupleNode extends AbstractNode implements ExpressionNode, 
     }
 
     @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
+    public ForTupleNode withTable(PacioliTable table) {
+        return new ForTupleNode(location(), kind, vars, items, body, table);
     }
 
     @Override

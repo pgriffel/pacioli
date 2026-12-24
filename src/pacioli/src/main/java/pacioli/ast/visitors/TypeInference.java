@@ -83,8 +83,8 @@ import pacioli.types.type.matrix.MatrixType;
 
 public class TypeInference implements Traversal {
 
-    private Stack<Typing> typingStack = new Stack<Typing>();
-    private PacioliTable defaultTypes;
+    private final Stack<Typing> typingStack = new Stack<Typing>();
+    private final PacioliTable defaultTypes;
 
     public TypeInference(PacioliTable defaultTypes) {
         this.defaultTypes = defaultTypes;

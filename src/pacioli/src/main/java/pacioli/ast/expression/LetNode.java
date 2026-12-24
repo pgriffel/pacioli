@@ -42,7 +42,7 @@ public final class LetNode extends AbstractNode implements ExpressionNode, WithS
     public interface BindingNode extends Node {
     };
 
-    private PacioliTable table;
+    private final PacioliTable table;
 
     public LetNode(BindingNode binding, ExpressionNode body, Location location) {
         this(location, binding, body, null);
@@ -61,19 +61,17 @@ public final class LetNode extends AbstractNode implements ExpressionNode, WithS
     }
 
     @Override
+    public LetNode withTable(PacioliTable table) {
+        return new LetNode(location(), binding, body, table);
+    }
+
+    @Override
     public Optional<PacioliTable> getTable() {
         return Optional.ofNullable(this.table);
     }
 
-    @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
-    }
-
     public LetNode transform(BindingNode binding, ExpressionNode body) {
-        LetNode node = new LetNode(binding, body, location());
-        node.table = table;
-        return node;
+        return new LetNode(location(), binding, body, table);
     }
 
     public ApplicationNode asApplication() {

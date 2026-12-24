@@ -55,7 +55,7 @@ public final class ForNode extends AbstractNode implements ExpressionNode, WithS
     public final SequenceNode body;
 
     // Set during resolving
-    private PacioliTable table;
+    private final PacioliTable table;
 
     public ForNode(Location location, Kind kind, IdentifierNode var, ExpressionNode items, SequenceNode body) {
         this(location, kind, var, items, body, null);
@@ -77,13 +77,13 @@ public final class ForNode extends AbstractNode implements ExpressionNode, WithS
     }
 
     @Override
-    public Optional<PacioliTable> getTable() {
-        return Optional.ofNullable(this.table);
+    public ForNode withTable(PacioliTable table) {
+        return new ForNode(location(), kind, var, items, body, table);
     }
 
     @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
+    public Optional<PacioliTable> getTable() {
+        return Optional.ofNullable(this.table);
     }
 
     @Override

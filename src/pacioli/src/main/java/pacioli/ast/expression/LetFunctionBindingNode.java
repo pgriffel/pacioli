@@ -42,14 +42,27 @@ public final class LetFunctionBindingNode extends AbstractNode
     public final List<IdentifierNode> args;
     public final ExpressionNode body;
 
-    private PacioliTable table;
+    private final PacioliTable table;
 
-    public LetFunctionBindingNode(Location location, IdentifierNode name, List<IdentifierNode> args,
+    public LetFunctionBindingNode(
+            Location location,
+            IdentifierNode name,
+            List<IdentifierNode> args,
             ExpressionNode body) {
+        this(location, name, args, body, null);
+    }
+
+    public LetFunctionBindingNode(
+            Location location,
+            IdentifierNode name,
+            List<IdentifierNode> args,
+            ExpressionNode body,
+            PacioliTable table) {
         super(location);
         this.name = name;
         this.args = args;
         this.body = body;
+        this.table = table;
     }
 
     public <T> T accept(Visitor<T> visitor) {
@@ -57,8 +70,8 @@ public final class LetFunctionBindingNode extends AbstractNode
     }
 
     @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
+    public LetFunctionBindingNode withTable(PacioliTable table) {
+        return new LetFunctionBindingNode(location(), name, args, body, table);
     }
 
     @Override

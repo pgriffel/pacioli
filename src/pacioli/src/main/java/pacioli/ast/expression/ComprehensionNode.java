@@ -58,7 +58,7 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
     public final List<Clause> clauses;
 
     // Set during resolving and used during lowering
-    private PacioliTable table;
+    private final PacioliTable table;
 
     /**
      * Constructor for a comprehension without an operator
@@ -97,8 +97,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
     }
 
     @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
+    public ComprehensionNode withTable(PacioliTable table) {
+        return new ComprehensionNode(location(), kind, operator, expression, clauses, table);
     }
 
     @Override
@@ -192,7 +192,7 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         public final IdentifierNode id;
         public final ExpressionNode expression;
 
-        private PacioliTable table;
+        private final PacioliTable table;
 
         public GeneratorClause(
                 GeneratorKind kind,
@@ -216,9 +216,7 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         }
 
         public GeneratorClause transform(IdentifierNode id, ExpressionNode value) {
-            var clause = new GeneratorClause(this.kind, id, value, this.location());
-            clause.table = this.table;
-            return clause;
+            return new GeneratorClause(this.location(), this.kind, id, value, this.table);
         }
 
         @Override
@@ -235,8 +233,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         }
 
         @Override
-        public void setTable(PacioliTable table) {
-            this.table = table;
+        public GeneratorClause withTable(PacioliTable table) {
+            return new GeneratorClause(location(), kind, id, expression, table);
         }
 
         @Override
@@ -276,7 +274,7 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         public final List<IdentifierNode> ids;
         public final ExpressionNode expression;
 
-        private PacioliTable table;
+        private final PacioliTable table;
 
         public TupleGeneratorClause(
                 GeneratorKind kind,
@@ -323,8 +321,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         }
 
         @Override
-        public void setTable(PacioliTable table) {
-            this.table = table;
+        public TupleGeneratorClause withTable(PacioliTable table) {
+            return new TupleGeneratorClause(location(), kind, ids, expression, table);
         }
 
         @Override
@@ -341,12 +339,10 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         public final IdentifierNode id;
         public final ExpressionNode value;
 
-        private PacioliTable table;
+        private final PacioliTable table;
 
         public AssignmentClause(IdentifierNode id, ExpressionNode value, Location loc) {
-            super(loc);
-            this.id = id;
-            this.value = value;
+            this(loc, id, value, null);
         }
 
         private AssignmentClause(Location loc, IdentifierNode id, ExpressionNode value, PacioliTable table) {
@@ -370,8 +366,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         }
 
         @Override
-        public void setTable(PacioliTable table) {
-            this.table = table;
+        public AssignmentClause withTable(PacioliTable table) {
+            return new AssignmentClause(location(), id, value, table);
         }
 
         @Override
@@ -388,12 +384,10 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         public final List<IdentifierNode> ids;
         public final ExpressionNode value;
 
-        private PacioliTable table;
+        private final PacioliTable table;
 
         public TupleAssignmentClause(List<IdentifierNode> ids, ExpressionNode value, Location loc) {
-            super(loc);
-            this.ids = ids;
-            this.value = value;
+            this(loc, ids, value, null);
         }
 
         public TupleAssignmentClause(Location loc, List<IdentifierNode> ids, ExpressionNode value, PacioliTable table) {
@@ -423,8 +417,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         }
 
         @Override
-        public void setTable(PacioliTable table) {
-            this.table = table;
+        public TupleAssignmentClause withTable(PacioliTable table) {
+            return new TupleAssignmentClause(location(), ids, value, table);
         }
 
         @Override

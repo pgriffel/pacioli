@@ -37,7 +37,7 @@ public final class LambdaNode extends AbstractNode implements ExpressionNode, Wi
     public final ExpressionNode expression;
     public final boolean varArgs;
 
-    private PacioliTable table;
+    private final PacioliTable table;
 
     public LambdaNode(List<String> args, ExpressionNode body, Location location) {
         this(location, args, body, false, null);
@@ -75,13 +75,13 @@ public final class LambdaNode extends AbstractNode implements ExpressionNode, Wi
     }
 
     @Override
-    public Optional<PacioliTable> getTable() {
-        return Optional.ofNullable(this.table);
+    public LambdaNode withTable(PacioliTable table) {
+        return new LambdaNode(location(), arguments, expression, varArgs, table);
     }
 
     @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
+    public Optional<PacioliTable> getTable() {
+        return Optional.ofNullable(this.table);
     }
 
     public LambdaNode transform(ExpressionNode body) {

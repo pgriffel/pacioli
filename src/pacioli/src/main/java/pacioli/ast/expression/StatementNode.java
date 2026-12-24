@@ -38,7 +38,7 @@ public final class StatementNode extends AbstractNode implements ExpressionNode,
     public final SymbolTable<ValueInfo> shadowed;
 
     // Filled during resolve
-    private PacioliTable table;
+    private final PacioliTable table;
     private boolean voidResult;
     private ValueInfo resultInfo; // Info for the result place
 
@@ -83,8 +83,8 @@ public final class StatementNode extends AbstractNode implements ExpressionNode,
     }
 
     @Override
-    public void setTable(PacioliTable table) {
-        this.table = table;
+    public StatementNode withTable(PacioliTable table) {
+        return new StatementNode(location(), body, voidResult, shadowed, resultInfo, table);
     }
 
     @Override
