@@ -28,7 +28,6 @@ import java.util.List;
 import com.github.pgriffel.mvm_api.values.matrix.IndexSet;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.ast.expression.ExpressionNode;
 import pacioli.ast.expression.IdentifierNode;
 import pacioli.ast.expression.SetLiteralNode;
@@ -103,12 +102,7 @@ public class IndexSetDefinition extends AbstractNode implements Definition {
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    @Override
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 

@@ -98,7 +98,7 @@ import pacioli.types.ast.TypePredicateNode;
  * 
  * The Void visit methods are replaced by void traverse methods.
  */
-public interface Traversal extends VisitorAlt<Void> {
+public interface Traversal extends Visitor<Void> {
 
     @Override
     default Void visit(ProgramNode node) {

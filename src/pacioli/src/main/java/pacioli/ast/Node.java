@@ -59,9 +59,7 @@ public interface Node extends Printable {
 
     public Location location();
 
-    public void accept(Visitor visitor);
-
-    public <T> T accept(VisitorAlt<T> visitor);
+    public <T> T accept(Visitor<T> visitor);
 
     /**
      * Prints a nice human readable representation of the node to the given

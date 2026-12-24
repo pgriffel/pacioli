@@ -25,7 +25,6 @@ package pacioli.ast.expression;
 import com.github.pgriffel.mvm_api.values.matrix.MatrixDimension;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.types.ast.TypeNode;
@@ -51,12 +50,7 @@ public final class MatrixTypeNode extends AbstractNode implements ExpressionNode
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    @Override
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 
@@ -64,7 +58,7 @@ public final class MatrixTypeNode extends AbstractNode implements ExpressionNode
         return new MatrixTypeNode(this.location(), typeNode, this.rowDim, this.columnDim);
     }
 
-    public MatrixType evalType() throws PacioliException {
+    public MatrixType evalType() {
         TypeObject type = typeNode.evalType();
 
         if (type instanceof MatrixType matrixType) {

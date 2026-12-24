@@ -24,7 +24,6 @@ package pacioli.types.ast;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.symboltable.info.Info;
 import pacioli.symboltable.info.TypeInfo;
@@ -101,12 +100,7 @@ public class TypeIdentifierNode extends AbstractNode implements TypeNode {
         return kind != null;
     }
 
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 }

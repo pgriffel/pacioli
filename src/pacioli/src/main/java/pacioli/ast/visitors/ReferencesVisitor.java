@@ -62,8 +62,10 @@ public class ReferencesVisitor implements Traversal {
                 || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             infos.add(new Entry(node.name(), node.location(), Kind.VALUE));
         } else {
-            throw new RuntimeException("Visit error", new PacioliException(node.location(),
-                    "Definition or declaration missing for '%s'", node.name()));
+            throw new PacioliException(
+                    node.location(),
+                    "Definition or declaration missing for '%s'",
+                    node.name());
         }
     }
 

@@ -24,8 +24,8 @@ package pacioli.ast.expression;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliBug;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.ValueInfo;
 
@@ -67,12 +67,7 @@ public final class IdentifierNode extends AbstractNode implements ExpressionNode
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    @Override
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 
@@ -100,7 +95,7 @@ public final class IdentifierNode extends AbstractNode implements ExpressionNode
 
     public IdentifierNode rename(String name) {
         if (this.info != null) {
-            throw new PacioliException(this.location(), "Cannot rename %s, it has an info", this.name);
+            throw new PacioliBug(this.location(), "Cannot rename %s, it has an info", this.name);
         }
         return new IdentifierNode(name, this.kind, this.location());
     }
@@ -113,9 +108,7 @@ public final class IdentifierNode extends AbstractNode implements ExpressionNode
         if (this.info != null) {
             return this.info;
         } else {
-            throw new RuntimeException(
-                    new PacioliException(location(), "Cannot get info, identifier '%s' has not been resolved.",
-                            name));
+            throw new PacioliBug(location(), "Cannot get info, identifier '%s' has not been resolved.", name);
         }
     }
 
@@ -127,9 +120,7 @@ public final class IdentifierNode extends AbstractNode implements ExpressionNode
         if (info != null) {
             return info.isGlobal();
         } else {
-            throw new RuntimeException(
-                    new PacioliException(location(), "Cannot get info, identifier '%s' has not been resolved.",
-                            name));
+            throw new PacioliBug(location(), "Cannot get info, identifier '%s' has not been resolved.", name);
         }
     }
 

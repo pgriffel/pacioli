@@ -273,7 +273,7 @@ public class ConstraintSet implements Printable {
         return String.join(seperator, strings);
     }
 
-    public Substitution solve(Boolean verbose) throws PacioliException {
+    public Substitution solve(Boolean verbose) {
 
         DEPTH++;
         int depth = DEPTH - 1;

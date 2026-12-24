@@ -43,6 +43,7 @@ import pacioli.ast.expression.ComprehensionNode.GeneratorClause;
 import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
 import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliBug;
 import pacioli.compiler.PacioliException;
 import pacioli.types.Substitution;
 import pacioli.types.Typing;
@@ -88,7 +89,7 @@ public class LoweringVisitor implements Transformation {
         return desugarComprehension(node).lower();
     }
 
-    private static ExpressionNode desugarComprehension(ComprehensionNode node) throws PacioliException {
+    private static ExpressionNode desugarComprehension(ComprehensionNode node) {
 
         Location loc = node.location();
         Location dummyLoc = loc.collapse();
@@ -174,7 +175,7 @@ public class LoweringVisitor implements Transformation {
                 body = new BranchNode(fc.expression, body, accu, loc);
 
             } else {
-                throw new PacioliException(loc, "Unexpected clause %s", part);
+                throw new PacioliBug(loc, "Unexpected clause %s", part);
             }
         }
 

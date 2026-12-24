@@ -22,224 +22,158 @@
 
 package pacioli.ast;
 
-import pacioli.ast.definition.AliasDefinition;
-import pacioli.ast.definition.ClassDefinition;
-import pacioli.ast.definition.Declaration;
-import pacioli.ast.definition.Documentation;
-import pacioli.ast.definition.IndexSetDefinition;
-import pacioli.ast.definition.InstanceDefinition;
-import pacioli.ast.definition.MultiDeclaration;
-import pacioli.ast.definition.Toplevel;
-import pacioli.ast.definition.TypeAssertion;
-import pacioli.ast.definition.TypeDefinition;
-import pacioli.ast.definition.UnitDefinition;
-import pacioli.ast.definition.UnitVectorDefinition;
-import pacioli.ast.definition.ValueDefinition;
-import pacioli.ast.definition.ValueEquation;
-import pacioli.ast.expression.ApplicationNode;
-import pacioli.ast.expression.AssignmentNode;
-import pacioli.ast.expression.BranchNode;
-import pacioli.ast.expression.ComprehensionNode;
-import pacioli.ast.expression.ConstNode;
-import pacioli.ast.expression.ConversionNode;
-import pacioli.ast.expression.DataDefinitionNode;
-import pacioli.ast.expression.DataQueryNode;
-import pacioli.ast.expression.ExponentNode;
-import pacioli.ast.expression.ForNode;
-import pacioli.ast.expression.ForTupleNode;
-import pacioli.ast.expression.IdListNode;
-import pacioli.ast.expression.IdentifierNode;
-import pacioli.ast.expression.IfStatementNode;
-import pacioli.ast.expression.KeyNode;
-import pacioli.ast.expression.LambdaNode;
-import pacioli.ast.expression.LetBindingNode;
-import pacioli.ast.expression.LetFunctionBindingNode;
-import pacioli.ast.expression.LetNode;
-import pacioli.ast.expression.LetTupleBindingNode;
-import pacioli.ast.expression.ListLiteralNode;
-import pacioli.ast.expression.SetLiteralNode;
-import pacioli.ast.expression.MatrixLiteralNode;
-import pacioli.ast.expression.MatrixTypeNode;
-import pacioli.ast.expression.ProjectionNode;
-import pacioli.ast.expression.RecordDefinition;
-import pacioli.ast.expression.ReturnNode;
-import pacioli.ast.expression.ReturnVoidNode;
-import pacioli.ast.expression.SequenceNode;
-import pacioli.ast.expression.StatementNode;
-import pacioli.ast.expression.StringNode;
-import pacioli.ast.expression.TupleAssignmentNode;
-import pacioli.ast.expression.WhileNode;
-import pacioli.ast.expression.ComprehensionNode.AssignmentClause;
-import pacioli.ast.expression.ComprehensionNode.FilterClause;
-import pacioli.ast.expression.ComprehensionNode.GeneratorClause;
-import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
-import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
-import pacioli.ast.unit.NumberUnitNode;
-import pacioli.ast.unit.UnitIdentifierNode;
-import pacioli.ast.unit.UnitOperationNode;
-import pacioli.ast.unit.UnitPowerNode;
-import pacioli.types.ast.BangTypeNode;
-import pacioli.types.ast.QuantNode;
-import pacioli.types.ast.FunctionTypeNode;
-import pacioli.types.ast.NumberTypeNode;
-import pacioli.types.ast.PrefixUnitTypeNode;
-import pacioli.types.ast.SchemaNode;
-import pacioli.types.ast.TypeApplicationNode;
-import pacioli.types.ast.TypeDivideNode;
-import pacioli.types.ast.TypeIdentifierNode;
-import pacioli.types.ast.TypeKroneckerNode;
-import pacioli.types.ast.TypeMultiplyNode;
-import pacioli.types.ast.TypePerNode;
-import pacioli.types.ast.TypePowerNode;
-import pacioli.types.ast.TypePredicateNode;
+import pacioli.ast.definition.*;
+import pacioli.ast.expression.*;
+import pacioli.ast.unit.*;
+import pacioli.types.ast.*;
 
-public interface Visitor {
+public interface Visitor<T> {
 
-    void visit(ProgramNode node);
+    T visit(ProgramNode node);
 
-    void visit(IncludeNode node);
+    T visit(IncludeNode node);
 
-    void visit(ImportNode node);
+    T visit(ImportNode node);
 
-    void visit(ExportNode node);
+    T visit(ExportNode node);
 
-    void visit(AliasDefinition node);
+    T visit(AliasDefinition node);
 
-    void visit(Declaration node);
+    T visit(Declaration node);
 
-    void visit(IndexSetDefinition node);
+    T visit(IndexSetDefinition node);
 
-    void visit(MultiDeclaration node);
+    T visit(MultiDeclaration node);
 
-    void visit(Toplevel node);
+    T visit(Toplevel node);
 
-    void visit(TypeDefinition node);
+    T visit(TypeDefinition node);
 
-    void visit(UnitDefinition node);
+    T visit(UnitDefinition node);
 
-    void visit(UnitVectorDefinition node);
+    T visit(UnitVectorDefinition node);
 
-    void visit(ValueDefinition node);
+    T visit(ValueDefinition node);
 
-    void visit(ApplicationNode node);
+    T visit(ApplicationNode node);
 
-    void visit(AssignmentNode node);
+    T visit(AssignmentNode node);
 
-    void visit(BranchNode node);
+    T visit(BranchNode node);
 
-    void visit(ConstNode node);
+    T visit(ConstNode node);
 
-    void visit(ConversionNode node);
+    T visit(ConversionNode node);
 
-    void visit(IdentifierNode node);
+    T visit(IdentifierNode node);
 
-    void visit(IfStatementNode node);
+    T visit(IfStatementNode node);
 
-    void visit(KeyNode node);
+    T visit(KeyNode node);
 
-    void visit(LambdaNode node);
+    T visit(LambdaNode node);
 
-    void visit(MatrixLiteralNode node);
+    T visit(MatrixLiteralNode node);
 
-    void visit(MatrixTypeNode node);
+    T visit(MatrixTypeNode node);
 
-    void visit(ProjectionNode node);
+    T visit(ProjectionNode node);
 
-    void visit(ReturnNode node);
+    T visit(ReturnNode node);
 
-    void visit(SequenceNode node);
+    T visit(SequenceNode node);
 
-    void visit(StatementNode node);
+    T visit(StatementNode node);
 
-    void visit(StringNode node);
+    T visit(StringNode node);
 
-    void visit(TupleAssignmentNode node);
+    T visit(TupleAssignmentNode node);
 
-    void visit(WhileNode node);
+    T visit(WhileNode node);
 
-    void visit(ForNode node);
+    T visit(ForNode node);
 
-    void visit(ForTupleNode node);
+    T visit(ForTupleNode node);
 
-    void visit(BangTypeNode node);
+    T visit(BangTypeNode node);
 
-    void visit(FunctionTypeNode node);
+    T visit(FunctionTypeNode node);
 
-    void visit(NumberTypeNode node);
+    T visit(NumberTypeNode node);
 
-    void visit(SchemaNode node);
+    T visit(SchemaNode node);
 
-    void visit(TypeApplicationNode node);
+    T visit(TypeApplicationNode node);
 
-    void visit(TypeIdentifierNode node);
+    T visit(TypeIdentifierNode node);
 
-    void visit(TypePowerNode node);
+    T visit(TypePowerNode node);
 
-    void visit(PrefixUnitTypeNode node);
+    T visit(PrefixUnitTypeNode node);
 
-    void visit(TypeMultiplyNode node);
+    T visit(TypeMultiplyNode node);
 
-    void visit(TypeDivideNode node);
+    T visit(TypeDivideNode node);
 
-    void visit(TypeKroneckerNode node);
+    T visit(TypeKroneckerNode node);
 
-    void visit(TypePerNode node);
+    T visit(TypePerNode node);
 
-    void visit(NumberUnitNode node);
+    T visit(NumberUnitNode node);
 
-    void visit(UnitIdentifierNode node);
+    T visit(UnitIdentifierNode node);
 
-    void visit(UnitOperationNode node);
+    T visit(UnitOperationNode node);
 
-    void visit(UnitPowerNode node);
+    T visit(UnitPowerNode node);
 
-    void visit(LetNode letNode);
+    T visit(LetNode letNode);
 
-    void visit(LetBindingNode node);
+    T visit(LetBindingNode node);
 
-    void visit(LetTupleBindingNode node);
+    T visit(LetTupleBindingNode node);
 
-    void visit(LetFunctionBindingNode node);
+    T visit(LetFunctionBindingNode node);
 
-    void visit(IdListNode node);
+    T visit(IdListNode node);
 
-    void visit(Documentation node);
+    T visit(Documentation node);
 
-    void visit(ClassDefinition node);
+    T visit(ClassDefinition node);
 
-    void visit(ValueEquation node);
+    T visit(ValueEquation node);
 
-    void visit(InstanceDefinition node);
+    T visit(InstanceDefinition node);
 
-    void visit(TypeAssertion node);
+    T visit(TypeAssertion node);
 
-    void visit(QuantNode node);
+    T visit(QuantNode node);
 
-    void visit(TypePredicateNode node);
+    T visit(TypePredicateNode node);
 
-    void visit(DataDefinitionNode node);
+    T visit(DataDefinitionNode node);
 
-    void visit(DataQueryNode node);
+    T visit(DataQueryNode node);
 
-    void visit(RecordDefinition node);
+    T visit(RecordDefinition node);
 
-    void visit(ExponentNode exponentNode);
+    T visit(ExponentNode exponentNode);
 
-    void visit(ComprehensionNode comprehensionNode);
+    T visit(ComprehensionNode comprehensionNode);
 
-    void visit(GeneratorClause generatorClause);
+    T visit(ComprehensionNode.GeneratorClause generatorClause);
 
-    void visit(FilterClause filterClause);
+    T visit(ComprehensionNode.FilterClause filterClause);
 
-    void visit(TupleGeneratorClause tupleGeneratorClause);
+    T visit(ComprehensionNode.TupleGeneratorClause tupleGeneratorClause);
 
-    void visit(AssignmentClause assignmentClause);
+    T visit(ComprehensionNode.AssignmentClause assignmentClause);
 
-    void visit(TupleAssignmentClause tupleAssignmentClause);
+    T visit(ComprehensionNode.TupleAssignmentClause tupleAssignmentClause);
 
-    void visit(ReturnVoidNode returnVoidNode);
+    T visit(ReturnVoidNode returnVoidNode);
 
-    void visit(ListLiteralNode listLiteralNode);
+    T visit(ListLiteralNode listLiteralNode);
 
-    void visit(SetLiteralNode setLiteralNode);
+    T visit(SetLiteralNode setLiteralNode);
 }

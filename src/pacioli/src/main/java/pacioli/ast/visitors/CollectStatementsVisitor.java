@@ -40,7 +40,7 @@ import pacioli.ast.expression.SequenceNode;
 import pacioli.ast.expression.StatementNode;
 import pacioli.ast.expression.TupleAssignmentNode;
 import pacioli.ast.expression.WhileNode;
-import pacioli.compiler.PacioliException;
+import pacioli.compiler.PacioliBug;
 
 /**
  * Collects the MUTATING statements in the statement tree that is formed by a
@@ -96,7 +96,7 @@ public class CollectStatementsVisitor implements Traversal {
             for (Node n : all) {
                 if (!(n instanceof ReturnNode || n instanceof AssignmentNode || n instanceof ReturnVoidNode
                         || n instanceof TupleAssignmentNode)) {
-                    throw new PacioliException(node.location(), "huh");
+                    throw new PacioliBug(node.location(), "huh");
                 }
                 ;
             }

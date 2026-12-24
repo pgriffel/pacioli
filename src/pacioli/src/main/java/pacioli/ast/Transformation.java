@@ -35,7 +35,7 @@ import pacioli.types.ast.*;
  * recursively transforms its children and always creates a new node. Leaf nodes
  * might or might not be copied.
  */
-public interface Transformation extends VisitorAlt<Node> {
+public interface Transformation extends Visitor<Node> {
 
     @Override
     default Node visit(ProgramNode program) {

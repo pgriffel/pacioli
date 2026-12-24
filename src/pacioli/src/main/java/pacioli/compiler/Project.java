@@ -385,9 +385,8 @@ public class Project {
      * @param libs
      *             The directories where libraries are located
      * @return A list of files
-     * @throws PacioliException
      */
-    private static List<PacioliFile> findImports(ProgramNode program, List<File> libs) throws PacioliException {
+    private static List<PacioliFile> findImports(ProgramNode program, List<File> libs) {
         List<PacioliFile> libraries = new ArrayList<PacioliFile>();
         for (ImportNode node : program.imports()) {
             String name = node.name.valueString();
@@ -410,9 +409,8 @@ public class Project {
      * file cannot be found.
      * 
      * @return A list of files
-     * @throws PacioliException
      */
-    private static List<PacioliFile> findIncludes(PacioliFile file, ProgramNode program) throws PacioliException {
+    private static List<PacioliFile> findIncludes(PacioliFile file, ProgramNode program) {
         List<PacioliFile> includes = new ArrayList<PacioliFile>();
         for (IncludeNode node : program.includes()) {
             String name = node.name.valueString();

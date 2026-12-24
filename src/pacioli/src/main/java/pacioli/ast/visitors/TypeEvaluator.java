@@ -109,7 +109,6 @@ public class TypeEvaluator implements Traversal {
             return mt;
         } else {
             throw new PacioliException(location, "Expected a matrix type, not a %s", type.description());
-            // throw new RuntimeException(" visitorThrow broken?");
         }
     }
 

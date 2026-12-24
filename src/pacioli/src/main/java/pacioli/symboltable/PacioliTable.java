@@ -115,7 +115,7 @@ public class PacioliTable {
         return top;
     }
 
-    public void addInfo(TypeInfo info) throws PacioliException {
+    public void addInfo(TypeInfo info) {
         String name = info.name();
         if (types.contains(name)) {
             throw new PacioliException(info.location(), "Duplicate type set name: " + name);
@@ -124,7 +124,7 @@ public class PacioliTable {
         }
     }
 
-    public void addInfo(ValueInfo info) throws PacioliException {
+    public void addInfo(ValueInfo info) {
         String name = info.name();
         if (values.contains(name)) {
             throw new PacioliException(info.location(),

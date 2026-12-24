@@ -142,7 +142,7 @@ public class IndexSetVar implements TypeObject, Var {
     // Should be visitors
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         // see unification on ConstraintSet
         throw new UnsupportedOperationException("Not supported yet.");
     }

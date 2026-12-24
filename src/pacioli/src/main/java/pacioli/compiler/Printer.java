@@ -107,7 +107,7 @@ public class Printer {
         newline();
     }
 
-    public void writeCommaSeparated(List<? extends Node> nodes, Visitor visitor) {
+    public <T> void writeCommaSeparated(List<? extends Node> nodes, Visitor<T> visitor) {
         Boolean sep = false;
         for (Node node : nodes) {
             if (sep) {
@@ -129,18 +129,6 @@ public class Printer {
                 sep = true;
             }
             callback.accept(node);
-        }
-    }
-
-    public void writeStringsCommaSeparated(List<String> nodes, Visitor visitor) {
-        Boolean sep = false;
-        for (String node : nodes) {
-            if (sep) {
-                write(", ");
-            } else {
-                sep = true;
-            }
-            write(node);
         }
     }
 }

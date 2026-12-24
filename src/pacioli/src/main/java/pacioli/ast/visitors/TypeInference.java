@@ -51,6 +51,7 @@ import pacioli.ast.expression.LetNode;
 import pacioli.ast.expression.LetTupleBindingNode;
 import pacioli.ast.expression.ListLiteralNode;
 import pacioli.ast.expression.SetLiteralNode;
+import pacioli.compiler.PacioliBug;
 import pacioli.compiler.PacioliException;
 import pacioli.ast.expression.MatrixLiteralNode;
 import pacioli.ast.expression.MatrixTypeNode;
@@ -1081,7 +1082,7 @@ public class TypeInference implements Traversal {
         // Also store the type in the lambda's symbol table
         ValueInfo info = table.lookup(name);
         if (info.hasInferredType()) {
-            throw new PacioliException(info.location(), "%s alread has type", name);
+            throw new PacioliBug(info.location(), "%s alread has type", name);
         }
         info.setinferredType(freshType);
 

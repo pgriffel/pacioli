@@ -35,7 +35,7 @@ import uom.Unit;
 
 public class UnitUnification {
 
-    public static <B extends MatrixBase> Substitution unifyUnits(Unit<B> x, Unit<B> y) throws PacioliException {
+    public static <B extends MatrixBase> Substitution unifyUnits(Unit<B> x, Unit<B> y) {
         try {
             if (x.equals(y)) {
                 return new Substitution();
@@ -47,7 +47,7 @@ public class UnitUnification {
         }
     }
 
-    private static <B extends MatrixBase> Substitution unitUnify(Unit<B> unit) throws PacioliException {
+    private static <B extends MatrixBase> Substitution unitUnify(Unit<B> unit) {
 
         List<B> varBases = new ArrayList<B>();
         List<B> fixedBases = new ArrayList<B>();

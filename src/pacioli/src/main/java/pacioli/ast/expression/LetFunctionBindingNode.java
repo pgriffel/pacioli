@@ -26,9 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
-import pacioli.ast.Node;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
 import pacioli.symboltable.PacioliTable;
@@ -54,12 +52,7 @@ public final class LetFunctionBindingNode extends AbstractNode
         this.body = body;
     }
 
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 

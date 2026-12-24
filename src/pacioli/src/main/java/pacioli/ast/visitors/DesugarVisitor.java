@@ -288,7 +288,7 @@ public class DesugarVisitor implements Transformation {
     // }
 
     // private static ExpressionNode desugarComprehension(ComprehensionNode node)
-    // throws PacioliException {
+    // {
 
     // Location loc = node.location();
     // Location dummyLoc = loc.collapse();

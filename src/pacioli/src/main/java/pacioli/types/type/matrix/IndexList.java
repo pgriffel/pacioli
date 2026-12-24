@@ -120,7 +120,7 @@ public class IndexList implements TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         if (!equals(other)) {
             throw new PacioliException("Dimensions not equal.");
         } else {

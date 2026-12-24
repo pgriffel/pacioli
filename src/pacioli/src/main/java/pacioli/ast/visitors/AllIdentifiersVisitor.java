@@ -112,8 +112,10 @@ public class AllIdentifiersVisitor implements Traversal {
                 || node.info().hasDeclaredType() || !node.info().isGlobal()) {
             identifiers.add(new IdentifierInfo(node));
         } else {
-            throw new RuntimeException("Visit error", new PacioliException(node.location(),
-                    "Definition or declaration missing for '%s'", node.name()));
+            throw new PacioliException(
+                    node.location(),
+                    "Definition or declaration missing for '%s'",
+                    node.name());
         }
     }
 

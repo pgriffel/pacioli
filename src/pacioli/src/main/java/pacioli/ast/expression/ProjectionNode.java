@@ -27,7 +27,6 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.types.ast.TypeNode;
 import pacioli.types.type.matrix.MatrixType;
@@ -36,14 +35,13 @@ public final class ProjectionNode extends AbstractNode implements ExpressionNode
 
     public final List<ConstNode> columns;
     public final ExpressionNode body;
-    // private final TypeNode hardType;
-    public MatrixType type;
+    public final MatrixType type;
 
     public ProjectionNode(List<ConstNode> columns, TypeNode hardType, ExpressionNode body, Location location) {
         super(location);
         this.columns = columns;
         this.body = body;
-        // this.hardType = hardType;
+        this.type = null;
     }
 
     private ProjectionNode(List<ConstNode> columns, TypeNode hardType, ExpressionNode body, MatrixType type,
@@ -51,7 +49,6 @@ public final class ProjectionNode extends AbstractNode implements ExpressionNode
         super(location);
         this.columns = columns;
         this.body = body;
-        // this.hardType = hardType;
         this.type = type;
     }
 
@@ -64,12 +61,7 @@ public final class ProjectionNode extends AbstractNode implements ExpressionNode
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    @Override
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 }

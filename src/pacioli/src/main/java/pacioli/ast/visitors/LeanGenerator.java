@@ -32,6 +32,7 @@ import java.util.Stack;
 import java.util.stream.Collectors;
 
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.definition.IndexSetDefinition;
 import pacioli.ast.definition.Toplevel;
 import pacioli.ast.definition.TypeDefinition;
@@ -81,7 +82,7 @@ import pacioli.types.type.Schema;
 import pacioli.types.type.TypeObject;
 import pacioli.types.visitors.LeanPrinter;
 
-public class LeanGenerator extends PrintVisitor implements CodeGenerator {
+public class LeanGenerator implements Traversal {
 
     CompilationSettings settings;
 
@@ -100,8 +101,10 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
     private Stack<Integer> precedenceStack = new Stack<Integer>();
 
+    Printer out;
+
     public LeanGenerator(Printer printWriter, CompilationSettings settings) {
-        super(printWriter);
+        this.out = printWriter;
 
         this.settings = settings;
 
@@ -122,7 +125,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TypeDefinition node) {
+    public void traverse(TypeDefinition node) {
 
         // For now types are reduced, so no translation needed for type definitions
 
@@ -132,20 +135,20 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         // node.rhs.evalType().reduce(info -> true).printAsLean(settings.target()));
         // out.newline();
 
-        // write("deftype ");
-        // write(node.createContext().asLean());
+        // out.write("deftype ");
+        // out.write(node.createContext().asLean());
         // node.lhs.accept(this);
-        // write(" = ");
+        // out.write(" = ");
         // newline();
-        // write(" ");
+        // out.write(" ");
         // node.rhs.accept(this);
-        // write(";");
+        // out.write(";");
 
         // out.newline();
     }
 
     @Override
-    public void visit(IndexSetDefinition node) {
+    public void traverse(IndexSetDefinition node) {
 
         if (!node.isDynamic()) {
             out.format("def %s : Nat := %s", node.name(), node.items().size());
@@ -159,7 +162,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(Toplevel node) {
+    public void traverse(Toplevel node) {
         out.newline();
         out.write("#eval ");
         node.body.accept(this);
@@ -167,7 +170,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ValueDefinition node) {
+    public void traverse(ValueDefinition node) {
         boolean FANCY_PROPS = true; // feature flag
 
         String name = node.id.name();
@@ -192,7 +195,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     private void generateDef(ValueDefinition node) {
         ValueInfo info = node.getInfo();
 
-        write(this.noncomputable ? "noncomputable def " : "def ");
+        out.write(this.noncomputable ? "noncomputable def " : "def ");
 
         node.id.accept(this);
 
@@ -208,9 +211,9 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         } else {
 
             // The type schema prints the ':'
-            write(" ");
-            write(info.inferredType().reduce(i -> true).printAsLean(this.settings.target()));
-            write(" := ");
+            out.write(" ");
+            out.write(info.inferredType().reduce(i -> true).printAsLean(this.settings.target()));
+            out.write(" := ");
 
             out.newlineUp();
 
@@ -222,7 +225,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
     private void generateLambdaDef(LambdaNode node, FunctionType typeObject) {
 
-        write(" (args : ");
+        out.write(" (args : ");
         writeLambdaTupleType(node);
         out.write(") : ");
         out.write(typeObject.range().reduce(info -> true).printAsLean(this.settings.target()));
@@ -230,9 +233,9 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
         out.newlineUp();
 
-        write("let (");
+        out.write("let (");
         writeLambdaArgs(node);
-        write(") := args; ");
+        out.write(") := args; ");
 
         out.newline();
 
@@ -252,48 +255,48 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                 fun.range() instanceof ParametricType p &&
                 p.op().name().equals("Boole")) {
 
-            write("def ");
+            out.write("def ");
 
-            write(node.id.name());
+            out.write(node.id.name());
 
             // Write implicits for type variables.
             String implicits = schema.generateContext().asLean();
 
             if (!implicits.isEmpty()) {
-                write(" ");
+                out.write(" ");
             }
 
-            write(implicits);
+            out.write(implicits);
 
             // Write the arguments
             if (lambda.arguments.isEmpty()) {
-                write(" : ");
+                out.write(" : ");
             } else {
                 if (tupleTypes) {
-                    write(" (args : ");
+                    out.write(" (args : ");
 
                     this.writeLambdaTupleType(lambda);
 
-                    write(") : ");
+                    out.write(") : ");
                 } else {
-                    write(" ");
+                    out.write(" ");
 
-                    write(typedLambdaArgs(lambda));
+                    out.write(typedLambdaArgs(lambda));
 
-                    write(" : ");
+                    out.write(" : ");
                 }
             }
 
-            write("Prop :=");
+            out.write("Prop :=");
 
             out.newlineUp();
 
             if (tupleTypes) {
-                write("let (");
-                write(String.join(", ", lambda.arguments));
-                write(") := args");
+                out.write("let (");
+                out.write(String.join(", ", lambda.arguments));
+                out.write(") := args");
 
-                newline();
+                out.newline();
             }
 
             // Write the body
@@ -323,52 +326,52 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
             out.mark();
 
-            write("def ");
+            out.write("def ");
 
-            write(node.id.name());
+            out.write(node.id.name());
 
-            write(" : Prop :=");
+            out.write(" : Prop :=");
 
             // Write the arguments
             if (lambda.arguments.isEmpty()) {
-                write(" ");
+                out.write(" ");
             } else {
                 out.newlineUp();
 
-                write("∀");
+                out.write("∀");
 
                 // Write implicits for type variables.
                 String implicits = schema.generateContext().asLean();
 
                 if (!implicits.isEmpty()) {
-                    write(" ");
+                    out.write(" ");
                 }
 
-                write(implicits);
+                out.write(implicits);
 
                 if (tupleTypes) {
-                    write(" (args : ");
+                    out.write(" (args : ");
 
                     this.writeLambdaTupleType(lambda);
 
-                    write("), ");
+                    out.write("), ");
                 } else {
-                    write(" ");
+                    out.write(" ");
 
-                    write(typedLambdaArgs(lambda));
+                    out.write(typedLambdaArgs(lambda));
 
-                    write(", ");
+                    out.write(", ");
                 }
             }
 
             out.newlineUp();
 
             if (tupleTypes) {
-                write("let (");
-                write(String.join(", ", lambda.arguments));
-                write(") := args");
+                out.write("let (");
+                out.write(String.join(", ", lambda.arguments));
+                out.write(") := args");
 
-                newline();
+                out.newline();
             }
 
             // Write the body
@@ -399,9 +402,9 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                 p.op().name().equals("Boole")) {
 
             // Write the name. The prefix including the underscore is stripped.
-            write(prefix);
+            out.write(prefix);
 
-            write(" ");
+            out.write(" ");
 
             String name = node.id.name().substring(prefix.length() + 1);
 
@@ -409,44 +412,44 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                 throw new PacioliException(node.location(), "Cannot have an empty name.");
             }
 
-            write(name);
+            out.write(name);
 
             // Write implicits for type variables.
             String implicits = schema.generateContext().asLean();
 
             if (!implicits.isEmpty()) {
-                write(" ");
+                out.write(" ");
             }
 
-            write(implicits);
+            out.write(implicits);
 
             // Write the arguments
             if (lambda.arguments.isEmpty()) {
-                write(" : ");
+                out.write(" : ");
             } else {
                 if (tupleTypes) {
-                    write(" (args : ");
+                    out.write(" (args : ");
 
                     this.writeLambdaTupleType(lambda);
 
-                    write(") : ");
+                    out.write(") : ");
                 } else {
-                    write(" ");
+                    out.write(" ");
 
-                    write(typedLambdaArgs(lambda));
+                    out.write(typedLambdaArgs(lambda));
 
-                    write(" : ");
+                    out.write(" : ");
                 }
             }
 
             out.newlineUp();
 
             if (tupleTypes) {
-                write("let (");
-                write(String.join(", ", lambda.arguments));
-                write(") := args");
+                out.write("let (");
+                out.write(String.join(", ", lambda.arguments));
+                out.write(") := args");
 
-                newline();
+                out.newline();
             }
 
             // Write the body
@@ -454,9 +457,9 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
 
             // Write the proof by sorry if not an axiom
             if (!prefix.equals("axiom")) {
-                write(" :=");
+                out.write(" :=");
                 out.newline();
-                write("by sorry");
+                out.write("by sorry");
             }
 
             out.newlineDown();
@@ -515,7 +518,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         // 1 / sqrt ((norm (v) ⊙ norm (w)))
 
         if (parentPrecedence >= operatorPrecedence) {
-            write("(");
+            out.write("(");
         }
 
         boolean leftIsApp = arguments.get(0) instanceof ApplicationNode;
@@ -523,9 +526,9 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         arguments.get(0).accept(this);
         this.precedenceStack.pop();
 
-        write(" ");
-        write(operator);
-        write(" ");
+        out.write(" ");
+        out.write(operator);
+        out.write(" ");
 
         boolean rightIsApp = arguments.get(1) instanceof ApplicationNode;
         this.precedenceStack.push(rightIsApp ? operatorPrecedence : 0);
@@ -533,12 +536,12 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         this.precedenceStack.pop();
 
         if (parentPrecedence >= operatorPrecedence) {
-            write(")");
+            out.write(")");
         }
     }
 
     @Override
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
         if (this.preferNative) {
             String fun = node.function.asLean(settings);
             Integer prec = this.precedenceStack.lastElement();
@@ -593,7 +596,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                     break;
                 }
                 case "negative": {
-                    write("-");
+                    out.write("-");
                     node.arguments.get(0).accept(this);
                     break;
                 }
@@ -634,7 +637,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     private void printApplication(ApplicationNode node) {
-        mark();
+        out.mark();
 
         if (node.function instanceof IdentifierNode funId) {
             out.format("%s", this.longNames ? funId.info().globalName() : safeIdentifierName(funId));
@@ -668,11 +671,11 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             arg.accept(this);
         }
         out.write(")");
-        unmark();
+        out.unmark();
     }
 
     @Override
-    public void visit(BranchNode node) {
+    public void traverse(BranchNode node) {
         // Reverse of grammar rules
         // x ==> y - if x then y else true
         // x <== y - if y then x else true (follows_from becomes implies)
@@ -710,7 +713,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ConstNode node) {
+    public void traverse(ConstNode node) {
         String value = node.valueString();
         if (value.equals("true") || value.equals("false")) {
             out.format("%s", value);
@@ -720,12 +723,12 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ConversionNode node) {
+    public void traverse(ConversionNode node) {
         out.format("-- TODO: conversion %s", "node.typeNode.evalType().printAsLean()");
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         if (longNames) {
             String full = node.info().isGlobal()
                     ? node.info().globalName()// "Pacioli." + node.name()
@@ -733,7 +736,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
             out.format("%s", full);
         } else {
             String name = safeIdentifierName(node);
-            write(name.equals("_") ? "_one_" : name);
+            out.write(name.equals("_") ? "_one_" : name);
         }
     }
 
@@ -757,7 +760,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(IfStatementNode node) {
+    public void traverse(IfStatementNode node) {
         out.write("if ");
         node.getMainCase().condition().accept(this);
         out.write(" then");
@@ -783,29 +786,29 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
         out.format("(coord %s %s)", node.size(), node.position());
     }
 
     @Override
-    public void visit(LambdaNode node) {
-        mark();
+    public void traverse(LambdaNode node) {
+        out.mark();
 
-        write("fun (args : ");
+        out.write("fun (args : ");
         writeLambdaTupleType(node);
         out.write(") => ");
 
         out.newlineUp();
 
-        write("let (");
+        out.write("let (");
         writeLambdaArgs(node);
-        write(") := args; ");
+        out.write(") := args; ");
 
         out.newline();
 
         node.expression.accept(this);
 
-        unmark();
+        out.unmark();
     }
 
     private void writeLambdaArgs(LambdaNode node) {
@@ -825,7 +828,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         }
 
         if (args.isEmpty()) {
-            write("Unit");
+            out.write("Unit");
         } else {
             LeanPrinter.writeTupleArguments(out, this.settings.target(), args);
         }
@@ -841,36 +844,36 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(LetNode node) {
-        write("let ");
+    public void traverse(LetNode node) {
+        out.write("let ");
         if (node.binding instanceof LetBindingNode binding) {
-            write(this.prefix + safeIdentifierNameForLet(binding.var));
-            write(" := ");
+            out.write(this.prefix + safeIdentifierNameForLet(binding.var));
+            out.write(" := ");
             binding.value.accept(this);
         } else {
             node.binding.accept(this);
         }
-        write("; ");
+        out.write("; ");
         out.newline();
         node.body.accept(this);
     }
 
     @Override
-    public void visit(LetTupleBindingNode node) {
-        write("(");
+    public void traverse(LetTupleBindingNode node) {
+        out.write("(");
         Boolean first = true;
         for (IdentifierNode var : node.vars) {
             if (!first)
-                write(",");
+                out.write(",");
             first = false;
             out.write(safeIdentifierName(var));
         }
-        write(") := ");
+        out.write(") := ");
         node.value.accept(this);
     }
 
     @Override
-    public void visit(MatrixLiteralNode node) {
+    public void traverse(MatrixLiteralNode node) {
         out.write("make_matrix [");
         boolean first = true;
         for (MatrixLiteralNode.PositionedValueDecl decl : node.positionedValueDecls()) {
@@ -894,29 +897,29 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(MatrixTypeNode node) {
+    public void traverse(MatrixTypeNode node) {
         // create matrix of right size containing 1 everywhere
         out.format("%s", node.evalType().printAsLean(settings.target()).replace("Mat", "_unit"));
     }
 
     @Override
-    public void visit(ProjectionNode node) {
+    public void traverse(ProjectionNode node) {
         out.write("-- TODO: projection");
     }
 
     @Override
-    public void visit(ReturnNode node) {
+    public void traverse(ReturnNode node) {
         out.write("return ");
         node.value.accept(this);
     }
 
     @Override
-    public void visit(ReturnVoidNode node) {
+    public void traverse(ReturnVoidNode node) {
         out.write("return ()");
     }
 
     @Override
-    public void visit(SequenceNode node) {
+    public void traverse(SequenceNode node) {
         if (node.items.isEmpty()) {
             out.write("()");
         } else {
@@ -926,7 +929,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
                 if (first) {
                     first = false;
                 } else {
-                    newline();
+                    out.newline();
                 }
 
                 item.accept(this);
@@ -935,9 +938,9 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
 
-        mark();
+        out.mark();
         Set<String> assignedVariables = new HashSet<>();
         for (IdentifierNode id : node.body.locallyAssignedVariables()) {
             assignedVariables.add(safeIdentifierName(id));
@@ -955,40 +958,40 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         }
 
         if (shadowed.size() > 0) {
-            write("(fun (");
-            write(String.join(" ", shadowed));
-            write(") => ");
-            newlineUp();
+            out.write("(fun (");
+            out.write(String.join(" ", shadowed));
+            out.write(") => ");
+            out.newlineUp();
         }
 
-        write("Id.run do");
-        newline();
+        out.write("Id.run do");
+        out.newline();
 
         for (String id : nonShadowed) {
-            write("let mut " + id + " := default");
-            newline();
+            out.write("let mut " + id + " := default");
+            out.newline();
         }
 
         for (String id : shadowed) {
-            write("let mut " + id + " := " + id);
-            newline();
+            out.write("let mut " + id + " := " + id);
+            out.newline();
         }
 
         node.body.accept(this);
-        newline();
+        out.newline();
 
         // Close the lambda application
         if (shadowed.size() > 0) {
-            write(") (");
-            write(String.join(", ", shadowed));
-            write(")");
+            out.write(") (");
+            out.write(String.join(", ", shadowed));
+            out.write(")");
         }
 
-        unmark();
+        out.unmark();
     }
 
     @Override
-    public void visit(StringNode node) {
+    public void traverse(StringNode node) {
         StringWriter writer = new StringWriter();
         writer.write('"');
         writer.write(node.valueString().replace("\\", "\\\\").replace("\n", "\\n").replace("\"", "\\\""));
@@ -997,46 +1000,46 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
         final List<String> names = new ArrayList<String>();
         for (IdentifierNode id : node.vars) {
             names.add(this.prefix + safeIdentifierName(id));
         }
 
-        write("(");
-        write(String.join(", ", names));
-        write(") := ");
+        out.write("(");
+        out.write(String.join(", ", names));
+        out.write(") := ");
         node.tuple.accept(this);
     }
 
     @Override
-    public void visit(WhileNode node) {
-        mark();
-        format("while ");
+    public void traverse(WhileNode node) {
+        out.mark();
+        out.format("while ");
         node.test.accept(this);
-        write(" do");
-        newlineUp();
+        out.write(" do");
+        out.newlineUp();
         node.body.accept(this);
-        unmark();
+        out.unmark();
     }
 
     @Override
-    public void visit(ForNode node) {
-        mark();
+    public void traverse(ForNode node) {
+        out.mark();
         out.write("for ");
         out.write(prefix + safeIdentifierName(node.var));
         out.write(" in ");
         node.items.accept(this);
         out.write(" do ");
-        newlineUp();
+        out.newlineUp();
         node.body.accept(this);
-        newlineDown();
-        unmark();
+        out.newlineDown();
+        out.unmark();
     }
 
     @Override
-    public void visit(ForTupleNode node) {
-        mark();
+    public void traverse(ForTupleNode node) {
+        out.mark();
         out.write("TODO: AI crap. List.map (fun x => ");
         out.write("let (");
         for (int i = 0; i < node.vars.size(); i++) {
@@ -1049,16 +1052,16 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         node.body.accept(this);
         out.write(") ");
         node.items.accept(this);
-        unmark();
+        out.unmark();
     }
 
     // @Override
-    // public void visit(LetNode node) {
+    // public void traverse(LetNode node) {
     // node.asApplication().accept(this);
     // }
 
     @Override
-    public void visit(ListLiteralNode node) {
+    public void traverse(ListLiteralNode node) {
         out.write("[");
         Boolean sep = false;
         for (Node arg : node.elements) {
@@ -1073,7 +1076,7 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(SetLiteralNode node) {
+    public void traverse(SetLiteralNode node) {
         out.write("{");
         boolean first = true;
         for (Node arg : node.elements) {
@@ -1087,11 +1090,13 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(FunctionTypeNode node) {
+    public void traverse(FunctionTypeNode node) {
 
         if (node.domain instanceof TypeApplicationNode app && app.op.name().equals("Tuple")) {
             out.write("(");
             out.writeCommaSeparated(app.args, this);
+            // out.write(app.args.stream().map(arg ->
+            // arg.asLean(settings)).collect(Collectors.joining(", ")));
             out.write(app.args.stream()
                     .map(x -> x.asLean(settings))
                     .collect(Collectors.joining(" x ")));
@@ -1099,68 +1104,68 @@ public class LeanGenerator extends PrintVisitor implements CodeGenerator {
         } else {
             node.domain.accept(this);
         }
-        write(" -> ");
+        out.write(" -> ");
         node.range.accept(this);
     }
 
     @Override
-    public void visit(ComprehensionNode node) {
-        write("[ ");
+    public void traverse(ComprehensionNode node) {
+        out.write("[ ");
 
         node.expression.accept(this);
 
-        write(" | ");
+        out.write(" | ");
 
-        mark();
+        out.mark();
 
         boolean first = true;
 
         for (var clause : node.clauses) {
             if (!first) {
-                write(", ");
-                newline();
+                out.write(", ");
+                out.newline();
             }
             clause.accept(this);
             first = false;
         }
 
-        write(" ]");
+        out.write(" ]");
 
-        unmark();
+        out.unmark();
     }
 
     @Override
-    public void visit(GeneratorClause node) {
-        write("for ");
+    public void traverse(GeneratorClause node) {
+        out.write("for ");
         node.id.accept(this);
-        write(" in ");
+        out.write(" in ");
         node.expression.accept(this);
     }
 
     @Override
-    public void visit(FilterClause node) {
-        write("if ");
+    public void traverse(FilterClause node) {
+        out.write("if ");
         node.expression.accept(this);
     }
 
     @Override
-    public void visit(TupleGeneratorClause node) {
-        write("for (");
+    public void traverse(TupleGeneratorClause node) {
+        out.write("for (");
         out.write(String.join(", ", node.varNames()));
-        write(") in ");
+        out.write(") in ");
         node.expression.accept(this);
     }
 
     @Override
-    public void visit(AssignmentClause node) {
-        write("let ");
+    public void traverse(AssignmentClause node) {
+        out.write("let ");
         node.id.accept(this);
-        write(" := ");
+        out.write(" := ");
         node.value.accept(this);
     }
 
     @Override
-    public void visit(TupleAssignmentClause node) {
+    public void traverse(TupleAssignmentClause node) {
         out.write("let (");
         out.write(String.join(", ", node.varNames()));
         out.write(") := ");

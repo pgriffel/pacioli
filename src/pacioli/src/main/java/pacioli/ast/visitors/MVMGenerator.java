@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import pacioli.ast.DefaultVisitor;
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.definition.Toplevel;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
@@ -84,7 +84,7 @@ import pacioli.types.type.matrix.MatrixType;
 import uom.Fraction;
 import uom.Unit;
 
-public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
+public class MVMGenerator implements Traversal {
 
     // Members
     CompilationSettings settings;
@@ -134,7 +134,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     // Visitors
 
     @Override
-    public void visit(Toplevel node) {
+    public void traverse(Toplevel node) {
         out.print("print ");
         node.body.accept(this);
         out.print(";\n");
@@ -142,7 +142,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
 
         out.mark();
 
@@ -188,7 +188,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(AssignmentNode node) {
+    public void traverse(AssignmentNode node) {
         out.format("application(var(\"%s\"), var(\"", baseGlobal("_ref_set"));
         out.print(node.var.name());
         out.print("\"), ");
@@ -197,7 +197,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(BranchNode node) {
+    public void traverse(BranchNode node) {
         out.write("if(");
         node.test.accept(this);
         out.write(", ");
@@ -208,12 +208,12 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ConstNode node) {
+    public void traverse(ConstNode node) {
         out.format("const(\"%s\")", escapeString(node.valueString()));
     }
 
     @Override
-    public void visit(ConversionNode node) {
+    public void traverse(ConversionNode node) {
         if (node.typeNode.evalType() instanceof MatrixType matrixType) {
             out.write("matrix_constructor(\"conversion\", ");
             out.print(matrixType.asMVMShape(settings));
@@ -222,7 +222,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
 
         ValueInfo info = node.info();
 
@@ -237,7 +237,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(IfStatementNode node) {
+    public void traverse(IfStatementNode node) {
         out.write("if(");
         node.getMainCase().condition().accept(this);
         out.write(", ");
@@ -262,7 +262,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
         out.write("key(");
         int size = node.width();
         for (int i = 0; i < size; i++) {
@@ -279,7 +279,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(LambdaNode node) {
+    public void traverse(LambdaNode node) {
         List<String> quoted = new ArrayList<String>();
         if (node.varArgs) {
             if (node.arguments.size() == 1) {
@@ -308,7 +308,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(MatrixLiteralNode node) {
+    public void traverse(MatrixLiteralNode node) {
 
         if (node.typeNode.evalType() instanceof MatrixType type) {
             // Write the opening of the literal
@@ -329,7 +329,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(MatrixTypeNode node) {
+    public void traverse(MatrixTypeNode node) {
         try {
             MatrixType type = node.evalType();
             out.write("matrix_constructor(\"ones\", ");
@@ -342,19 +342,19 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ProjectionNode node) {
+    public void traverse(ProjectionNode node) {
         throw new RuntimeException("todo: MVM code generation for ProjectionNode");
     }
 
     @Override
-    public void visit(ReturnNode node) {
+    public void traverse(ReturnNode node) {
         out.format("application(var(\"%s\"), var(\"$result\"), ", baseGlobal("_throw_result"));
         node.value.accept(this);
         out.print(")");
     }
 
     @Override
-    public void visit(ReturnVoidNode node) {
+    public void traverse(ReturnVoidNode node) {
         out.format("application(var(\"%s\"), var(\"$result\"), ", baseGlobal("_throw_void"));
         // Quick fix for node.value.accept(this); above
         out.format("application(var(\"%s_void\"))", BASE_PREFIX);
@@ -362,7 +362,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(SequenceNode node) {
+    public void traverse(SequenceNode node) {
 
         if (node.items.isEmpty()) {
             out.write("application(var(\"_base_system__skip\"))");
@@ -386,7 +386,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
 
         out.mark();
 
@@ -475,12 +475,12 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(StringNode node) {
+    public void traverse(StringNode node) {
         out.format("string(\"%s\")", escapeString(node.valueString()));
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
 
         // Some tuple properties
         List<IdentifierNode> vars = node.vars;
@@ -546,7 +546,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(WhileNode node) {
+    public void traverse(WhileNode node) {
         out.mark();
         out.format("application(var(\"%s\"),", baseGlobal("_while"));
         out.newlineUp();
@@ -563,7 +563,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ForNode node) {
+    public void traverse(ForNode node) {
 
         String op = node.kind.equals(Kind.LIST) ? "_for" : (node.kind.equals(Kind.SET) ? "_for_set" : "_for_array");
 
@@ -577,7 +577,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ForTupleNode node) {
+    public void traverse(ForTupleNode node) {
 
         String op = node.kind.equals(Kind.LIST) ? "_for" : (node.kind.equals(Kind.SET) ? "_for_set" : "_for_array");
 
@@ -591,7 +591,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(BangTypeNode node) {
+    public void traverse(BangTypeNode node) {
         out.write("bang_shape(\"");
         // node.indexSet.accept(this);
         out.write(node.indexSet().info.globalName());
@@ -606,7 +606,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(FunctionTypeNode node) {
+    public void traverse(FunctionTypeNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
         node.domain.accept(this);
@@ -614,7 +614,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(NumberTypeNode node) {
+    public void traverse(NumberTypeNode node) {
         // if (true) throw new RuntimeException(String.format("to mvm generate: %s",
         // node.getClass()));
         // out.write(node.number);
@@ -622,13 +622,13 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(SchemaNode node) {
+    public void traverse(SchemaNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
     }
 
     @Override
-    public void visit(TypeApplicationNode node) {
+    public void traverse(TypeApplicationNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
         node.op.accept(this);
@@ -638,7 +638,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TypeIdentifierNode node) {
+    public void traverse(TypeIdentifierNode node) {
         out.write("scalar_shape(unit(\"");
         // out.write("\"");
         out.write(node.name());
@@ -647,7 +647,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TypePowerNode node) {
+    public void traverse(TypePowerNode node) {
         // if (true) throw new RuntimeException(String.format("to mvm generate: %s",
         // node.getClass()));
         out.format("shape_expt(");
@@ -658,13 +658,13 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(PrefixUnitTypeNode node) {
+    public void traverse(PrefixUnitTypeNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
     }
 
     @Override
-    public void visit(TypeMultiplyNode node) {
+    public void traverse(TypeMultiplyNode node) {
         out.write("shape_binop(\"multiply\", ");
         node.left.accept(this);
         out.write(", ");
@@ -673,7 +673,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TypeDivideNode node) {
+    public void traverse(TypeDivideNode node) {
         out.write("shape_binop(\"divide\", ");
         node.left.accept(this);
         out.write(", ");
@@ -688,7 +688,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TypeKroneckerNode node) {
+    public void traverse(TypeKroneckerNode node) {
         out.write("shape_binop(\"kronecker\", ");
         node.left.accept(this);
         out.write(", ");
@@ -697,7 +697,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TypePerNode node) {
+    public void traverse(TypePerNode node) {
         out.write("shape_binop(\"per\", ");
         node.left.accept(this);
         out.write(", ");
@@ -706,19 +706,19 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(NumberUnitNode node) {
+    public void traverse(NumberUnitNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
+    public void traverse(UnitIdentifierNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
     }
 
     @Override
-    public void visit(UnitOperationNode node) {
+    public void traverse(UnitOperationNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
         node.left.accept(this);
@@ -726,26 +726,26 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(UnitPowerNode node) {
+    public void traverse(UnitPowerNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
         node.base.accept(this);
     }
 
     @Override
-    public void visit(LetNode node) {
+    public void traverse(LetNode node) {
         node.asApplication().accept(this);
     }
 
     @Override
-    public void visit(DataQueryNode node) {
+    public void traverse(DataQueryNode node) {
         if (true)
             throw new RuntimeException(String.format("to mvm generate: %s", node.getClass()));
 
     }
 
     @Override
-    public void visit(ListLiteralNode node) {
+    public void traverse(ListLiteralNode node) {
         for (ExpressionNode element : node.elements) {
             out.format("application(var(\"%ssystem__add_mut\"), ", BASE_PREFIX);
             out.newline();
@@ -761,7 +761,7 @@ public class MVMGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(SetLiteralNode node) {
+    public void traverse(SetLiteralNode node) {
         for (ExpressionNode element : node.elements) {
             out.format("application(var(\"%ssystem__adjoin_mut\"), ", BASE_PREFIX);
             out.newline();

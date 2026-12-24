@@ -29,7 +29,6 @@ import java.util.Optional;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
@@ -93,12 +92,7 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    @Override
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 
@@ -228,12 +222,7 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         }
 
         @Override
-        public void accept(Visitor visitor) {
-            visitor.visit(this);
-        }
-
-        @Override
-        public <T> T accept(VisitorAlt<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visit(this);
         }
 
@@ -273,12 +262,7 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
         }
 
         @Override
-        public void accept(Visitor visitor) {
-            visitor.visit(this);
-        }
-
-        @Override
-        public <T> T accept(VisitorAlt<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visit(this);
         }
     }
@@ -319,12 +303,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
             return new TupleGeneratorClause(this.location(), this.kind, ids, expression, this.table);
         }
 
-        public void accept(Visitor visitor) {
-            visitor.visit(this);
-        }
-
         @Override
-        public <T> T accept(VisitorAlt<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visit(this);
         }
 
@@ -380,12 +360,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
             return new AssignmentClause(this.location(), id, value, this.table);
         }
 
-        public void accept(Visitor visitor) {
-            visitor.visit(this);
-        }
-
         @Override
-        public <T> T accept(VisitorAlt<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visit(this);
         }
 
@@ -431,12 +407,8 @@ public final class ComprehensionNode extends AbstractNode implements ExpressionN
             return new TupleAssignmentClause(this.location(), ids, value, this.table);
         }
 
-        public void accept(Visitor visitor) {
-            visitor.visit(this);
-        }
-
         @Override
-        public <T> T accept(VisitorAlt<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visit(this);
         }
 

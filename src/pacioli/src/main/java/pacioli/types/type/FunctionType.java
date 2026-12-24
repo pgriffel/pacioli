@@ -60,7 +60,7 @@ public class FunctionType implements TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         FunctionType otherType = (FunctionType) other;
         ConstraintSet constraints = new ConstraintSet();
         constraints.addConstraint(domain, otherType.domain, String.format("Function domain's types must match"));

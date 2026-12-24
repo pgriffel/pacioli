@@ -117,12 +117,12 @@ public class Program {
     // Desugaring
     // -------------------------------------------------------------------------
 
-    public Program desugar() throws PacioliException {
+    public Program desugar() {
         ProgramNode desugared = (ProgramNode) this.ast.desugar();
         return new Program(this.file, desugared);
     }
 
-    public Program lower() throws PacioliException {
+    public Program lower() {
         ProgramNode lowered = (ProgramNode) this.ast.lower();
         return new Program(this.file, lowered);
     }
@@ -829,8 +829,7 @@ public class Program {
             info.setinferredType(inferredType.generalize());
 
         } catch (PacioliException e) {
-            throw new RuntimeException("Type error",
-                    e.location() == null ? new PacioliException(info.location(), e.getMessage()) : e);
+            throw e.location() == null ? new PacioliException(info.location(), e.getMessage()) : e;
         }
 
     }

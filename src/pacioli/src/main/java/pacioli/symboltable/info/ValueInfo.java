@@ -25,17 +25,13 @@ package pacioli.symboltable.info;
 import java.util.List;
 import java.util.Optional;
 
-import pacioli.Pacioli;
 import pacioli.ast.definition.Declaration;
-import pacioli.ast.definition.InstanceDefinition;
-import pacioli.ast.definition.UnitDefinition;
 import pacioli.ast.definition.ValueDefinition;
 import pacioli.ast.expression.LambdaNode;
 import pacioli.compiler.Location;
-import pacioli.compiler.PacioliException;
+import pacioli.compiler.PacioliBug;
 import pacioli.symboltable.PacioliTable;
 import pacioli.symboltable.Transpiler;
-import pacioli.types.ast.TypeNode;
 import pacioli.types.type.FunctionType;
 import pacioli.types.type.Schema;
 import pacioli.types.type.TypeObject;
@@ -152,7 +148,7 @@ public class ValueInfo extends AbstractInfo {
      */
     public TypeObject inferredType() {
         if (this.inferredType == null) {
-            new PacioliException(this.location(), "no inferred type for %s", this.name());
+            new PacioliBug(this.location(), "no inferred type for %s", this.name());
         }
 
         return inferredType;
@@ -164,7 +160,7 @@ public class ValueInfo extends AbstractInfo {
      */
     public TypeObject effectiveType() {
         if (inferredType == null) {
-            new PacioliException(location(), "no inferred type for %s", name());
+            new PacioliBug(location(), "no inferred type for %s", name());
         }
 
         if (typeDeclaration != null) {

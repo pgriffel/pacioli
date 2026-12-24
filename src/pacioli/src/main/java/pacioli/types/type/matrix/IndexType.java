@@ -156,7 +156,7 @@ public class IndexType implements TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         IndexType otherType = (IndexType) other;
         ConstraintSet constraints = new ConstraintSet();
         constraints.addConstraint(indexSet, otherType.indexSet, "Index Set must be equal");

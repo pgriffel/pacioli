@@ -25,7 +25,6 @@ package pacioli.ast.unit;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Node;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 
 public class UnitOperationNode extends AbstractNode implements UnitNode {
@@ -45,12 +44,7 @@ public class UnitOperationNode extends AbstractNode implements UnitNode {
         return new UnitOperationNode(location(), operator, left, right);
     }
 
-    @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 }

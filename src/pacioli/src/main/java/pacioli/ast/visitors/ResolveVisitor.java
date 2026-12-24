@@ -98,7 +98,7 @@ public class ResolveVisitor implements Transformation {
         TypeInfo typeInfo = typeTables.peek().lookup(name);
 
         if (typeInfo == null) {
-            throw new PacioliException(node.location(), "Type identifier %s unknown", name);
+            throw new PacioliException(node.location(), "Type '%s' unknown", name);
         }
 
         var resolved = (UnitVectorDefinition) Transformation.super.visit(node);
@@ -463,9 +463,10 @@ public class ResolveVisitor implements Transformation {
         TypeInfo indexSetInfo = typeTables.peek().lookup(node.indexSetName());
 
         if (indexSetInfo == null) {
-            throw new RuntimeException("Name error",
-                    new PacioliException(node.location(), "Index set %s unknown",
-                            node.indexSetName()));
+            throw new PacioliException(
+                    node.location(),
+                    "Index set '%s' unknown",
+                    node.indexSetName());
         }
 
         var resolved = (BangTypeNode) Transformation.super.visit(node);
@@ -478,8 +479,7 @@ public class ResolveVisitor implements Transformation {
             TypeInfo unitInfo = typeTables.peek().lookup(fullName);
 
             if (unitInfo == null) {
-                throw new RuntimeException("Name error",
-                        new PacioliException(node.location(), "Vector unit %s unknown", fullName));
+                throw new PacioliException(node.location(), "Vector unit %s unknown", fullName);
             }
 
             resolved.unit().get().info = unitInfo;

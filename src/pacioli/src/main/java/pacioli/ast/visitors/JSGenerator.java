@@ -28,8 +28,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import pacioli.ast.DefaultVisitor;
 import pacioli.ast.Node;
+import pacioli.ast.Traversal;
 import pacioli.ast.expression.ApplicationNode;
 import pacioli.ast.expression.AssignmentNode;
 import pacioli.ast.expression.BranchNode;
@@ -60,7 +60,7 @@ import pacioli.compiler.Printer;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.types.type.matrix.MatrixType;
 
-public class JSGenerator extends DefaultVisitor implements CodeGenerator {
+public class JSGenerator implements Traversal {
 
     Printer out;
 
@@ -80,7 +80,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     // Visitors
 
     @Override
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
 
         out.mark();
 
@@ -127,7 +127,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(AssignmentNode node) {
+    public void traverse(AssignmentNode node) {
         out.print("lcl_" + node.var.name());
         out.print(" = ");
         node.value.accept(this);
@@ -135,7 +135,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(BranchNode node) {
+    public void traverse(BranchNode node) {
         out.write("(");
         node.test.accept(this);
         out.write(" ? ");
@@ -146,7 +146,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ConstNode node) {
+    public void traverse(ConstNode node) {
         String value = node.valueString();
         if (value.equals("true") || value.equals("false")) {
             out.format("%s", value);
@@ -156,7 +156,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ConversionNode node) {
+    public void traverse(ConversionNode node) {
         // TODO: reconnect the runtime function to compute conversion. Currently
         // they are computed compile time, but now shape is available at runtime.
         // TODO: should this type be reduced?
@@ -167,7 +167,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(IdentifierNode node) {
+    public void traverse(IdentifierNode node) {
         ValueInfo info = node.info();
 
         String full = info.isGlobal()
@@ -182,7 +182,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(IfStatementNode node) {
+    public void traverse(IfStatementNode node) {
         out.write("if (");
         node.getMainCase().condition().accept(this);
         out.write(") {");
@@ -210,7 +210,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
         StringBuilder builder = new StringBuilder();
 
         builder.append("Pacioli._coords(");
@@ -240,7 +240,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(LambdaNode node) {
+    public void traverse(LambdaNode node) {
         List<String> quoted = new ArrayList<String>();
         String varArgsVar = "";
         if (node.varArgs) {
@@ -269,7 +269,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(MatrixLiteralNode node) {
+    public void traverse(MatrixLiteralNode node) {
 
         // assert(node.values.size() > 0);
 
@@ -295,7 +295,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(MatrixTypeNode node) {
+    public void traverse(MatrixTypeNode node) {
 
         // TODO: should this type be reduced?
         MatrixType type = node.evalType();
@@ -306,7 +306,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ProjectionNode node) {
+    public void traverse(ProjectionNode node) {
         assert (node.type != null);
         out.write("Pacioli.projectNumbers(");
         node.body.accept(this);
@@ -320,7 +320,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ReturnNode node) {
+    public void traverse(ReturnNode node) {
         out.write("return ");
         node.value.accept(this);
         out.write(";");
@@ -328,12 +328,12 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ReturnVoidNode node) {
+    public void traverse(ReturnVoidNode node) {
         out.write("return VOID;");
     }
 
     @Override
-    public void visit(SequenceNode node) {
+    public void traverse(SequenceNode node) {
 
         Integer n = node.items.size();
 
@@ -345,7 +345,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
 
         out.mark();
 
@@ -391,7 +391,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(StringNode node) {
+    public void traverse(StringNode node) {
         StringWriter writer = new StringWriter();
         writer.write("\"");
         writer.write(escapeString(node.valueString()));
@@ -400,7 +400,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
 
         final List<String> names = new ArrayList<String>();
         for (IdentifierNode id : node.vars) {
@@ -416,7 +416,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(WhileNode node) {
+    public void traverse(WhileNode node) {
         out.mark();
         out.format("while (");
         node.test.accept(this);
@@ -430,7 +430,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ForNode node) {
+    public void traverse(ForNode node) {
         out.mark();
         out.write("for (let ");
         out.write("lcl_" + node.var.name());
@@ -446,7 +446,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(ForTupleNode node) {
+    public void traverse(ForTupleNode node) {
 
         final List<String> names = new ArrayList<String>();
 
@@ -476,12 +476,12 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(LetNode node) {
+    public void traverse(LetNode node) {
         node.asApplication().accept(this);
     }
 
     @Override
-    public void visit(ListLiteralNode node) {
+    public void traverse(ListLiteralNode node) {
         out.write("Pacioli.tagList([");
         Boolean sep = false;
         for (Node arg : node.elements) {
@@ -497,7 +497,7 @@ public class JSGenerator extends DefaultVisitor implements CodeGenerator {
     }
 
     @Override
-    public void visit(SetLiteralNode node) {
+    public void traverse(SetLiteralNode node) {
         out.write("Pacioli.tagSet([");
         Boolean sep = false;
         for (Node arg : node.elements) {

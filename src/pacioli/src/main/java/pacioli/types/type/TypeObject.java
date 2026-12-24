@@ -89,17 +89,17 @@ public interface TypeObject extends Printable {
         return new MatrixNormalizeVisitor().typeNodeAccept(this);
     };
 
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException;
+    public ConstraintSet unificationConstraints(TypeObject other);
 
-    public default Substitution unify(TypeObject other) throws PacioliException {
+    public default Substitution unify(TypeObject other) {
         return unify(this, other, false);
     };
 
-    public default Substitution unifyVerbose(TypeObject other, boolean verbose) throws PacioliException {
+    public default Substitution unifyVerbose(TypeObject other, boolean verbose) {
         return unify(this, other, verbose);
     };
 
-    public static Substitution unify(TypeObject x, TypeObject y, boolean verbose) throws PacioliException {
+    public static Substitution unify(TypeObject x, TypeObject y, boolean verbose) {
         if (x.equals(y)) {
             return new Substitution();
         }
@@ -134,11 +134,11 @@ public interface TypeObject extends Printable {
         }
     };
 
-    public static TypeObject unified(TypeObject x, TypeObject y) throws PacioliException {
+    public static TypeObject unified(TypeObject x, TypeObject y) {
         return x.applySubstitution(x.unify(y));
     }
 
-    public default Substitution match(TypeObject other) throws PacioliException {
+    public default Substitution match(TypeObject other) {
         var revertGrounding = new Substitution();
 
         for (var var : other.typeVars()) {

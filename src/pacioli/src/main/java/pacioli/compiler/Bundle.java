@@ -518,7 +518,7 @@ public class Bundle {
         return all;
     }
 
-    public void printCode(boolean rewriteTypes, boolean includePrivate, boolean showDocs) throws PacioliException {
+    public void printCode(boolean rewriteTypes, boolean includePrivate, boolean showDocs) {
 
         List<String> names = environment.values().allNames();
         Collections.sort(names);
@@ -540,7 +540,7 @@ public class Bundle {
 
     public void printTypes(boolean rewriteTypes, boolean includePrivate, boolean showDeclarations, boolean showDocs,
             boolean showBodies)
-            throws PacioliException {
+            {
 
         List<String> names = environment.values().allNames();
         Collections.sort(names);
@@ -597,7 +597,7 @@ public class Bundle {
 
     public void genAPI(
             String version,
-            String target) throws PacioliException, IOException {
+            String target) throws IOException {
 
         DocumentationGenerator generator = libraryDocumentationGenerator(version, true).addVersionInfo(true);
 
@@ -653,12 +653,11 @@ public class Bundle {
      * @param includes A filter. Only code in the includes is included.
      * @param version  A description of the module's version that is added to the
      *                 output
-     * @throws PacioliException
      * @throws IOException
      */
     public DocumentationGenerator libraryDocumentationGenerator(
             String version,
-            boolean verbose) throws PacioliException, IOException {
+            boolean verbose) throws IOException {
 
         List<File> includes = this.includedFilesRec();
         File docFile = this.project.file.docFile();
@@ -850,7 +849,7 @@ public class Bundle {
     // Topological Order of Definitions
     // -------------------------------------------------------------------------
 
-    static <T extends Info> List<T> orderedInfos(Collection<T> definitions) throws PacioliException {
+    static <T extends Info> List<T> orderedInfos(Collection<T> definitions) {
 
         Set<T> discovered = new HashSet<T>();
         Set<T> finished = new HashSet<T>();
@@ -864,7 +863,7 @@ public class Bundle {
     }
 
     static <T extends Info> void insertInfo(T info, List<T> definitions, Set<T> discovered, Set<T> finished,
-            Collection<String> all) throws PacioliException {
+            Collection<String> all) {
 
         assert (info.definition().isPresent());
         Definition def = info.definition().get();
@@ -892,7 +891,7 @@ public class Bundle {
     // Closure of the 'uses' graph
     // -------------------------------------------------------------------------
 
-    static <T extends Info> List<T> usesValueClosure(Collection<T> definitions) throws PacioliException {
+    static <T extends Info> List<T> usesValueClosure(Collection<T> definitions) {
 
         Set<T> discovered = new HashSet<T>();
         Set<T> finished = new HashSet<T>();
@@ -905,7 +904,7 @@ public class Bundle {
     }
 
     static <T extends Info> void insertValueInfo(T info, List<T> definitions, Set<T> discovered, Set<T> finished)
-            throws PacioliException {
+            {
 
         assert (info.definition().isPresent());
         Definition def = info.definition().get();

@@ -108,11 +108,11 @@ public class Typing implements Printable {
         }
     }
 
-    public TypeObject solve(Boolean verbose) throws PacioliException {
+    public TypeObject solve(Boolean verbose) {
         return constraints.solve(verbose).apply(type);
     }
 
-    public Substitution solveSubstitution(Boolean verbose) throws PacioliException {
+    public Substitution solveSubstitution(Boolean verbose) {
         return constraints.solve(verbose);
     }
 

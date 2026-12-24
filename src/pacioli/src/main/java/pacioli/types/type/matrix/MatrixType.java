@@ -213,7 +213,7 @@ public class MatrixType implements TypeObject {
                 other.columnUnit);
     }
 
-    public MatrixType kronecker(MatrixType other) throws PacioliException {
+    public MatrixType kronecker(MatrixType other) {
         if (rowDimension instanceof IndexType && columnDimension instanceof IndexType
                 && other.rowDimension instanceof IndexType && other.columnDimension instanceof IndexType) {
 
@@ -231,7 +231,7 @@ public class MatrixType implements TypeObject {
         }
     }
 
-    public MatrixType project(final List<Integer> columns) throws PacioliException {
+    public MatrixType project(final List<Integer> columns) {
         if (rowDimension instanceof IndexType) {
 
             assert (((IndexType) columnDimension).width() == 0);
@@ -262,7 +262,7 @@ public class MatrixType implements TypeObject {
         }
     }
 
-    public MatrixType nmode(Integer n, MatrixType transform) throws PacioliException {
+    public MatrixType nmode(Integer n, MatrixType transform) {
 
         // Start with an empty matrix type
         MatrixType newType = new MatrixType(factor);
@@ -327,7 +327,7 @@ public class MatrixType implements TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         MatrixType otherType = (MatrixType) other;
         ConstraintSet constraints = new ConstraintSet();
         constraints.addScalarUnitConstraint(factor, otherType.factor, "Matrix factors must match");

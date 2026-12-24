@@ -89,7 +89,7 @@ public class Schema implements TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 

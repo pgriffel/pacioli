@@ -47,7 +47,7 @@ public class TypeConstraint implements Printable {
         this.rhs = rhs;
     }
 
-    public TypeObject reduce(ParametricType type) throws PacioliException {
+    public TypeObject reduce(ParametricType type) {
 
         if (Pacioli.Options.showTypeReductions) {
             Pacioli.log("Reducing %s with %s and %s",

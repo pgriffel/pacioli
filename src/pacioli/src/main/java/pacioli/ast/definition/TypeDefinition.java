@@ -27,7 +27,6 @@ import java.util.List;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.ParametricInfo;
@@ -66,12 +65,7 @@ public class TypeDefinition extends AbstractNode implements Definition {
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    @Override
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 
@@ -79,7 +73,7 @@ public class TypeDefinition extends AbstractNode implements Definition {
         return TypeContext.fromQuantNodes(quantNodes);
     }
 
-    public TypeConstraint constaint() throws PacioliException {
+    public TypeConstraint constaint() {
 
         TypeConstraint constraint;
 

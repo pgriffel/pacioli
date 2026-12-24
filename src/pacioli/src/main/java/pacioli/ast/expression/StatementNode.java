@@ -26,7 +26,6 @@ import java.util.Optional;
 
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
-import pacioli.ast.VisitorAlt;
 import pacioli.ast.WithScope;
 import pacioli.compiler.Location;
 import pacioli.symboltable.PacioliTable;
@@ -79,12 +78,7 @@ public final class StatementNode extends AbstractNode implements ExpressionNode,
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-
-    @Override
-    public <T> T accept(VisitorAlt<T> visitor) {
+    public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);
     }
 

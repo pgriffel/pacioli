@@ -24,14 +24,13 @@ package pacioli.ast.visitors;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import pacioli.ast.ExportNode;
 import pacioli.ast.ImportNode;
 import pacioli.ast.IncludeNode;
 import pacioli.ast.Node;
 import pacioli.ast.ProgramNode;
-import pacioli.ast.Visitor;
+import pacioli.ast.Traversal;
 import pacioli.ast.definition.AliasDefinition;
 import pacioli.ast.definition.ClassDefinition;
 import pacioli.ast.definition.Declaration;
@@ -86,7 +85,6 @@ import pacioli.ast.expression.WhileNode;
 import pacioli.ast.expression.ComprehensionNode.AssignmentClause;
 import pacioli.ast.expression.ComprehensionNode.FilterClause;
 import pacioli.ast.expression.ComprehensionNode.GeneratorClause;
-import pacioli.ast.expression.ComprehensionNode.Kind;
 import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
 import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
 import pacioli.ast.unit.NumberUnitNode;
@@ -109,9 +107,8 @@ import pacioli.types.ast.TypeMultiplyNode;
 import pacioli.types.ast.TypePerNode;
 import pacioli.types.ast.TypePowerNode;
 import pacioli.types.ast.TypePredicateNode;
-import pacioli.types.type.TypeObject;
 
-public class PrintVisitor implements Visitor {
+public class PrintVisitor implements Traversal {
 
     Printer out;
 
@@ -171,7 +168,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ProgramNode node) {
+    public void traverse(ProgramNode node) {
         for (ImportNode importNode : node.imports()) {
             importNode.accept(this);
             newline();
@@ -201,17 +198,17 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(IncludeNode node) {
+    public void traverse(IncludeNode node) {
         format("include %s;", node.name.valueString());
     }
 
     @Override
-    public void visit(ImportNode node) {
+    public void traverse(ImportNode node) {
         format("import %s;", node.name.valueString());
     }
 
     @Override
-    public void visit(ExportNode node) {
+    public void traverse(ExportNode node) {
         format("export");
         String sep = " ";
         for (IdentifierNode id : node.identifiers) {
@@ -223,7 +220,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(AliasDefinition node) {
+    public void traverse(AliasDefinition node) {
         write("defalias ");
         node.id.accept(this);
         write(" ");
@@ -232,7 +229,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(Declaration node) {
+    public void traverse(Declaration node) {
         out.format("declare %s :: ", node.name());
         newline();
         write("    ");
@@ -241,14 +238,14 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(IndexSetDefinition indexSetDefinition) {
+    public void traverse(IndexSetDefinition indexSetDefinition) {
         write("defindex ");
         write("TODO!");
         write(";");
     }
 
     @Override
-    public void visit(MultiDeclaration node) {
+    public void traverse(MultiDeclaration node) {
         write("declare ");
         writeCommaSeparated(node.ids);
         write(" :: ");
@@ -259,12 +256,12 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(Toplevel node) {
+    public void traverse(Toplevel node) {
         node.body.accept(this);
     }
 
     @Override
-    public void visit(TypeDefinition node) {
+    public void traverse(TypeDefinition node) {
         write("deftype ");
         write(node.createContext().pretty());
         node.lhs.accept(this);
@@ -276,7 +273,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(UnitDefinition node) {
+    public void traverse(UnitDefinition node) {
         write("defunit ");
         node.id.accept(this);
         format(" %s", node.symbol);
@@ -288,7 +285,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(UnitVectorDefinition node) {
+    public void traverse(UnitVectorDefinition node) {
         format("defunit %s = {", node.name());
         newlineUp();
         Boolean sep = false;
@@ -308,7 +305,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ValueDefinition node) {
+    public void traverse(ValueDefinition node) {
         if (node.body instanceof MatrixLiteralNode) {
             mark();
             write("defmatrix");
@@ -327,7 +324,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ApplicationNode node) {
+    public void traverse(ApplicationNode node) {
 
         boolean wrap = node.countNodes() > 10;
         // Write the function name
@@ -361,14 +358,14 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(AssignmentNode node) {
+    public void traverse(AssignmentNode node) {
         node.var.accept(this);
         write(" := ");
         node.value.accept(this);
     }
 
     @Override
-    public void visit(BranchNode node) {
+    public void traverse(BranchNode node) {
 
         mark();
 
@@ -397,23 +394,23 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ConstNode node) {
+    public void traverse(ConstNode node) {
         // out.format("const(\"%s\")", node.valueString());
         out.write(node.valueString());
     }
 
     @Override
-    public void visit(ConversionNode node) {
+    public void traverse(ConversionNode node) {
         node.typeNode.accept(this);
     }
 
     @Override
-    public void visit(IdentifierNode identifierNode) {
+    public void traverse(IdentifierNode identifierNode) {
         write(identifierNode.name());
     }
 
     @Override
-    public void visit(IfStatementNode node) {
+    public void traverse(IfStatementNode node) {
         out.write("if ");
         node.getMainCase().condition().accept(this);
         out.write(" then");
@@ -441,7 +438,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(KeyNode node) {
+    public void traverse(KeyNode node) {
         int size = node.width();
         if (size == 0) {
             write("_");
@@ -456,7 +453,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(LambdaNode node) {
+    public void traverse(LambdaNode node) {
         if (node.varArgs) {
             out.format("_lambda %s ", node.arguments.get(0));
             node.expression.accept(this);
@@ -502,7 +499,7 @@ public class PrintVisitor implements Visitor {
      * printing there.
      */
     @Override
-    public void visit(MatrixLiteralNode node) {
+    public void traverse(MatrixLiteralNode node) {
         // Setting
         boolean wrap = true;
 
@@ -532,7 +529,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(MatrixTypeNode node) {
+    public void traverse(MatrixTypeNode node) {
         write("|");
         node.typeNode.accept(this);
         ;
@@ -540,7 +537,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ProjectionNode node) {
+    public void traverse(ProjectionNode node) {
         write("project ");
         write(node.numString());
         write(" from ");
@@ -550,7 +547,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ReturnNode node) {
+    public void traverse(ReturnNode node) {
         write("return ");
         node.value.accept(this);
         ;
@@ -558,12 +555,12 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ReturnVoidNode returnVoidNode) {
+    public void traverse(ReturnVoidNode returnVoidNode) {
         write("return;");
     }
 
     @Override
-    public void visit(SequenceNode node) {
+    public void traverse(SequenceNode node) {
         mark();
         Boolean first = true;
         for (ExpressionNode item : node.items) {
@@ -577,7 +574,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(StatementNode node) {
+    public void traverse(StatementNode node) {
         write("begin ");
         newlineUp();
         node.body.accept(this);
@@ -586,12 +583,12 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(StringNode node) {
+    public void traverse(StringNode node) {
         write("\"" + node.valueString() + "\"");
     }
 
     @Override
-    public void visit(TupleAssignmentNode node) {
+    public void traverse(TupleAssignmentNode node) {
         write("(");
         Boolean first = true;
         for (IdentifierNode var : node.vars) {
@@ -606,7 +603,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(WhileNode node) {
+    public void traverse(WhileNode node) {
         write("while ");
         node.test.accept(this);
         write(" do");
@@ -616,7 +613,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ForNode node) {
+    public void traverse(ForNode node) {
         write("for ");
         node.var.accept(this);
         write(" <- ");
@@ -629,7 +626,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ForTupleNode node) {
+    public void traverse(ForTupleNode node) {
 
         List<String> argNames = new ArrayList<>();
         for (IdentifierNode arg : node.vars) {
@@ -648,12 +645,12 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(BangTypeNode node) {
+    public void traverse(BangTypeNode node) {
         out.format("%s!%s", node.indexSet().name(), node.unitVecName());
     }
 
     @Override
-    public void visit(FunctionTypeNode node) {
+    public void traverse(FunctionTypeNode node) {
 
         if (node.domain instanceof TypeApplicationNode
                 && ((TypeApplicationNode) node.domain).op.name().equals("Tuple")) {
@@ -668,12 +665,12 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(NumberTypeNode node) {
+    public void traverse(NumberTypeNode node) {
         write(node.number);
     }
 
     @Override
-    public void visit(SchemaNode node) {
+    public void traverse(SchemaNode node) {
         for (QuantNode quantNode : node.quantNodes) {
             quantNode.accept(this);
             out.write(": ");
@@ -682,7 +679,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(TypeApplicationNode node) {
+    public void traverse(TypeApplicationNode node) {
         node.op.accept(this);
         if (node.args.size() > 0) {
             write("(");
@@ -694,59 +691,59 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(TypeIdentifierNode node) {
+    public void traverse(TypeIdentifierNode node) {
         write(node.name());
     }
 
     @Override
-    public void visit(TypePowerNode node) {
+    public void traverse(TypePowerNode node) {
         node.base.accept(this);
         write("^");
         node.power.accept(this);
     }
 
     @Override
-    public void visit(PrefixUnitTypeNode node) {
+    public void traverse(PrefixUnitTypeNode node) {
         node.prefix.accept(this);
         write(":");
         node.unit.accept(this);
     }
 
     @Override
-    public void visit(TypeMultiplyNode node) {
+    public void traverse(TypeMultiplyNode node) {
         node.left.accept(this);
         write("*");
         node.right.accept(this);
     }
 
     @Override
-    public void visit(TypeDivideNode node) {
+    public void traverse(TypeDivideNode node) {
         node.left.accept(this);
         write("/");
         node.right.accept(this);
     }
 
     @Override
-    public void visit(TypeKroneckerNode node) {
+    public void traverse(TypeKroneckerNode node) {
         node.left.accept(this);
         write(" % ");
         node.right.accept(this);
     }
 
     @Override
-    public void visit(TypePerNode node) {
+    public void traverse(TypePerNode node) {
         node.left.accept(this);
         write(" per ");
         node.right.accept(this);
     }
 
     @Override
-    public void visit(NumberUnitNode node) {
+    public void traverse(NumberUnitNode node) {
         write(node.number);
     }
 
     @Override
-    public void visit(UnitIdentifierNode node) {
+    public void traverse(UnitIdentifierNode node) {
         if (!node.prefix().isPresent()) {
             write(node.name());
         } else {
@@ -757,21 +754,21 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(UnitOperationNode node) {
+    public void traverse(UnitOperationNode node) {
         node.left.accept(this);
         write(node.operator);
         node.right.accept(this);
     }
 
     @Override
-    public void visit(UnitPowerNode node) {
+    public void traverse(UnitPowerNode node) {
         node.base.accept(this);
         write("^");
         node.power.accept(this);
     }
 
     @Override
-    public void visit(LetNode node) {
+    public void traverse(LetNode node) {
 
         mark();
         write("let ");
@@ -810,7 +807,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(LetBindingNode node) {
+    public void traverse(LetBindingNode node) {
         // Overuled above because the variable is stored as a string, and to print the
         // type we need the info and that is in the table on the let node. The other
         // let bindings find the info via the identifierNode.
@@ -820,7 +817,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(LetTupleBindingNode node) {
+    public void traverse(LetTupleBindingNode node) {
         write("(");
         Boolean first = true;
         for (IdentifierNode var : node.vars) {
@@ -842,7 +839,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(LetFunctionBindingNode node) {
+    public void traverse(LetFunctionBindingNode node) {
 
         // Write the function name
         out.write(node.name.name());
@@ -865,13 +862,13 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(IdListNode node) {
+    public void traverse(IdListNode node) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
     }
 
     @Override
-    public void visit(Documentation node) {
+    public void traverse(Documentation node) {
         out.print("doc ");
         node.id.accept(this);
 
@@ -882,7 +879,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ClassDefinition node) {
+    public void traverse(ClassDefinition node) {
 
         // Print the class definition itself
         out.print("defclass ");
@@ -910,14 +907,14 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(ValueEquation node) {
+    public void traverse(ValueEquation node) {
         node.id.accept(this);
         out.write(" = ");
         node.body.accept(this);
     }
 
     @Override
-    public void visit(InstanceDefinition node) {
+    public void traverse(InstanceDefinition node) {
 
         // Print the instance definition itself
         out.print("definstance ");
@@ -947,7 +944,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(TypeAssertion node) {
+    public void traverse(TypeAssertion node) {
 
         // Print the identifier
         node.id.accept(this);
@@ -963,7 +960,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(QuantNode node) {
+    public void traverse(QuantNode node) {
 
         // Print the quantifiers (for_type, etc.)
         out.write(node.kind.pretty());
@@ -984,7 +981,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(TypePredicateNode node) {
+    public void traverse(TypePredicateNode node) {
         node.id.accept(this);
         write("(");
         writeCommaSeparated(node.args);
@@ -992,7 +989,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(DataDefinitionNode node) {
+    public void traverse(DataDefinitionNode node) {
         mark();
         write("defdata ");
         write(" TODO ");
@@ -1000,22 +997,22 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(DataQueryNode node) {
+    public void traverse(DataQueryNode node) {
         write("TODO: DataQueryNode");
     }
 
     @Override
-    public void visit(RecordDefinition node) {
+    public void traverse(RecordDefinition node) {
         write("TODO: DataQueryNode");
     }
 
     @Override
-    public void visit(ExponentNode exponentNode) {
+    public void traverse(ExponentNode exponentNode) {
         write("TODO: ExponentNode");
     }
 
     @Override
-    public void visit(ComprehensionNode node) {
+    public void traverse(ComprehensionNode node) {
 
         // Write the leading op if it exists
         if (node.hasOperator()) {
@@ -1036,7 +1033,7 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(GeneratorClause node) {
+    public void traverse(GeneratorClause node) {
         node.id.accept(this);
 
         String sym = switch (node.kind) {
@@ -1051,17 +1048,17 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(FilterClause node) {
+    public void traverse(FilterClause node) {
         node.expression.accept(this);
     }
 
     @Override
-    public void visit(TupleGeneratorClause tupleGeneratorClause) {
+    public void traverse(TupleGeneratorClause tupleGeneratorClause) {
         write("TODO: comprehensionNode");
     }
 
     @Override
-    public void visit(AssignmentClause node) {
+    public void traverse(AssignmentClause node) {
         node.id.accept(this);
 
         write(" := ");
@@ -1070,19 +1067,19 @@ public class PrintVisitor implements Visitor {
     }
 
     @Override
-    public void visit(TupleAssignmentClause tupleAssignmentClause) {
+    public void traverse(TupleAssignmentClause tupleAssignmentClause) {
         write("TODO: comprehensionNode");
     }
 
     @Override
-    public void visit(ListLiteralNode node) {
+    public void traverse(ListLiteralNode node) {
         write("[");
         writeCommaSeparated(node.elements);
         write("]");
     }
 
     @Override
-    public void visit(SetLiteralNode node) {
+    public void traverse(SetLiteralNode node) {
         write("{");
         writeCommaSeparated(node.elements);
         write("}");

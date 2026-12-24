@@ -214,10 +214,9 @@ public class DocumentationGenerator {
      * 
      * @param writer Writer the page is written to
      * @param target One of markdown, structore or html
-     * @throws PacioliException
      * @throws IOException
      */
-    public void generate(final Writer writer, String target) throws PacioliException, IOException {
+    public void generate(final Writer writer, String target) throws IOException {
         switch (target) {
             case "markdown": {
                 this.markdown(writer);
@@ -241,10 +240,9 @@ public class DocumentationGenerator {
      * Generates a markdown page with documentation for the bundle's module.
      * 
      * @param writer Writer the page is written to
-     * @throws PacioliException
      * @throws IOException
      */
-    public void markdown(final Writer writer) throws PacioliException, IOException {
+    public void markdown(final Writer writer) throws IOException {
         writer.write(this.docBuilder().markdown());
         if (this.addVersionInfo) {
             writer.write(String.format("\nVersion %s, %s", version, ZonedDateTime.now()));
@@ -255,16 +253,15 @@ public class DocumentationGenerator {
      * Generates a html page with documentation for the bundle's module.
      * 
      * @param writer Writer the page is written to
-     * @throws PacioliException
      * @throws IOException
      */
-    public void html(final Writer writer) throws PacioliException, IOException {
+    public void html(final Writer writer) throws IOException {
         writeHTMLHeader(writer);
         writer.write(this.docBuilder().html());
         writeHTMLFooter(writer);
     }
 
-    public void structure(final Writer writer) throws PacioliException, IOException {
+    public void structure(final Writer writer) throws IOException {
         writer.write(this.docBuilder().structure());
     }
 
@@ -287,7 +284,7 @@ public class DocumentationGenerator {
         writer.write("</html>\n");
     }
 
-    private DocBuilder docBuilder() throws PacioliException {
+    private DocBuilder docBuilder() {
 
         DocBuilder docbuilder = new DocBuilder();
 

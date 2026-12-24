@@ -156,7 +156,7 @@ public final class VectorUnitVar implements VectorBase, UnitVar, TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         // see unification on ConstraintSet
         throw new UnsupportedOperationException("Not supported yet.");
     }

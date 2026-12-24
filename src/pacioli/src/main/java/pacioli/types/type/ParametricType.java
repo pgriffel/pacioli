@@ -90,7 +90,7 @@ public class ParametricType implements TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         ParametricType otherType = (ParametricType) other;
         if (args.size() != otherType.args.size()) {
             throw new PacioliException("Number of arguments do not agree: %s != %s",

@@ -62,8 +62,7 @@ public class TransformConversions implements Transformation {
         DimensionedNumber<ScalarBase> typeFactor = type.factor().reduce(ScalarBase::flat);
 
         if (!type.rowDimension().equals(type.columnDimension())) {
-            throw new RuntimeException("Invalid conversion",
-                    new PacioliException(node.location(), "Row and column dimension not the same"));
+            throw new PacioliException(node.location(), "Invalid conversion, row and column dimension not the same");
         }
 
         Boolean closedType = true;

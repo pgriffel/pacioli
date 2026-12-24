@@ -66,7 +66,7 @@ public final class OperatorConst implements Operator {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         if (!id.name().equals(((OperatorConst) other).id.name())) {
             throw new PacioliException("Type operators '%s and '%s' differ", this.pretty(),
                     other.pretty());

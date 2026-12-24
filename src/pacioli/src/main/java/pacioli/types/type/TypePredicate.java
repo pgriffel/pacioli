@@ -55,7 +55,7 @@ public class TypePredicate implements TypeObject {
     }
 
     @Override
-    public ConstraintSet unificationConstraints(TypeObject other) throws PacioliException {
+    public ConstraintSet unificationConstraints(TypeObject other) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'unificationConstraints'");
     }
