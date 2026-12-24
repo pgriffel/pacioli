@@ -423,7 +423,7 @@ public class Pacioli {
 
         PacioliFile file = optionalFile.get();
 
-        log("Displaying types for file '%s'", file.fsFile());
+        // log("Displaying types for file '%s'", file.fsFile());
 
         // Debug flag (for now)
         boolean FLAG_PRINT_VARIABLE_TYPES = false;
@@ -562,7 +562,7 @@ public class Pacioli {
 
     private static void runCommand(String fileName, List<File> libs, CompilationSettings settings) throws Exception {
         logOptions(false);
-        log("Running file '%s'", fileName);
+        // log("Running file '%s'", fileName);
 
         // Locate the file
         Integer version = 0; // todo
@@ -595,7 +595,7 @@ public class Pacioli {
 
             Path mvmFile = project.bundlePath(Target.MVM);
 
-            log("Running mvm file '%s'\n", mvmFile);
+            // log("Running mvm file '%s'\n", mvmFile);
             interpretMVMText(mvmFile.toFile(), libs);
 
         } catch (IOException e) {
