@@ -75,7 +75,7 @@ public class TestConnection {
 
     public final MCPTransport transport;
 
-    private Gson gson = new Gson();
+    private final Gson gson = new Gson();
 
     TestConnection() throws IOException {
         this.clientToServerPos = new PipedOutputStream();

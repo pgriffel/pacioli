@@ -36,7 +36,7 @@ public class SchemaNode extends AbstractNode implements TypeNode {
     public final List<QuantNode> quantNodes;
     public final TypeNode type;
 
-    public SymbolTable<TypeInfo> table;
+    public final SymbolTable<TypeInfo> table;
 
     public SchemaNode(Location location, List<QuantNode> quantNodes, TypeNode type) {
         this(location, quantNodes, type, null);

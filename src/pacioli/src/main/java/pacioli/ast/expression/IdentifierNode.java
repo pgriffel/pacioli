@@ -41,7 +41,7 @@ public final class IdentifierNode extends AbstractNode implements ExpressionNode
     private final Kind kind;
 
     // Set during resolving
-    public ValueInfo info;
+    private final ValueInfo info;
 
     public IdentifierNode(String name, Location location) {
         this(location, name, Kind.ABSENT, null);
@@ -51,7 +51,7 @@ public final class IdentifierNode extends AbstractNode implements ExpressionNode
         this(location, name, kind, null);
     }
 
-    private IdentifierNode(Location location, String name, Kind kind, ValueInfo info) {
+    public IdentifierNode(Location location, String name, Kind kind, ValueInfo info) {
         super(location);
         this.name = name;
         this.kind = kind;
@@ -112,8 +112,8 @@ public final class IdentifierNode extends AbstractNode implements ExpressionNode
         }
     }
 
-    public void setInfo(ValueInfo info) {
-        this.info = info;
+    public IdentifierNode withInfo(ValueInfo info) {
+        return new IdentifierNode(location(), name, kind, info);
     }
 
     public Boolean isGlobal() {

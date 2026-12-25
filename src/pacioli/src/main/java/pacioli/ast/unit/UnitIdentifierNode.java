@@ -27,6 +27,7 @@ import java.util.Optional;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliBug;
 import pacioli.symboltable.info.UnitInfo;
 import pacioli.types.ast.TypeIdentifierNode;
 
@@ -35,7 +36,7 @@ public class UnitIdentifierNode extends AbstractNode implements UnitNode {
     public final TypeIdentifierNode name;
     public final String prefix;
 
-    public UnitInfo info;
+    public final UnitInfo info;
 
     public UnitIdentifierNode(Location location, TypeIdentifierNode name) {
         this(location, null, name, null);
@@ -62,6 +63,22 @@ public class UnitIdentifierNode extends AbstractNode implements UnitNode {
 
     public Optional<String> prefix() {
         return Optional.ofNullable(prefix);
+    }
+
+    public Boolean hasInfo() {
+        return this.info != null;
+    }
+
+    public UnitInfo info() {
+        if (this.info != null) {
+            return this.info;
+        } else {
+            throw new PacioliBug(location(), "Cannot get info, result info has not been set.");
+        }
+    }
+
+    public UnitIdentifierNode withInfo(UnitInfo info) {
+        return new UnitIdentifierNode(location(), prefix, name, info);
     }
 
     public <T> T accept(Visitor<T> visitor) {

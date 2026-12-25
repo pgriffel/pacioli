@@ -58,7 +58,7 @@ import pacioli.compiler.PacioliException;
 public class DesugarVisitor implements Transformation {
 
     // Global to capture newly introduced definitions
-    List<Definition> desugared = new ArrayList<>();
+    final List<Definition> desugared = new ArrayList<>();
 
     @Override
     public ProgramNode visit(ProgramNode node) {

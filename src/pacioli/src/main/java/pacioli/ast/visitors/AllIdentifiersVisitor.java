@@ -68,7 +68,7 @@ public class AllIdentifiersVisitor implements Traversal {
             if (this.identifier instanceof IdentifierNode n) {
                 return Optional.ofNullable(n.hasInfo() ? n.info() : null);
             } else if (this.identifier instanceof TypeIdentifierNode n) {
-                return Optional.ofNullable(n.info);
+                return Optional.ofNullable(n.info());
             } else if (this.identifier instanceof UnitIdentifierNode n) {
                 return Optional.ofNullable(n.info);
             } else {
@@ -93,7 +93,7 @@ public class AllIdentifiersVisitor implements Traversal {
         }
     }
 
-    List<IdentifierInfo> identifiers = new ArrayList<>();
+    private final List<IdentifierInfo> identifiers = new ArrayList<>();
 
     public List<IdentifierInfo> idsAccept(Node node) {
         node.accept(this);
@@ -102,7 +102,7 @@ public class AllIdentifiersVisitor implements Traversal {
 
     @Override
     public void traverse(TypeIdentifierNode node) {
-        assert (node.info != null);
+        assert (node.hasInfo());
         identifiers.add(new IdentifierInfo(node));
     }
 

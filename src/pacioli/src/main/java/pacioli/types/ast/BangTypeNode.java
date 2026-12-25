@@ -60,6 +60,10 @@ public class BangTypeNode extends AbstractNode implements TypeNode {
         return unit != null ? unit.name() : "";
     }
 
+    public String fullName() {
+        return this.indexSetName() + "!" + this.unitVecName();
+    }
+
     @Override
     public <T> T accept(Visitor<T> visitor) {
         return visitor.visit(this);

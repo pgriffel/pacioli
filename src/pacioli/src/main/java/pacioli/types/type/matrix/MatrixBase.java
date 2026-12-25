@@ -54,7 +54,7 @@ public interface MatrixBase extends Base {
     // UNITTODO
     static public class UnitMVMGenerator<B extends MatrixBase> implements Unit.Fold<B, String> {
 
-        private CompilationSettings settings;
+        private final CompilationSettings settings;
 
         public UnitMVMGenerator(CompilationSettings settings) {
             this.settings = settings;

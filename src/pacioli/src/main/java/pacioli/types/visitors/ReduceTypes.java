@@ -28,7 +28,6 @@ import java.util.Stack;
 import java.util.function.Function;
 
 import pacioli.Pacioli;
-import pacioli.compiler.PacioliBug;
 import pacioli.compiler.PacioliException;
 import pacioli.symboltable.info.ParametricInfo;
 import pacioli.types.TypeVisitor;
@@ -50,8 +49,9 @@ import pacioli.types.type.matrix.VectorUnitVar;
 
 public class ReduceTypes implements TypeVisitor {
 
-    private Stack<TypeObject> nodeStack = new Stack<TypeObject>();
-    Function<? super ParametricInfo, ? extends Boolean> reduceCallback;
+    private final Stack<TypeObject> nodeStack = new Stack<TypeObject>();
+
+    private final Function<? super ParametricInfo, ? extends Boolean> reduceCallback;
 
     public ReduceTypes(Function<? super ParametricInfo, ? extends Boolean> reduceCallback) {
         this.reduceCallback = reduceCallback;

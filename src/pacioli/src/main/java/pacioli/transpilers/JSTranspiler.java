@@ -200,7 +200,7 @@ public class JSTranspiler implements Transpiler {
             Pacioli.log("Compiling vector unit %s", info.globalName());
         }
 
-        IndexSetInfo setInfo = (IndexSetInfo) info.definition().get().indexSetNode.info;
+        IndexSetInfo setInfo = (IndexSetInfo) info.definition().get().indexSetNode.info();
         List<String> unitTexts = new ArrayList<String>();
 
         for (UnitDecl entry : info.items()) {

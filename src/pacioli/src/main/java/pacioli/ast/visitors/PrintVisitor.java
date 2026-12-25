@@ -110,12 +110,13 @@ import pacioli.types.ast.TypePredicateNode;
 
 public class PrintVisitor implements Traversal {
 
-    Printer out;
+    final Printer out;
 
-    boolean printVariableTypes = false;
+    final boolean printVariableTypes;
 
     public PrintVisitor(Printer printer) {
         out = printer;
+        printVariableTypes = false;
     }
 
     public PrintVisitor(Printer printer, boolean printVariableTypes) {

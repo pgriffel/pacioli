@@ -25,6 +25,7 @@ package pacioli.ast.expression;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.compiler.Location;
+import pacioli.compiler.PacioliBug;
 import pacioli.symboltable.info.ValueInfo;
 
 public final class ReturnNode extends AbstractNode implements ExpressionNode {
@@ -37,11 +38,10 @@ public final class ReturnNode extends AbstractNode implements ExpressionNode {
     /**
      * The value info for the result place. Is created during resolving.
      */
-    public ValueInfo resultInfo;
+    private final ValueInfo resultInfo;
 
     public ReturnNode(Location location, ExpressionNode value) {
-        super(location);
-        this.value = value;
+        this(location, value, null);
     }
 
     public ReturnNode(Location location, ExpressionNode value, ValueInfo resultInfo) {
@@ -52,6 +52,22 @@ public final class ReturnNode extends AbstractNode implements ExpressionNode {
 
     public ReturnNode transform(ExpressionNode value) {
         return new ReturnNode(location(), value, this.resultInfo);
+    }
+
+    public Boolean hasResultInfo() {
+        return this.resultInfo != null;
+    }
+
+    public ValueInfo resultInfo() {
+        if (this.resultInfo != null) {
+            return this.resultInfo;
+        } else {
+            throw new PacioliBug(location(), "Cannot get info, result info has not been set.");
+        }
+    }
+
+    public ReturnNode withResultInfo(ValueInfo info) {
+        return new ReturnNode(location(), value, info);
     }
 
     @Override

@@ -82,7 +82,7 @@ import uom.Unit;
 
 public class TypeEvaluator implements Traversal {
 
-    private Stack<TypeObject> typeStack;
+    private final Stack<TypeObject> typeStack;
 
     // -------------------------------------------------------------------------
     // Constructor
@@ -128,7 +128,7 @@ public class TypeEvaluator implements Traversal {
         Unit<VectorBase> rowUnit;
 
         // Find index set info. The node must have been resolved.
-        IndexSetInfo indexInfo = (IndexSetInfo) node.indexSet().info;
+        IndexSetInfo indexInfo = (IndexSetInfo) node.indexSet().info();
         assert (indexInfo != null);
 
         // Create the index type. If it is a local it is a variable.
@@ -145,7 +145,7 @@ public class TypeEvaluator implements Traversal {
         } else {
 
             // Find the unit info. The node must have been resolved.
-            VectorBaseInfo unitInfo = (VectorBaseInfo) node.unit().get().info;
+            VectorBaseInfo unitInfo = (VectorBaseInfo) node.unit().get().info();
             assert (unitInfo != null);
 
             // Create the unit. If it is a local then it is a variable.
@@ -187,7 +187,7 @@ public class TypeEvaluator implements Traversal {
                 for (TypeNode arg : condition.args) {
                     argTypes.add(typeAccept(arg));
                 }
-                TypePredicate predicate = new TypePredicate((ClassInfo) condition.id.info, argTypes);
+                TypePredicate predicate = new TypePredicate((ClassInfo) condition.id.info(), argTypes);
                 predicates.add(predicate);
             }
         }
@@ -204,7 +204,7 @@ public class TypeEvaluator implements Traversal {
         }
 
         // this.handleParametric(node, types);
-        Info nodeOpInfo = node.op.info;
+        Info nodeOpInfo = node.op.info();
 
         if (nodeOpInfo instanceof ParametricInfo opInfo) {
 
@@ -226,7 +226,7 @@ public class TypeEvaluator implements Traversal {
     public void traverse(TypeIdentifierNode node) {
 
         // Find identifier info. The node must have been resolved.
-        Info info = node.info;
+        Info info = node.info();
 
         if (info == null) {
             throw new PacioliBug(node.location(), "Type identifier %s is not resolved", node.name());
@@ -302,7 +302,7 @@ public class TypeEvaluator implements Traversal {
 
     @Override
     public void traverse(PrefixUnitTypeNode node) {
-        if (node.unit.info instanceof ScalarBaseInfo scalarBaseInfo) {
+        if (node.unit.info() instanceof ScalarBaseInfo scalarBaseInfo) {
             returnType(new MatrixType(Unit.from(new ScalarBaseUnit(node.prefix.name(), scalarBaseInfo))));
         } else {
             throw new PacioliException(node.unit.location(), "Expected a unit");

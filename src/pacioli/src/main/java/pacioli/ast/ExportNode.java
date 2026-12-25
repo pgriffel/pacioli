@@ -29,7 +29,7 @@ import pacioli.compiler.Location;
 
 public class ExportNode extends AbstractNode {
 
-    public List<IdentifierNode> identifiers;
+    public final List<IdentifierNode> identifiers;
 
     public ExportNode(Location location, List<IdentifierNode> identifiers) {
         super(location);

@@ -27,7 +27,7 @@ import pacioli.compiler.Location;
 
 public class IncludeNode extends AbstractNode {
 
-    public StringNode name;
+    public final StringNode name;
 
     public IncludeNode(Location location, StringNode name) {
         super(location);

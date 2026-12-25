@@ -50,7 +50,7 @@ import uom.Unit;
  */
 public class PrettyPrinter implements TypeVisitor {
 
-    Printer out;
+    final Printer out;
 
     public PrettyPrinter(Printer printer) {
         this.out = printer;

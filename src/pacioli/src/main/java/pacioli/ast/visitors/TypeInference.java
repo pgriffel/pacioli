@@ -791,7 +791,7 @@ public class TypeInference implements Traversal {
         // is contrained to the type of the expression.
         Typing typing = new Typing(newVoidType());
         typing.addConstraintsAndAssumptions(valueTyping);
-        typing.addConstraint(node.resultInfo.inferredType(), valueTyping.type(),
+        typing.addConstraint(node.resultInfo().inferredType(), valueTyping.type(),
                 "the types of returned values must agree", node.location());
 
         returnTyping(typing);
@@ -800,7 +800,7 @@ public class TypeInference implements Traversal {
     @Override
     public void traverse(ReturnVoidNode node) {
         Typing typing = new Typing(newVoidType());
-        typing.addConstraint(node.resultInfo.inferredType(), typing.type(),
+        typing.addConstraint(node.resultInfo().inferredType(), typing.type(),
                 "a void statement, no value is returned", node.location());
         returnTyping(typing);
     }

@@ -56,7 +56,6 @@ import pacioli.symboltable.info.TypeInfo;
 import pacioli.symboltable.info.UnitInfo;
 import pacioli.symboltable.info.ValueInfo;
 import pacioli.types.ast.TypeIdentifierNode;
-import pacioli.types.type.TypeObject;
 
 public class DocumentState {
 

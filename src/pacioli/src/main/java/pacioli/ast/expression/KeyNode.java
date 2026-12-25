@@ -71,7 +71,7 @@ public final class KeyNode extends AbstractNode implements ExpressionNode {
     }
 
     public IndexSetInfo getInfo(Integer index) {
-        return (IndexSetInfo) this.indexSets.get(index).info;
+        return (IndexSetInfo) this.indexSets.get(index).info();
     }
 
     @Override

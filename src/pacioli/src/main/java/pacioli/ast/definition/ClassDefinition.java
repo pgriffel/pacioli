@@ -54,7 +54,7 @@ public class ClassDefinition extends AbstractNode implements Definition {
     /**
      * SchemaNode per member. These SchemaNodes are set during resolving.
      */
-    private Map<String, SchemaNode> memberSchemas;
+    private final Map<String, SchemaNode> memberSchemas;
 
     public ClassDefinition(
             Location location,

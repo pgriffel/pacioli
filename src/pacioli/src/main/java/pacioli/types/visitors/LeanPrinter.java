@@ -52,8 +52,8 @@ import uom.Unit;
  */
 public class LeanPrinter implements TypeVisitor {
 
-    Printer out;
-    private Target target;
+    private final Printer out;
+    private final Target target;
 
     private Stack<Integer> precedenceStack = new Stack<Integer>();
 

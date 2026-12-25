@@ -46,7 +46,7 @@ import pacioli.types.type.matrix.VectorUnitVar;
 
 public class TransformType implements TypeVisitor {
 
-    private Stack<TypeObject> nodeStack = new Stack<TypeObject>();
+    private final Stack<TypeObject> nodeStack = new Stack<TypeObject>();
 
     public TransformType() {
     }

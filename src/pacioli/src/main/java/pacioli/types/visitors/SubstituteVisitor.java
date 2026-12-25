@@ -36,7 +36,7 @@ import pacioli.types.type.matrix.VectorUnitVar;
 
 public class SubstituteVisitor extends TransformType {
 
-    private Substitution substitution;
+    private final Substitution substitution;
 
     public SubstituteVisitor(Substitution substitution) {
         this.substitution = substitution;

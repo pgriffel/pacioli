@@ -25,7 +25,6 @@ package pacioli.types.type.matrix;
 import java.util.Optional;
 
 import pacioli.compiler.CompilationSettings;
-import pacioli.compiler.PacioliException;
 import pacioli.symboltable.SymbolTable;
 import pacioli.symboltable.info.Info;
 import pacioli.symboltable.info.VectorBaseInfo;
@@ -41,7 +40,7 @@ public final class VectorUnitVar implements VectorBase, UnitVar, TypeObject {
     private static final boolean FLAG_PRINT_GROUNDED_VARS = true;
 
     private final String name;
-    public VectorBaseInfo info;
+    public final VectorBaseInfo info;
     private final boolean ground;
 
     // Constructors

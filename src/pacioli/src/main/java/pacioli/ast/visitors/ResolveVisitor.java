@@ -103,9 +103,9 @@ public class ResolveVisitor implements Transformation {
 
         var resolved = (UnitVectorDefinition) Transformation.super.visit(node);
 
-        resolved.unitNode.info = typeInfo;
+        var unitNode = resolved.unitNode.withInfo(typeInfo);
 
-        return resolved;
+        return new UnitVectorDefinition(node.location(), resolved.indexSetNode, unitNode, resolved.items);
     }
 
     @Override
@@ -216,10 +216,7 @@ public class ResolveVisitor implements Transformation {
             }
         } else {
             // Store the record in the identifier
-            // node.setInfo(info);
-            var id = new IdentifierNode(node.name(), node.kind(), node.location());
-            id.setInfo(info);
-            return id;
+            return new IdentifierNode(node.location(), node.name(), node.kind(), info);
         }
     }
 
@@ -260,9 +257,10 @@ public class ResolveVisitor implements Transformation {
 
         // Store the info in the variable and resolve the value
         // TODO: this mutates the original var!!!
-        resolved.var.setInfo(info);
+        // resolved.var.setInfo(info);
+        var var = resolved.var.withInfo(info);
 
-        return resolved;
+        return new AssignmentNode(resolved.location(), var, resolved.value);
     }
 
     @Override
@@ -330,7 +328,7 @@ public class ResolveVisitor implements Transformation {
 
         // Pick up the name for the result place that was set by the StatementNode
         // visit and store the info for the result place for later use
-        resolved.resultInfo = valueTables.peek().lookup(statementResult.peek());
+        resolved = resolved.withResultInfo(valueTables.peek().lookup(statementResult.peek()));
 
         return resolved;
     }
@@ -345,7 +343,7 @@ public class ResolveVisitor implements Transformation {
 
         // Pick up the name for the result place that was set by the StatementNode
         // visit and store the info for the result place for later use
-        resolved.resultInfo = valueTables.peek().lookup(statementResult.peek());
+        resolved = resolved.withResultInfo(valueTables.peek().lookup(statementResult.peek()));
 
         return resolved;
     }
@@ -432,9 +430,9 @@ public class ResolveVisitor implements Transformation {
             }
         }
 
-        resolved.setResultInfo(resultInfo);
+        resolved = resolved.withResultInfo(resultInfo);
 
-        resolved.setVoid(returnsValueWitness == null);
+        resolved = resolved.setVoid(returnsValueWitness == null);
 
         resolved = resolved.withTable(PacioliTable.initial(this.file, table, typeTables.peek()));
 
@@ -446,21 +444,26 @@ public class ResolveVisitor implements Transformation {
 
         var resolved = (TupleAssignmentNode) Transformation.super.visit(node);
 
-        // Find the info. It should have been created in a statement node.
-        for (IdentifierNode var : resolved.vars) {
-            ValueInfo info = valueTables.peek().lookup(var.name());
-            assert (info != null);
+        // Find the infos for the vars. They should have been created in a statement
+        // node.
+        var vars = resolved.vars
+                .stream()
+                .map(var -> {
+                    ValueInfo info = valueTables.peek().lookup(var.name());
+                    assert (info != null);
 
-            // Store the info in the variable and resolve the value
-            var.setInfo(info);
-        }
+                    // Store the info in the variable and resolve the value
+                    return var.withInfo(info);
+                })
+                .toList();
 
-        return resolved;
+        return new TupleAssignmentNode(resolved.location(), vars, resolved.tuple);
     }
 
     @Override
     public BangTypeNode visit(BangTypeNode node) {
 
+        // Find the info for the index set
         TypeInfo indexSetInfo = typeTables.peek().lookup(node.indexSetName());
 
         if (indexSetInfo == null) {
@@ -470,12 +473,11 @@ public class ResolveVisitor implements Transformation {
                     node.indexSetName());
         }
 
-        var resolved = (BangTypeNode) Transformation.super.visit(node);
+        TypeIdentifierNode indexSet = node.indexSet().withInfo(indexSetInfo);
 
-        resolved.indexSet().info = indexSetInfo;
-
-        if (node.unit().isPresent()) {
-            String fullName = node.indexSetName() + "!" + node.unitVecName();
+        // Find the info for the (optional) unit
+        TypeIdentifierNode unit = node.unit().map(unitId -> {
+            String fullName = node.fullName();
 
             TypeInfo unitInfo = typeTables.peek().lookup(fullName);
 
@@ -483,10 +485,10 @@ public class ResolveVisitor implements Transformation {
                 throw new PacioliException(node.location(), "Vector unit %s unknown", fullName);
             }
 
-            resolved.unit().get().info = unitInfo;
-        }
+            return unitId.withInfo(unitInfo);
+        }).orElse(null);
 
-        return resolved;
+        return new BangTypeNode(node.location(), indexSet, unit);
     }
 
     @Override
@@ -531,7 +533,7 @@ public class ResolveVisitor implements Transformation {
 
         var resolved = (UnitIdentifierNode) Transformation.super.visit(node);
 
-        resolved.info = unitInfo;
+        resolved = resolved.withInfo(unitInfo);
 
         return resolved;
     }
@@ -624,15 +626,13 @@ public class ResolveVisitor implements Transformation {
                 // Create a symbol table and add the info
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                var resolvedGenerator = generator.transform(generator.id, body);
+                // Link the generator variable to the info when transforming
+                var resolvedGenerator = generator.transform(generator.id.withInfo(info), body);
 
                 resolvedGenerator = resolvedGenerator
                         .withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 table.put(name, info);
-
-                // Link the generator variable to the info
-                resolvedGenerator.id.setInfo(info);
 
                 clauses.add(resolvedGenerator);
 
@@ -644,16 +644,10 @@ public class ResolveVisitor implements Transformation {
 
                 var body = (ExpressionNode) generator.expression.accept(this);
 
-                var resolvedGenerator = generator.transform(generator.ids, body);
-
                 // Create a symbol table
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                resolvedGenerator = resolvedGenerator
-                        .withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
-
-                // and add the info
-                for (IdentifierNode id : generator.ids) {
+                var ids = generator.ids.stream().map(id -> {
                     String name = id.name();
                     // Create an info for the generator variable
                     ValueInfo info = localValueInfo(name, generator.location(), true);
@@ -661,8 +655,13 @@ public class ResolveVisitor implements Transformation {
                     table.put(name, info);
 
                     // Link the generator variable to the info
-                    id.setInfo(info);
-                }
+                    return id.withInfo(info);
+                }).toList();
+
+                var resolvedGenerator = generator.transform(ids, body);
+
+                resolvedGenerator = resolvedGenerator
+                        .withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 clauses.add(resolvedGenerator);
 
@@ -673,12 +672,13 @@ public class ResolveVisitor implements Transformation {
             } else if (clause instanceof ComprehensionNode.AssignmentClause assignment) {
                 var assignmentValue = (ExpressionNode) assignment.value.accept(this);
 
-                var resovled = assignment.transform(assignment.id, assignmentValue);
-
                 String name = assignment.varName();
 
                 // Create an info for the generator variable
                 ValueInfo info = localValueInfo(name, assignment.location(), true);
+
+                // Link the generator variable to the info when transforming
+                var resovled = assignment.transform(assignment.id.withInfo(info), assignmentValue);
 
                 // Create a symbol table and add the info
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
@@ -686,9 +686,6 @@ public class ResolveVisitor implements Transformation {
                 resovled = resovled.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 table.put(name, info);
-
-                // Link the generator variable to the info
-                resovled.id.setInfo(info);
 
                 clauses.add(resovled);
 
@@ -699,15 +696,10 @@ public class ResolveVisitor implements Transformation {
             } else if (clause instanceof ComprehensionNode.TupleAssignmentClause assignment) {
                 var assignmentValue = (ExpressionNode) assignment.value.accept(this);
 
-                var resolved = assignment.transform(assignment.ids, assignmentValue);
-
                 // Create a symbol table
                 SymbolTable<ValueInfo> table = new SymbolTable<ValueInfo>(valueTables.peek());
 
-                resolved = resolved.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
-
-                // and add the info
-                for (IdentifierNode id : assignment.ids) {
+                var ids = assignment.ids.stream().map(id -> {
                     String name = id.name();
                     // Create an info for the generator variable
                     ValueInfo info = localValueInfo(name, assignment.location(), true);
@@ -715,8 +707,12 @@ public class ResolveVisitor implements Transformation {
                     table.put(name, info);
 
                     // Link the generator variable to the info
-                    id.setInfo(info);
-                }
+                    return id.withInfo(info);
+                }).toList();
+
+                var resolved = assignment.transform(ids, assignmentValue);
+
+                resolved = resolved.withTable(PacioliTable.initial(node.location().file(), table, typeTables.peek()));
 
                 clauses.add(resolved);
 

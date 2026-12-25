@@ -50,7 +50,7 @@ import uom.Unit;
 
 public class UsesVars implements TypeVisitor {
 
-    private Stack<Set<Var>> nodeStack = new Stack<Set<Var>>();
+    private final Stack<Set<Var>> nodeStack = new Stack<Set<Var>>();
 
     public Set<Var> varSetAccept(TypeObject child) {
         // Pacioli.println("accept: %s", child.getClass());

@@ -44,7 +44,6 @@ import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
 import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
 import pacioli.compiler.Location;
 import pacioli.compiler.PacioliBug;
-import pacioli.compiler.PacioliException;
 import pacioli.types.Substitution;
 import pacioli.types.Typing;
 
@@ -59,7 +58,7 @@ import pacioli.types.Typing;
 public class LoweringVisitor implements Transformation {
 
     // Global to capture newly introduced definitions
-    private List<Definition> desugared = new ArrayList<>();
+    private final List<Definition> desugared = new ArrayList<>();
 
     // TODO: push and pop when encountering nodes that set the table during
     // resolve!? Then the tables are available to all nodes here.

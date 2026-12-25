@@ -49,7 +49,7 @@ import pacioli.compiler.PacioliBug;
  */
 public class CollectStatementsVisitor implements Traversal {
 
-    private Stack<List<Node>> typeStack = new Stack<List<Node>>();
+    private final Stack<List<Node>> typeStack = new Stack<List<Node>>();
 
     // -------------------------------------------------------------------------
     // Accept and return methods

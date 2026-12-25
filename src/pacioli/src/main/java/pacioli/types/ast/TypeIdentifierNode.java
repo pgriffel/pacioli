@@ -25,7 +25,7 @@ package pacioli.types.ast;
 import pacioli.ast.AbstractNode;
 import pacioli.ast.Visitor;
 import pacioli.compiler.Location;
-import pacioli.symboltable.info.Info;
+import pacioli.compiler.PacioliBug;
 import pacioli.symboltable.info.TypeInfo;
 
 public class TypeIdentifierNode extends AbstractNode implements TypeNode {
@@ -70,7 +70,7 @@ public class TypeIdentifierNode extends AbstractNode implements TypeNode {
     private final Kind kind;
 
     // Set during resolving
-    public TypeInfo info;
+    private final TypeInfo info;
 
     // Hack for syntax highlightihg. See DocumentState.tokenType.
     public boolean partOfKeyNode = false;
@@ -86,10 +86,12 @@ public class TypeIdentifierNode extends AbstractNode implements TypeNode {
         this.kind = null;
     }
 
+    public TypeIdentifierNode withInfo(TypeInfo info) {
+        return new TypeIdentifierNode(this.location(), this.name, info);
+    }
+
     public TypeIdentifierNode collapseLocation() {
-        var copy = new TypeIdentifierNode(this.location().collapse(), this.name);
-        copy.info = this.info;
-        return copy;
+        return new TypeIdentifierNode(this.location().collapse(), this.name, this.info);
     }
 
     public String name() {
@@ -98,6 +100,18 @@ public class TypeIdentifierNode extends AbstractNode implements TypeNode {
 
     public boolean isResolved() {
         return kind != null;
+    }
+
+    public Boolean hasInfo() {
+        return this.info != null;
+    }
+
+    public TypeInfo info() {
+        if (this.info != null) {
+            return this.info;
+        } else {
+            throw new PacioliBug(location(), "Cannot get info, type identifier '%s' has not been resolved.", name);
+        }
     }
 
     public <T> T accept(Visitor<T> visitor) {

@@ -87,10 +87,10 @@ import uom.Unit;
 public class MVMGenerator implements Traversal {
 
     // Members
-    CompilationSettings settings;
-    Printer out;
+    final CompilationSettings settings;
+    final Printer out;
 
-    static String BASE_PREFIX = "_base_";
+    static final String BASE_PREFIX = "_base_";
 
     static private String baseGlobal(String name) {
         return ValueInfo.global(BASE_PREFIX + "base", name);
@@ -594,12 +594,12 @@ public class MVMGenerator implements Traversal {
     public void traverse(BangTypeNode node) {
         out.write("bang_shape(\"");
         // node.indexSet.accept(this);
-        out.write(node.indexSet().info.globalName());
+        out.write(node.indexSet().info().globalName());
         out.write("\", \"");
         if (node.unit().isPresent()) {
             // out.write(node.indexSet.info.name());
             // out.write("!");
-            out.write(node.unit().get().info.name());
+            out.write(node.unit().get().info().name());
             // node.unit.get().accept(this);
         }
         out.write("\")");

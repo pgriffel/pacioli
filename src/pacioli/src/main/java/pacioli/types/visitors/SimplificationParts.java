@@ -51,7 +51,7 @@ import uom.Unit;
 
 public class SimplificationParts implements TypeVisitor {
 
-    private Stack<List<Unit<MatrixBase>>> nodeStack = new Stack<List<Unit<MatrixBase>>>();
+    private final Stack<List<Unit<MatrixBase>>> nodeStack = new Stack<List<Unit<MatrixBase>>>();
 
     public List<Unit<MatrixBase>> partsAccept(TypeObject child) {
         // Pacioli.logln("accept: %s", child.getClass());

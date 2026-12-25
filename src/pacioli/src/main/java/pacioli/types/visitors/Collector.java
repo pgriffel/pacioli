@@ -29,9 +29,9 @@ import pacioli.types.type.TypeObject;
 
 public class Collector<T> extends VisitType {
 
-    protected Stack<Collection<T>> nodeStack = new Stack<>();
+    protected final Stack<Collection<T>> nodeStack = new Stack<>();
 
-    protected Collection<T> empty;
+    protected final Collection<T> empty;
 
     Collector(Collection<T> empty) {
         this.empty = empty;

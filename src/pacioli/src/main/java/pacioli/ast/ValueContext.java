@@ -32,7 +32,6 @@ public class ValueContext implements Printable {
 
     private final List<String> vars = new ArrayList<String>();
     private final List<String> refVars = new ArrayList<String>();
-    private String statementResult;
 
     public ValueContext() {
     }
@@ -85,13 +84,5 @@ public class ValueContext implements Printable {
     public void addRefVar(String var) {
         vars.add(var);
         refVars.add(var);
-    }
-
-    public String statementResult() {
-        return statementResult;
-    }
-
-    public void setStatementResult(String string) {
-        statementResult = string;
     }
 }

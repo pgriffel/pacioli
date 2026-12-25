@@ -145,7 +145,7 @@ public class MVMTranspiler implements Transpiler {
 
         assert (info.definition().isPresent());
 
-        IndexSetInfo setInfo = (IndexSetInfo) info.definition().get().indexSetNode.info;
+        IndexSetInfo setInfo = (IndexSetInfo) info.definition().get().indexSetNode.info();
         List<String> unitTexts = new ArrayList<String>();
         // for (Map.Entry<String, UnitNode> entry: items.entrySet()) {
         for (UnitDecl entry : info.items()) {

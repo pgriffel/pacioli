@@ -56,9 +56,7 @@ public class HideIdentifiersVisitor implements Transformation {
     @Override
     public UnitIdentifierNode visit(UnitIdentifierNode node) {
         if (node.name.accept(this) instanceof TypeIdentifierNode id) {
-            var copy = new UnitIdentifierNode(node.location().collapse(), node.prefix, id);
-            copy.info = node.info;
-            return copy;
+            return new UnitIdentifierNode(node.location().collapse(), node.prefix, id, node.info);
         } else {
             throw new RuntimeException("expected a TypeIdentifierNode");
         }

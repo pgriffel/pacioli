@@ -40,7 +40,7 @@ public final class StatementNode extends AbstractNode implements ExpressionNode,
     // Filled during resolve
     private final PacioliTable table;
     private boolean voidResult;
-    private ValueInfo resultInfo; // Info for the result place
+    private final ValueInfo resultInfo; // Info for the result place
 
     public StatementNode(Location location, SequenceNode body) {
         this(location, body, false, new SymbolTable<ValueInfo>(), null, null);
@@ -65,16 +65,16 @@ public final class StatementNode extends AbstractNode implements ExpressionNode,
         return voidResult;
     }
 
-    public void setVoid(boolean voidResult) {
-        this.voidResult = voidResult;
+    public StatementNode setVoid(boolean voidResult) {
+        return new StatementNode(location(), body, voidResult, shadowed, resultInfo, table);
     }
 
     public ValueInfo getResultInfo() {
         return resultInfo;
     }
 
-    public void setResultInfo(ValueInfo resultInfo) {
-        this.resultInfo = resultInfo;
+    public StatementNode withResultInfo(ValueInfo resultInfo) {
+        return new StatementNode(location(), body, voidResult, shadowed, resultInfo, table);
     }
 
     @Override

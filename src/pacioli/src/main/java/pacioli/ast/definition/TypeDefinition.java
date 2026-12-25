@@ -95,8 +95,8 @@ public class TypeDefinition extends AbstractNode implements Definition {
             }
 
             TypeObject lhsType = new ParametricType(app.location(),
-                    new OperatorConst(new TypeIdentifier(app.op.info.generalInfo().module(), app.op.name()),
-                            (ParametricInfo) app.op.info),
+                    new OperatorConst(new TypeIdentifier(app.op.info().generalInfo().module(), app.op.name()),
+                            (ParametricInfo) app.op.info()),
                     types);
 
             TypeObject rhsType = rhs.evalType();

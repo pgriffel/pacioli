@@ -42,7 +42,7 @@ import uom.Fraction;
 
 public class UnitEvaluator implements Traversal {
 
-    private Stack<DimensionedNumber<ScalarBase>> dimNumStack = new Stack<DimensionedNumber<ScalarBase>>();
+    private final Stack<DimensionedNumber<ScalarBase>> dimNumStack = new Stack<DimensionedNumber<ScalarBase>>();
 
     // -------------------------------------------------------------------------
     // Accept and return methods

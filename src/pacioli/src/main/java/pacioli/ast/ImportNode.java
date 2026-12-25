@@ -27,12 +27,13 @@ import pacioli.compiler.Location;
 
 public class ImportNode extends AbstractNode {
 
-    public StringNode name;
-    public String version;
+    public final StringNode name;
+    public final String version;
 
     public ImportNode(Location location, StringNode name) {
         super(location);
         this.name = name;
+        this.version = "v0";
     }
 
     @Override

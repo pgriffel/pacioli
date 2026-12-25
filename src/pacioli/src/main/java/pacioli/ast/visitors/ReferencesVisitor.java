@@ -40,7 +40,7 @@ import pacioli.types.ast.TypePredicateNode;
 
 public class ReferencesVisitor implements Traversal {
 
-    List<Entry> infos = new ArrayList<>();
+    final List<Entry> infos = new ArrayList<>();
 
     public List<Entry> idsAccept(Node node) {
         node.accept(this);
@@ -49,10 +49,10 @@ public class ReferencesVisitor implements Traversal {
 
     @Override
     public void traverse(TypeIdentifierNode node) {
-        assert (node.info != null);
+        assert (node.info() != null);
 
-        if (node.info.definition().isPresent()) {
-            infos.add(new Entry(node.info.name(), node.location(), Kind.TYPE));
+        if (node.info().definition().isPresent()) {
+            infos.add(new Entry(node.info().name(), node.location(), Kind.TYPE));
         }
     }
 

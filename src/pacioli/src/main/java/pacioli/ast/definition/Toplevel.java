@@ -31,6 +31,7 @@ import pacioli.types.type.TypeObject;
 
 public class Toplevel extends AbstractNode implements Definition {
 
+    // Updated during resolving
     public ExpressionNode body;
 
     // Set during type inference

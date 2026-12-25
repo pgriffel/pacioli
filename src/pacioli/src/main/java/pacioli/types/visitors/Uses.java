@@ -48,7 +48,7 @@ import uom.Unit;
 
 public class Uses implements TypeVisitor {
 
-    private Set<TypeInfo> infos = new HashSet<TypeInfo>();
+    private final Set<TypeInfo> infos = new HashSet<TypeInfo>();
 
     public Set<TypeInfo> run(TypeObject child) {
         child.accept(this);

@@ -47,9 +47,9 @@ import pacioli.symboltable.info.VectorBaseInfo;
 
 public class MATLABTranspiler implements Transpiler {
 
-    CompilationSettings settings;
-    Printer out;
-    MatlabGenerator generator;
+    final CompilationSettings settings;
+    final Printer out;
+    final MatlabGenerator generator;
 
     public MATLABTranspiler(Printer printWriter, CompilationSettings settings, MatlabGenerator generator) {
         this.out = printWriter;

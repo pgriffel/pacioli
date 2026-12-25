@@ -85,24 +85,24 @@ import pacioli.types.visitors.LeanPrinter;
 
 public class LeanGenerator implements Traversal {
 
-    CompilationSettings settings;
+    private final CompilationSettings settings;
 
     /**
      * The LEANER target instead of the LEAN target. No desugaring and lean
      * operators if applicable.
      */
-    private boolean longNames;
-    private boolean preferNative;
-    private boolean noncomputable;
-    private boolean lemmasTheoremsAndAxioms;
-    private boolean rewriteBranchNode;
+    private final boolean longNames;
+    private final boolean preferNative;
+    private final boolean noncomputable;
+    private final boolean lemmasTheoremsAndAxioms;
+    private final boolean rewriteBranchNode;
 
-    String prefix = "";
+    private final String prefix = "";
     // private String prefix = "lcl_";
 
-    private Stack<Integer> precedenceStack = new Stack<Integer>();
+    private final Stack<Integer> precedenceStack = new Stack<Integer>();
 
-    Printer out;
+    private final Printer out;
 
     public LeanGenerator(Printer printWriter, CompilationSettings settings) {
         this.out = printWriter;

@@ -62,9 +62,9 @@ import pacioli.types.type.matrix.MatrixType;
 
 public class JSGenerator implements Traversal {
 
-    Printer out;
+    final Printer out;
 
-    CompilationSettings settings;
+    final CompilationSettings settings;
 
     public JSGenerator(Printer printWriter, CompilationSettings settings) {
         out = printWriter;

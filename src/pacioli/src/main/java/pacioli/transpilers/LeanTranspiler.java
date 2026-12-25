@@ -42,10 +42,10 @@ import pacioli.symboltable.info.VectorBaseInfo;
 
 public class LeanTranspiler implements Transpiler {
 
-    CompilationSettings settings;
+    final CompilationSettings settings;
 
-    Printer out;
-    LeanGenerator generator;
+    final Printer out;
+    final LeanGenerator generator;
 
     public LeanTranspiler(Printer printWriter, CompilationSettings settings, LeanGenerator generator) {
         this.out = printWriter;
