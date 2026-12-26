@@ -33,43 +33,8 @@ import java.util.stream.Collectors;
 
 import pacioli.ast.Node;
 import pacioli.ast.Traversal;
-import pacioli.ast.definition.IndexSetDefinition;
-import pacioli.ast.definition.Toplevel;
-import pacioli.ast.definition.TypeDefinition;
-import pacioli.ast.definition.ValueDefinition;
-import pacioli.ast.expression.ApplicationNode;
-import pacioli.ast.expression.AssignmentNode;
-import pacioli.ast.expression.BranchNode;
-import pacioli.ast.expression.ComprehensionNode;
-import pacioli.ast.expression.ConstNode;
-import pacioli.ast.expression.ConversionNode;
-import pacioli.ast.expression.ExpressionNode;
-import pacioli.ast.expression.ForNode;
-import pacioli.ast.expression.ForTupleNode;
-import pacioli.ast.expression.IdentifierNode;
-import pacioli.ast.expression.IfStatementNode;
-import pacioli.ast.expression.KeyNode;
-import pacioli.ast.expression.LambdaNode;
-import pacioli.ast.expression.LetBindingNode;
-import pacioli.ast.expression.LetNode;
-import pacioli.ast.expression.LetTupleBindingNode;
-import pacioli.ast.expression.ListLiteralNode;
-import pacioli.ast.expression.SetLiteralNode;
-import pacioli.ast.expression.MatrixLiteralNode;
-import pacioli.ast.expression.MatrixTypeNode;
-import pacioli.ast.expression.ProjectionNode;
-import pacioli.ast.expression.ReturnNode;
-import pacioli.ast.expression.ReturnVoidNode;
-import pacioli.ast.expression.SequenceNode;
-import pacioli.ast.expression.StatementNode;
-import pacioli.ast.expression.StringNode;
-import pacioli.ast.expression.TupleAssignmentNode;
-import pacioli.ast.expression.WhileNode;
-import pacioli.ast.expression.ComprehensionNode.AssignmentClause;
-import pacioli.ast.expression.ComprehensionNode.FilterClause;
-import pacioli.ast.expression.ComprehensionNode.GeneratorClause;
-import pacioli.ast.expression.ComprehensionNode.TupleAssignmentClause;
-import pacioli.ast.expression.ComprehensionNode.TupleGeneratorClause;
+import pacioli.ast.definition.*;
+import pacioli.ast.expression.*;
 import pacioli.compiler.CompilationSettings;
 import pacioli.compiler.CompilationSettings.Target;
 import pacioli.compiler.PacioliException;
@@ -118,7 +83,6 @@ public class LeanGenerator implements Traversal {
 
     public LeanGenerator(Printer printWriter, CompilationSettings settings) {
         this.out = printWriter;
-
         this.settings = settings;
 
         Target target = settings.target();
@@ -157,9 +121,8 @@ public class LeanGenerator implements Traversal {
 
     @Override
     public void traverse(IndexSetDefinition node) {
-
         if (!node.isDynamic()) {
-            out.format("def %s : Nat := %s", node.name(), node.items().size());
+            out.format("abbrev %s : Nat := %s", node.name(), node.items().size());
         } else {
             out.format("def %s : Nat := length %s -- TODO: proper Lean length function",
                     node.name(),
@@ -200,6 +163,8 @@ public class LeanGenerator implements Traversal {
 
             this.generateDef(node);
         }
+
+        booleansAsProp = false;
     }
 
     private void generateDef(ValueDefinition node) {
@@ -220,7 +185,6 @@ public class LeanGenerator implements Traversal {
 
             this.generateLambdaDef(lam, ft);
         } else {
-
             // The type schema prints the ':'
             out.write(" ");
             out.write(info.inferredType().reduce(i -> true).printAsLean(this.settings.target()));
@@ -235,7 +199,6 @@ public class LeanGenerator implements Traversal {
     }
 
     private void generateLambdaDef(LambdaNode node, FunctionType typeObject) {
-
         out.write(" (args : ");
         writeLambdaTupleType(node);
         out.write(") : ");
@@ -1159,7 +1122,7 @@ public class LeanGenerator implements Traversal {
     }
 
     @Override
-    public void traverse(GeneratorClause node) {
+    public void traverse(ComprehensionNode.GeneratorClause node) {
         out.write("for ");
         node.id.accept(this);
         out.write(" in ");
@@ -1167,13 +1130,13 @@ public class LeanGenerator implements Traversal {
     }
 
     @Override
-    public void traverse(FilterClause node) {
+    public void traverse(ComprehensionNode.FilterClause node) {
         out.write("if ");
         node.expression.accept(this);
     }
 
     @Override
-    public void traverse(TupleGeneratorClause node) {
+    public void traverse(ComprehensionNode.TupleGeneratorClause node) {
         out.write("for (");
         out.write(String.join(", ", node.varNames()));
         out.write(") in ");
@@ -1181,7 +1144,7 @@ public class LeanGenerator implements Traversal {
     }
 
     @Override
-    public void traverse(AssignmentClause node) {
+    public void traverse(ComprehensionNode.AssignmentClause node) {
         out.write("let ");
         node.id.accept(this);
         out.write(" := ");
@@ -1189,7 +1152,7 @@ public class LeanGenerator implements Traversal {
     }
 
     @Override
-    public void traverse(TupleAssignmentClause node) {
+    public void traverse(ComprehensionNode.TupleAssignmentClause node) {
         out.write("let (");
         out.write(String.join(", ", node.varNames()));
         out.write(") := ");
