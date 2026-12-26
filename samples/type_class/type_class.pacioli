@@ -21,6 +21,8 @@
 import geometry;
 include pair;
 
+# TYPE INFERENCE NO LONGER WORKS AFTER REFACTORING (DEC 2026)
+
 # https://www.cs.tufts.edu/comp/150PLD/Notes/TypeClasses.pdf
 
 # ------------------------------------------------------------------------------
@@ -123,7 +125,7 @@ definstance Num(List(t)) for_type t where Num(t):
 
 # The dictionary definition
 
-defclass Map(s, t, X) for_op X: for_type s, t:
+defclass Mapp(s, t, X) for_op X: for_type s, t:
      map :: ((s) -> t, X(s)) -> X(t);
 
 
@@ -131,14 +133,14 @@ defclass Map(s, t, X) for_op X: for_type s, t:
 
 deftype for_unit a: Mat(a) = a * Geom2! per Geom2!;
 
-definstance Map(s, v, Mat) for_unit s, v: 
+definstance Mapp(s, v, Mat) for_unit s, v: 
      map(fun, xs) = map_list(fun, xs);
 
 
-definstance Map(s, v, List) for_type s, v: 
+definstance Mapp(s, v, List) for_type s, v: 
      map(fun, xs) = map_list(fun, xs);
 
-definstance Map(s, v, Pair) for_type s, v: 
+definstance Mapp(s, v, Pair) for_type s, v: 
      map(fun, pair) = make_pair(fun(pair_left(pair)), fun(pair_right(pair)));
 
 
