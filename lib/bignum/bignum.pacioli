@@ -73,8 +73,17 @@ declare_primitive make_bignum_context(decimals) ::
 
 # ----------------------------------------------------------------------------
 doc set_rounding_mode
-    "Sets the rounding mode. Possible values are 'up', 'down', 'ceiling', 
-    'floor', 'half_up', 'half_down', 'half_even' and 'unnecessary'";
+    "Sets the rounding mode.
+    
+    Possible values are
+    - up
+    - down
+    - ceiling
+    - floor
+    - half_up
+    - half_down
+    - half_even
+    - unnecessary";
 
 declare_primitive set_rounding_mode(mode, context) ::
     (String, BigNumContext) -> BigNumContext;
