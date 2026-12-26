@@ -134,10 +134,12 @@ public class LeanGenerator implements Traversal {
 
     @Override
     public void traverse(Toplevel node) {
-        out.newline();
-        out.write("#eval ");
-        node.body.accept(this);
-        out.newline();
+        if (!settings.target().equals(Target.LEANEST)) {
+            out.newline();
+            out.write("#eval ");
+            node.body.accept(this);
+            out.newline();
+        }
     }
 
     @Override

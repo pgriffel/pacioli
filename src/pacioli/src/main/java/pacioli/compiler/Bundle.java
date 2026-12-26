@@ -289,9 +289,10 @@ public class Bundle {
      * @param settings
      */
     public void generateCode(PrintWriter writer, CompilationSettings settings) {
-        this.generatePrelude(writer, settings);
+        this.generatePrologue(writer, settings);
         this.doGenerateCode(writer, settings, false, true);
         this.doGenerateCode(writer, settings, true, false);
+        this.generateEpilogue(writer, settings);
     }
 
     public void generateLocalCode(PrintWriter writer, CompilationSettings settings) {
@@ -302,29 +303,29 @@ public class Bundle {
         this.doGenerateCode(writer, settings, false, true);
     }
 
-    private void generatePrelude(PrintWriter writer, CompilationSettings settings) {
+    private void generatePrologue(PrintWriter writer, CompilationSettings settings) {
         Target target = settings.target();
 
         Printer printer = new Printer(writer);
 
-        // Write preludes if necessary
+        // Write prologues if necessary
         if (target.equals(Target.MATLAB)) {
-            MATLABTranspiler.writePrelude(printer);
+            MATLABTranspiler.writePrologue(printer);
         }
         if (target.equals(Target.PYTHON)) {
-            PythonTranspiler.writePrelude(printer);
+            PythonTranspiler.writePrologue(printer);
         }
 
         if (target.equals(Target.LEAN)) {
-            LeanTranspiler.writePrelude(printer);
+            LeanTranspiler.writePrologueLean(printer);
         }
 
         if (target.equals(Target.LEANER)) {
-            LeanTranspiler.writePreludeLeaner(printer);
+            LeanTranspiler.writePrologueLeaner(printer);
         }
 
         if (target.equals(Target.LEANEST)) {
-            LeanTranspiler.writePreludeLeanest(printer);
+            LeanTranspiler.writePrologueLeanest(printer);
         }
 
         if (target.equals(Target.MVM)) {
@@ -339,7 +340,16 @@ public class Bundle {
                 }
             }
         }
+    }
 
+    private void generateEpilogue(PrintWriter writer, CompilationSettings settings) {
+        Target target = settings.target();
+
+        if (target.equals(Target.LEAN) || target.equals(Target.LEANER) || target.equals(Target.LEANEST)) {
+            Printer printer = new Printer(writer);
+
+            LeanTranspiler.writeEpilogue(printer);
+        }
     }
 
     private void doGenerateCode(PrintWriter writer, CompilationSettings settings, boolean locals, boolean nonLocals) {

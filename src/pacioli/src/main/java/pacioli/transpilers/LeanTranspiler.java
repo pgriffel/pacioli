@@ -53,38 +53,43 @@ public class LeanTranspiler implements Transpiler {
         this.generator = generator;
     }
 
-    public static void writePrelude(Printer out) {
+    public static void writePrologueLean(Printer out) {
         out.print(GENERAL_IMPORTS);
-        out.print("-- START LEAN PRELUDE");
+        out.print("-- START LEAN PROLOGUE");
         out.newline();
-        out.print(PRELUDE_FORMATTING);
+        out.print(PROLOGUE_FORMATTING);
         out.print(PRIMITIVES_LEAN);
-        out.print("-- END LEAN PRELUDE");
+        out.print("-- END LEAN PROLOGUE");
         out.newline();
         out.newline();
     }
 
-    public static void writePreludeLeaner(Printer out) {
+    public static void writePrologueLeaner(Printer out) {
         out.print(GENERAL_IMPORTS);
-        out.print("-- START LEANER PRELUDE");
+        out.print("-- START LEANER PROLOGUE");
         out.newline();
-        out.print(PRELUDE_COMPREHENSIONS);
-        out.print(PRELUDE_FORMATTING);
+        out.print(PROLOGUE_COMPREHENSIONS);
+        out.print(PROLOGUE_FORMATTING);
         out.print(PRIMITIVES_LEANER);
-        out.print("-- END LEANER PRELUDE");
+        out.print("-- END LEANER PROLOGUE");
         out.newline();
         out.newline();
     }
 
-    public static void writePreludeLeanest(Printer out) {
+    public static void writePrologueLeanest(Printer out) {
         out.print(GENERAL_IMPORTS);
-        out.print("-- START LEANEST PRELUDE");
+        out.print("-- START LEANEST PROLOGUE");
         out.newline();
-        out.print(PRELUDE_COMPREHENSIONS);
-        out.print(PRELUDE_FORMATTING);
+        out.print(PROLOGUE_COMPREHENSIONS);
+        out.print(PROLOGUE_FORMATTING);
         out.print(PRIMITIVES_LEANEST);
-        out.print("-- END LEANEST PRELUDE");
+        out.print("-- END LEANEST PROLOGUE");
         out.newline();
+        out.newline();
+    }
+
+    public static void writeEpilogue(Printer out) {
+        out.print("end Pacioli");
         out.newline();
     }
 
@@ -112,7 +117,7 @@ public class LeanTranspiler implements Transpiler {
 
             """;
 
-    private static String PRELUDE_COMPREHENSIONS = """
+    private static String PROLOGUE_COMPREHENSIONS = """
 
             -- Comprehensions
             declare_syntax_cat compClause
@@ -130,7 +135,7 @@ public class LeanTranspiler implements Transpiler {
 
             """;
 
-    private static String PRELUDE_FORMATTING = """
+    private static String PROLOGUE_FORMATTING = """
 
             -- Formatting
 
