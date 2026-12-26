@@ -83,13 +83,20 @@ import pacioli.types.type.Schema;
 import pacioli.types.type.TypeObject;
 import pacioli.types.visitors.LeanPrinter;
 
+/**
+ * Turns an AST into Lean. The AST does not have to be desugared, but it must
+ * have been analyzed (resolving, type inference, etc.)
+ */
 public class LeanGenerator implements Traversal {
+    private static final boolean FANCY_PROPS = true; // feature flag
+    private static final boolean TUPLE_TYPES = false; // feature flag
 
-    private final CompilationSettings settings;
+    private static final List<String> INVALID_NAMES = Arrays.asList("fun", "catch");
+
+    private static final String LOCALS_PREFIX = "";
 
     /**
-     * The LEANER target instead of the LEAN target. No desugaring and lean
-     * operators if applicable.
+     * Switches for the generator. Depend on the target (see constructor).
      */
     private final boolean longNames;
     private final boolean preferNative;
@@ -97,12 +104,17 @@ public class LeanGenerator implements Traversal {
     private final boolean lemmasTheoremsAndAxioms;
     private final boolean rewriteBranchNode;
 
-    private final String prefix = "";
-    // private String prefix = "lcl_";
+    /**
+     * Dynamic switch to target Prop instead of Bool for logical opeators (∧ ∨ ¬
+     * instead of && || ! etc.)
+     */
+    private boolean booleansAsProp = false;
 
     private final Stack<Integer> precedenceStack = new Stack<Integer>();
 
     private final Printer out;
+
+    private final CompilationSettings settings;
 
     public LeanGenerator(Printer printWriter, CompilationSettings settings) {
         this.out = printWriter;
@@ -118,11 +130,6 @@ public class LeanGenerator implements Traversal {
         this.rewriteBranchNode = target.equals(Target.LEANEST);
 
         precedenceStack.push(0);
-    }
-
-    protected void writeTodo(String feature) {
-        out.write("-- TODO: ");
-        out.write(feature);
     }
 
     @Override
@@ -172,9 +179,9 @@ public class LeanGenerator implements Traversal {
 
     @Override
     public void traverse(ValueDefinition node) {
-        boolean FANCY_PROPS = true; // feature flag
-
         String name = node.id.name();
+
+        booleansAsProp = true;
 
         if (lemmasTheoremsAndAxioms && name.startsWith("lemma_")) {
             this.generateLemmaTheoremOrAxiom(node, "lemma");
@@ -189,6 +196,8 @@ public class LeanGenerator implements Traversal {
                 this.generateProp(node);
             }
         } else {
+            booleansAsProp = false;
+
             this.generateDef(node);
         }
     }
@@ -200,9 +209,10 @@ public class LeanGenerator implements Traversal {
 
         node.id.accept(this);
 
-        if (node.body instanceof LambdaNode lam && // todo: and lambda is not a varargs lambda!
+        if (node.body instanceof LambdaNode lam &&
                 info.inferredType() instanceof Schema schema &&
                 schema.type() instanceof FunctionType ft) {
+
             String tcString = schema.generateContext().asLean();
 
             out.print(tcString.isEmpty() ? "" : " ");
@@ -244,8 +254,6 @@ public class LeanGenerator implements Traversal {
     }
 
     private void generateProp(ValueDefinition node) {
-        boolean tupleTypes = false; // feature flag
-
         ValueInfo info = node.getInfo();
 
         TypeObject type = info.inferredType().reduce(i -> true);
@@ -273,7 +281,7 @@ public class LeanGenerator implements Traversal {
             if (lambda.arguments.isEmpty()) {
                 out.write(" : ");
             } else {
-                if (tupleTypes) {
+                if (TUPLE_TYPES) {
                     out.write(" (args : ");
 
                     this.writeLambdaTupleType(lambda);
@@ -292,7 +300,7 @@ public class LeanGenerator implements Traversal {
 
             out.newlineUp();
 
-            if (tupleTypes) {
+            if (TUPLE_TYPES) {
                 out.write("let (");
                 out.write(String.join(", ", lambda.arguments));
                 out.write(") := args");
@@ -313,8 +321,6 @@ public class LeanGenerator implements Traversal {
     }
 
     private void generatePropForAll(ValueDefinition node) {
-        boolean tupleTypes = false; // feature flag
-
         ValueInfo info = node.getInfo();
 
         TypeObject type = info.inferredType().reduce(i -> true);
@@ -350,7 +356,7 @@ public class LeanGenerator implements Traversal {
 
                 out.write(implicits);
 
-                if (tupleTypes) {
+                if (TUPLE_TYPES) {
                     out.write(" (args : ");
 
                     this.writeLambdaTupleType(lambda);
@@ -367,7 +373,7 @@ public class LeanGenerator implements Traversal {
 
             out.newlineUp();
 
-            if (tupleTypes) {
+            if (TUPLE_TYPES) {
                 out.write("let (");
                 out.write(String.join(", ", lambda.arguments));
                 out.write(") := args");
@@ -390,8 +396,6 @@ public class LeanGenerator implements Traversal {
     }
 
     private void generateLemmaTheoremOrAxiom(ValueDefinition node, String prefix) {
-        boolean tupleTypes = false; // feature flag
-
         ValueInfo info = node.getInfo();
 
         TypeObject type = info.inferredType().reduce(i -> true);
@@ -428,7 +432,7 @@ public class LeanGenerator implements Traversal {
             if (lambda.arguments.isEmpty()) {
                 out.write(" : ");
             } else {
-                if (tupleTypes) {
+                if (TUPLE_TYPES) {
                     out.write(" (args : ");
 
                     this.writeLambdaTupleType(lambda);
@@ -445,7 +449,7 @@ public class LeanGenerator implements Traversal {
 
             out.newlineUp();
 
-            if (tupleTypes) {
+            if (TUPLE_TYPES) {
                 out.write("let (");
                 out.write(String.join(", ", lambda.arguments));
                 out.write(") := args");
@@ -569,7 +573,7 @@ public class LeanGenerator implements Traversal {
                     break;
                 }
                 case "equal": {
-                    writeOperation(node.arguments, "==", 4, prec);
+                    writeOperation(node.arguments, booleansAsProp ? "=" : "==", 4, prec);
                     break;
                 }
                 case "less": {
@@ -589,7 +593,7 @@ public class LeanGenerator implements Traversal {
                     break;
                 }
                 case "not_equal": {
-                    writeOperation(node.arguments, "!=", 4, prec);
+                    writeOperation(node.arguments, booleansAsProp ? "≠" : "!=", 4, prec);
                     break;
                 }
                 case "scale": {
@@ -598,6 +602,11 @@ public class LeanGenerator implements Traversal {
                 }
                 case "negative": {
                     out.write("-");
+                    node.arguments.get(0).accept(this);
+                    break;
+                }
+                case "not": {
+                    out.write(booleansAsProp ? "¬" : "!");
                     node.arguments.get(0).accept(this);
                     break;
                 }
@@ -622,7 +631,7 @@ public class LeanGenerator implements Traversal {
                     break;
                 }
                 case "equiv": {
-                    writeOperation(node.arguments, "↔", 2, prec);
+                    writeOperation(node.arguments, booleansAsProp ? "↔" : "=", 2, prec);
                     break;
                 }
 
@@ -683,16 +692,23 @@ public class LeanGenerator implements Traversal {
         // x and y - if x then y else false
         // x or y - if x then true else y
         if (rewriteBranchNode && isBoole(node.negative, "true")) {
-            node.test.accept(this);
-            out.write(" → ");
-            node.positive.accept(this);
+            if (booleansAsProp) {
+                node.test.accept(this);
+                out.write(" → ");
+                node.positive.accept(this);
+            } else {
+                out.write("!");
+                node.test.accept(this);
+                out.write(" || ");
+                node.positive.accept(this);
+            }
         } else if (rewriteBranchNode && isBoole(node.negative, "false")) {
             node.test.accept(this);
-            out.write(" ∧ ");
+            out.write(booleansAsProp ? " ∧ " : " && ");
             node.positive.accept(this);
         } else if (rewriteBranchNode && isBoole(node.positive, "true")) {
             node.test.accept(this);
-            out.write(" ∨ ");
+            out.write(booleansAsProp ? " ∨ " : " || ");
             node.negative.accept(this);
         } else {
             out.mark();
@@ -732,8 +748,9 @@ public class LeanGenerator implements Traversal {
     public void traverse(IdentifierNode node) {
         if (longNames) {
             String full = node.info().isGlobal()
-                    ? node.info().globalName()// "Pacioli." + node.name()
-                    : this.prefix + node.name();
+                    ? node.info().globalName()
+                    : LOCALS_PREFIX + node.name();
+
             out.format("%s", full);
         } else {
             String name = safeIdentifierName(node);
@@ -742,9 +759,9 @@ public class LeanGenerator implements Traversal {
     }
 
     private static String safeIdentifierName(IdentifierNode node) {
-        var INVALID = Arrays.asList("fun", "catch");
         String name = node.name();
-        if (INVALID.contains(name)) {
+
+        if (INVALID_NAMES.contains(name)) {
             return "_" + name + "_";
         } else {
             return name;
@@ -752,8 +769,7 @@ public class LeanGenerator implements Traversal {
     }
 
     private static String safeIdentifierNameForLet(String name) {
-        var INVALID = Arrays.asList("fun", "catch");
-        if (INVALID.contains(name)) {
+        if (INVALID_NAMES.contains(name)) {
             return "_" + name + "_";
         } else {
             return name;
@@ -814,7 +830,7 @@ public class LeanGenerator implements Traversal {
 
     private void writeLambdaArgs(LambdaNode node) {
         out.write(node.arguments.stream()
-                .map(arg -> prefix + safeIdentifierNameForLet(arg))
+                .map(arg -> LOCALS_PREFIX + safeIdentifierNameForLet(arg))
                 .collect(Collectors.joining(", ")));
     }
 
@@ -848,7 +864,7 @@ public class LeanGenerator implements Traversal {
     public void traverse(LetNode node) {
         out.write("let ");
         if (node.binding instanceof LetBindingNode binding) {
-            out.write(this.prefix + safeIdentifierNameForLet(binding.var));
+            out.write(LOCALS_PREFIX + safeIdentifierNameForLet(binding.var));
             out.write(" := ");
             binding.value.accept(this);
         } else {
@@ -952,9 +968,9 @@ public class LeanGenerator implements Traversal {
 
         for (String id : assignedVariables) {
             if (node.shadowed.contains(id)) {
-                shadowed.add(this.prefix + id);
+                shadowed.add(LOCALS_PREFIX + id);
             } else {
-                nonShadowed.add(prefix + id);
+                nonShadowed.add(LOCALS_PREFIX + id);
             }
         }
 
@@ -994,6 +1010,7 @@ public class LeanGenerator implements Traversal {
     @Override
     public void traverse(StringNode node) {
         StringWriter writer = new StringWriter();
+
         writer.write('"');
         writer.write(node.valueString().replace("\\", "\\\\").replace("\n", "\\n").replace("\"", "\\\""));
         writer.write('"');
@@ -1010,8 +1027,9 @@ public class LeanGenerator implements Traversal {
     @Override
     public void traverse(TupleAssignmentNode node) {
         final List<String> names = new ArrayList<String>();
+
         for (IdentifierNode id : node.vars) {
-            names.add(this.prefix + safeIdentifierName(id));
+            names.add(LOCALS_PREFIX + safeIdentifierName(id));
         }
 
         out.write("(");
@@ -1035,7 +1053,7 @@ public class LeanGenerator implements Traversal {
     public void traverse(ForNode node) {
         out.mark();
         out.write("for ");
-        out.write(prefix + safeIdentifierName(node.var));
+        out.write(LOCALS_PREFIX + safeIdentifierName(node.var));
         out.write(" in ");
         node.items.accept(this);
         out.write(" do ");
@@ -1103,8 +1121,6 @@ public class LeanGenerator implements Traversal {
         if (node.domain instanceof TypeApplicationNode app && app.op.name().equals("Tuple")) {
             out.write("(");
             out.writeCommaSeparated(app.args, this);
-            // out.write(app.args.stream().map(arg ->
-            // arg.asLean(settings)).collect(Collectors.joining(", ")));
             out.write(app.args.stream()
                     .map(x -> x.asLean(settings))
                     .collect(Collectors.joining(" x ")));
