@@ -79,19 +79,21 @@ public class TypeConstraint implements Printable {
                     if (arg instanceof IndexType indexType) {
                         subs = subs.merge(new Substitution((Var) indexVar.indexSet(), indexType.indexSet()));
                     } else {
-                        throw new PacioliException(var.location(),
-                                "Type definitions's parameter is quantified as index, but is given '%s'", arg.pretty());
+                        throw new PacioliException(type.location(),
+                                "Type definitions's parameter is quantified as index, but is given a %s",
+                                arg.description());
                     }
                 } else if (varType instanceof MatrixType matrixVar) {
                     if (arg instanceof MatrixType matrixArg) {
                         subs = subs.merge(
                                 new Substitution(ScalarBase.unitAsVar(matrixVar.factor()), matrixArg.factor()));
                     } else {
-                        throw new PacioliException(var.location(),
-                                "Type definitions's parameter is quantified as unit, but is given '%s'", arg.pretty());
+                        throw new PacioliException(type.location(),
+                                "Type definitions's parameter is quantified as unit, but is given a %s",
+                                arg.description());
                     }
                 } else {
-                    throw new PacioliException(var.location(),
+                    throw new PacioliException(type.location(),
                             "Type definitions's parameter should type, index or unit");
                 }
             } else if (var instanceof BangTypeNode bang) {
@@ -101,12 +103,12 @@ public class TypeConstraint implements Printable {
                     subs = subs.merge(new Substitution(
                             new VectorUnitVar(bang.indexSetName() + "!" + bang.unitVecName()), argMat.rowUnit()));
                 } else {
-                    throw new PacioliException(var.location(),
-                            "Type definitions's parameter is quantified as unit vector, but is given '%s'",
-                            arg.pretty());
+                    throw new PacioliException(type.location(),
+                            "Type definitions's parameter is quantified as unit vector, but is given a %s",
+                            arg.description());
                 }
             } else {
-                throw new PacioliException(var.location(),
+                throw new PacioliException(type.location(),
                         "Type definitions's parameter should be a variable or a unitvec %s");
             }
         }
