@@ -226,15 +226,18 @@ public class ResolveVisitor implements Transformation {
         if (node.function instanceof IdentifierNode id) {
             ValueInfo info = valueTables.peek().lookup(id.name());
 
+            if (info == null) {
+                throw new PacioliException(id.location(), "Function '%s' unknown", id.name());
+            }
+
             info.definition().ifPresent(def -> {
 
                 if (def.body instanceof LambdaNode lambda) {
                     if (lambda.arguments.size() != node.arguments.size() && !lambda.varArgs) {
-                        throw new RuntimeException("Cannot resolve",
-                                new PacioliException(node.location(),
-                                        "Number of arguments %s do not match required %s",
-                                        node.arguments.size(),
-                                        lambda.arguments.size()));
+                        new PacioliException(node.location(),
+                                "Number of arguments %s do not match required %s",
+                                node.arguments.size(),
+                                lambda.arguments.size());
                     }
                 }
             });

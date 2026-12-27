@@ -225,8 +225,11 @@ public class PacioliTextDocumentService implements TextDocumentService {
 
                 return this.getState(uri).hover(pos);
             } catch (Exception e) {
-                this.logInfo("hover error: %s", e.getMessage());
-                return new Hover(new MarkupContent(MarkupKind.PLAINTEXT, e.getMessage()));
+                // This gets triggered when initial compilation fails
+                return new Hover(
+                        new MarkupContent(
+                                MarkupKind.PLAINTEXT,
+                                "Compilation failed: " + e.getMessage()));
             }
         });
     }

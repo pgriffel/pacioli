@@ -905,6 +905,11 @@ public class LeanTranspiler implements Transpiler {
             noncomputable def _skip (_ : Unit) :=
                 ()
 
+            noncomputable def _asin {Q P : Nat} (x : Mat P Q) : Mat P Q :=
+                fun i j => Real.arcsin (x i j)
+
+            noncomputable def sin {Q P : Nat} (x : Mat P Q) : Mat P Q :=
+                fun i j => Real.sin (x i j)
             """;
 
     @Override
