@@ -293,7 +293,7 @@ public class MatrixType implements TypeObject {
         return newType;
     }
 
-    public boolean singleton() {
+    public boolean isScalar() {
         if (rowDimension.isVar() || columnDimension.isVar()) {
             return false;
         }

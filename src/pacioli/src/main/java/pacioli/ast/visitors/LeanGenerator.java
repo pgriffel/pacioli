@@ -46,6 +46,7 @@ import pacioli.types.type.FunctionType;
 import pacioli.types.type.ParametricType;
 import pacioli.types.type.Schema;
 import pacioli.types.type.TypeObject;
+import pacioli.types.type.matrix.MatrixType;
 import pacioli.types.visitors.LeanPrinter;
 
 /**
@@ -599,7 +600,10 @@ public class LeanGenerator implements Traversal {
                     writeOperation(node.arguments, booleansAsProp ? "↔" : "=", 2, prec);
                     break;
                 }
-
+                case "magnitude": {
+                    node.arguments.get(0).accept(this);
+                    break;
+                }
                 default: {
                     this.precedenceStack.push(0);
                     this.printApplication(node);
@@ -700,7 +704,11 @@ public class LeanGenerator implements Traversal {
         if (value.equals("true") || value.equals("false")) {
             out.format("%s", value);
         } else {
-            out.format("(%s : Mat 1 1)", value);
+            if (this.settings.target().equals(Target.LEANEST)) {
+                out.write(value);
+            } else {
+                out.format("(%s : Mat 1 1)", value);
+            }
         }
     }
 
@@ -881,7 +889,13 @@ public class LeanGenerator implements Traversal {
     @Override
     public void traverse(MatrixTypeNode node) {
         // create matrix of right size containing 1 everywhere
-        out.format("%s", node.evalType().printAsLean(settings.target()).replace("Mat", "_unit"));
+        MatrixType type = node.evalType();
+
+        if (type.isScalar()) {
+            out.format("1");
+        } else {
+            out.format("%s", node.evalType().printAsLean(settings.target()).replace("Mat", "_unit"));
+        }
     }
 
     @Override

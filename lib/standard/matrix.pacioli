@@ -101,7 +101,7 @@ doc inner
 declare inner ::
   for_index P: for_unit a, b, P!u: (a*P!u, b/P!u) -> a*b;
 
-define inner(x,y) = x^T '*' y;
+define inner(x,y) = get(x^T '*' y, _, _);
 
 # ------------------------------------------------------------------------------
 
@@ -435,21 +435,19 @@ define right_division(x,y) = x '*' inverse(y);
 # ------------------------------------------------------------------------------
 
 doc asin
-    "Element-wise arcsin. The inverse of the sine function.";
+    "Arcsin function. The inverse of the sine function.";
 
-declare asin ::
-    for_index P,Q: (P! per Q!) -> radian * P! per Q!;
+declare asin :: (1) -> radian;
 
 define asin(x) =
-    |radian| '.*' _asin(x);
+    |radian| * _asin(x);
 
 # ------------------------------------------------------------------------------
 
 doc acos
-    "Element-wise arccos. The inverse of the cosine function.";
+    "Arccos function. The inverse of the cosine function.";
 
-declare acos ::
-    for_index P,Q: (P! per Q!) -> radian * P! per Q!;
+declare acos :: (1) -> radian;
 
 define acos(x) =
     |radian| '.*' _acos(x);
@@ -457,10 +455,9 @@ define acos(x) =
 # ------------------------------------------------------------------------------
 
 doc atan
-    "Element-wise arctan. The inverse of the tangent function.";
+    "Arctan function. The inverse of the tangent function.";
 
-declare atan ::
-    for_index P,Q: (P! per Q!) -> radian * P! per Q!;
+declare atan :: (1) -> radian;
 
 define atan(x) =
     |radian| '.*' _atan(x);
@@ -468,10 +465,9 @@ define atan(x) =
 # ------------------------------------------------------------------------------
 
 doc atan2
-    "Element-wise arctan2. The complete inverse of the tangent function.";
+    "Arctan2 function. The complete inverse of the tangent function.";
 
-declare atan2 :: for_index P,Q: for_unit a, P!u, Q!v:
-    (a*P!u per Q!v, a*P!u per Q!v) -> radian * P! per Q!;
+declare atan2 :: for_unit a: (a, a) -> radian;
 
 define atan2(x, y) =
     |radian| '.*' _atan2(x, y);

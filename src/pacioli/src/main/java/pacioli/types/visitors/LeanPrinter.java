@@ -192,8 +192,8 @@ public class LeanPrinter implements TypeVisitor {
         String left = prettyDimensionUnitPair(type.rowDimension());
         String right = prettyDimensionUnitPair(type.columnDimension());
 
-        if (left.equals("1") && right.equals("1")) {
-            if (false && this.target.equals(Target.LEANEST)) {
+        if (type.isScalar()) {
+            if (this.target.equals(Target.LEANEST)) {
                 out.print("ℝ");
             } else {
                 out.print("Mat 1 1");

@@ -315,9 +315,9 @@ public class TypeEvaluator implements Traversal {
         MatrixType left = matrixTypeAccept(node.left, node.location());
         MatrixType right = matrixTypeAccept(node.right, node.location());
 
-        if (left.singleton()) {
+        if (left.isScalar()) {
             returnType(left.scale(right));
-        } else if (right.singleton()) {
+        } else if (right.isScalar()) {
             returnType(right.scale(left));
         } else {
             assert (left.multiplyable(right));
@@ -331,9 +331,9 @@ public class TypeEvaluator implements Traversal {
         MatrixType left = matrixTypeAccept(node.left, node.location());
         MatrixType right = matrixTypeAccept(node.right, node.location());
 
-        if (left.singleton()) {
+        if (left.isScalar()) {
             returnType(left.scale(right.reciprocal()));
-        } else if (right.singleton()) {
+        } else if (right.isScalar()) {
             returnType(right.reciprocal().scale(left));
         } else {
             if (left.multiplyable(right)) {

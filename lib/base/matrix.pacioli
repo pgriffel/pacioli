@@ -425,23 +425,16 @@ declare_primitive left_divide(A, B) ::
 # ----------------------------------------------------------------------------
 
 doc expt
-    "Element-wise exponent of the matrix entries.
-    
-    For all indices p and q it satisfies
-    
-        get(expt(A, x), p, q) = expt(get(A, p, q), x)";
+    "Exponent of a number.";
 
-declare_primitive expt(A, n) ::
-  for_index P,Q: (P! per Q!, 1) -> P! per Q!;
+declare_primitive expt(A, n) :: (1, 1) -> 1;
 
 # ----------------------------------------------------------------------------
 
 doc mexpt
     "Exponent of a matrix.
     
-    For any matrices `A` and `B` it satisfies
-    
-        get(expt(A, x), p, q) = expt(get(A, p, q), x)";
+    Argument n must be an integer.";
 
 declare_primitive mexpt(A, n) ::
   for_index P: for_unit P!u: (P!u per P!u, 1) -> P!u per P!u;
@@ -633,72 +626,47 @@ declare_primitive is_zero(A) ::
 # ----------------------------------------------------------------------------
 
 doc sqrt
-    "Element-wise square root.
-    
-    `get_num(sqrt(A), p, q) = sqrt(get_num(A, p, q))`
-    
-    or using the element-wise product `*`
-    
-        sqrt(A) * sqrt(A) = sqrt(A)^2 = A";
+    "Square root of a number.
+        
+        sqrt(x) * sqrt(x) = sqrt(x)^2 = x";
 
-declare_primitive sqrt(A) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a^2*P!u^2 per Q!v^2) -> a*P!u per Q!v;
+declare_primitive sqrt(x) :: for_unit a: (a^2) -> a;
 
 
 doc cbrt
-    "Element-wise cube root.
+    "Cube root of a number.
     
-    `get_num(cbrt(A), p, q) = cbrt(get_num(A, p, q))`
-    
-    or using the element-wise product `*`
-    
-        cbrt(A) * cbrt(A) * cbrt(A) = cbrt(A)^3 = A";
+        cbrt(x) * cbrt(x) * cbrt(x) = cbrt(x)^3 = x";
 
-declare_primitive cbrt(A) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a^3*P!u^3 per Q!v^3) -> a*P!u per Q!v;
+declare_primitive cbrt(x) :: for_unit a: (a^3) -> a;
 
 # ----------------------------------------------------------------------------
 
 doc log
-    "Element-wise log.
-    
-    `get_num(log(A), p, q) = log(get_num(A, p, q))`
-    
-    Inverse of the exponent `exp` function. For scalars the following
-    holds:
-    
+    "Logarithm of a number. Inverse of the expt function.
+        
         expt(b, log(x, b)) = x";
 
-declare_primitive log(A, base) ::
-  for_index P,Q: (P! per Q!, 1) -> P! per Q!;
+declare_primitive log(x, base) :: (1, 1) -> 1;
 
 # ----------------------------------------------------------------------------
 
 doc exp
-    "Element-wise natural exponent `e^x`. Only defined for dimensionless
-    matrices.
+    "Natural exponent `e^x`. Only defined for dimensionless numbers.";
 
-        get(exp(A), p, q) = exp(get(A, p, q))";
-
-declare_primitive exp(A) ::
-  for_index P,Q: (P! per Q!) -> P! per Q!;
+declare_primitive exp(x) :: (1) -> 1;
 
 # ----------------------------------------------------------------------------
 
 doc ln
-    "Element-wise natural logarithm
+    "Natural logarithm `e^x`. Only defined for dimensionless numbers.";
 
-        get(ln(A), p, q) = ln(get(A, p, q))";
-
-declare_primitive ln(A) ::
-  for_index P,Q: (P! per Q!) -> P! per Q!;
+declare_primitive ln(x) :: (1) -> 1;
 
 # ----------------------------------------------------------------------------
 
 doc abs
-    "Absolute value of a matrix. Each entry is negated if it is negative.
-
-        get(abs(A), p, q) = abs(get(A, p, q))";
+    "Absolute value of a matrix. Each entry is negated if it is negative.";
 
 declare_primitive abs(A) ::
   for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v) -> a*P!u per Q!v;
@@ -709,7 +677,8 @@ doc max
     "Element-wise maximum of two matrices.";
 
 declare_primitive max(A, B) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v, a*P!u per Q!v) -> a*P!u per Q!v;
+  for_index P,Q: for_unit a, P!u, Q!v:
+     (a*P!u per Q!v, a*P!u per Q!v) -> a*P!u per Q!v;
 
 # ----------------------------------------------------------------------------
 
@@ -717,100 +686,90 @@ doc min
     "Element-wise minimum of two matrices.";
 
 declare_primitive min(A, B) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v, a*P!u per Q!v) -> a*P!u per Q!v;
+  for_index P,Q: for_unit a, P!u, Q!v:
+    (a*P!u per Q!v, a*P!u per Q!v) -> a*P!u per Q!v;
 
 # ----------------------------------------------------------------------------
 
-doc gcd
-    "Element-wise greatest common divisor of two matrices.";
 
-declare_primitive gcd(A, B) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v, a*P!u per Q!v) -> P! per Q!;
+doc gcd
+    "Greatest common divisor of two numbers.";
+
+declare_primitive gcd(a, b) ::
+  for_unit a: (a, a) -> 1;
 
 # ----------------------------------------------------------------------------
 
 doc mod
-    "Element-wise mod of two matrices.
+    "Modulus of two nunmbers.
     
     Could be defined as
 
-        mod(A, B) = A - abs(B)*floor(A/abs(B))";
+        mod(a, b) = a - abs(b)*floor(a/abs(b))";
 
 
 doc abs_min
-    "Element-wise absolute minimum.
+    "Absolute minimum of two numbers.
     
     The difference with the mod and rem functions is that the value is always
-    between -B/2 and B/2.
+    between -b/2 and b/2.
 
     Could be defined as
 
-        abs_min(A, B) = A - B*round(A/B)";
+        abs_min(a, b) = a - b*round(a/b)";
 
-declare_primitive mod(A, B) ::
-  for_index P,Q: for_unit a,b,P!u,Q!v,P!x,Q!y: (a*P!u per Q!v, b*P!x per Q!y) -> a*P!u per Q!v;
+declare_primitive mod(a, b) ::
+  for_unit a,b: (a, b) -> a;
 
-declare_primitive abs_min(A, B) ::
-  for_index P,Q: for_unit a,b,P!u,Q!v,P!x,Q!y: (a*P!u per Q!v, b*P!x per Q!y) -> a*P!u per Q!v;
+declare_primitive abs_min(a, b) ::
+  for_unit a,b: (a, b) -> a;
 
 # ----------------------------------------------------------------------------
 
 doc div
-    "Element-wise integer division of two matrices.
-    
-    For any a and b the following holds:
+    "Integer division. For any a and b the following holds:
 
         a = div(a, b) * b + rem(a, b)";
     
-declare_primitive div(A, B) ::
-  for_index P,Q: for_unit a,b,P!u,Q!v,P!x,Q!y: (a*P!u per Q!v, b*P!x per Q!y) -> a*P!u/P!x per b*Q!v/Q!y;
+declare_primitive div(a, b) ::
+  for_unit a,b: (a, b) -> a/b;
 
 # ----------------------------------------------------------------------------
 
 doc rem
-    "Element-wise integer division remainder of two matrices.
+    "Integer division remainder.
     
     Could be defined as
 
-        rem(A, B) = A - B*truncate(A/B)
+        rem(a, b) = a - b*truncate(a/b)
     
     For any a and b the following holds:
 
         a = div(a, b) * b + rem(a, b)";
 
-declare_primitive rem(A, B) ::
-    for_unit a, b, P!u, Q!v, P!x, Q!y: for_index P, Q:
-        (a*P!u per Q!v, b*P!x per Q!y) -> a*P!u per Q!v;
+declare_primitive rem(a, b) ::
+    for_unit a, b: (a, b) -> a;
 
 # ----------------------------------------------------------------------------
 
 doc sin
-    "Element-wise sine function.
-    
-        get(sin(A), p, q) = sin(get(A, p, q))";
+    "Sine function.";
 
-declare_primitive sin(A) ::
-  for_index P,Q: (radian * P! per Q!) -> P! per Q!;
+declare_primitive sin(x) :: (radian) -> 1;
 
 # ----------------------------------------------------------------------------
 
 doc cos
-    "Element-wise cosine function.
-    
-        get(cos(A), p, q) = cos(get(A, p, q))";
+    "Cosine function.";
 
-declare_primitive cos(A) ::
-  for_index P,Q: (radian * P! per Q!) -> P! per Q!;
+declare_primitive cos(x) :: (radian) -> 1;
 
 # ----------------------------------------------------------------------------
 
 doc tan
-    "Element-wise tangent function.
-    
-        get(tan(A), p, q) = tan(get(A, p, q))";
+    "Tangent function.";
 
-declare_primitive tan(A) ::
-  for_index P,Q: (radian * P! per Q!) -> P! per Q!;
+declare_primitive tan(x) :: (radian) -> 1;
 
 # ----------------------------------------------------------------------------
 
@@ -844,42 +803,35 @@ doc ranking
     "Replaces each entry with its position when ordered.";
 
 declare_primitive ranking(A) ::
-  #for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v) -> P! per Q!;
   for_index P,Q: for_unit a: (a*P! per Q!) -> P! per Q!;
 
 # ----------------------------------------------------------------------------
 
 doc floor
-    "Element wise floor.";
+    "Floor function.";
     
 doc ceiling
-    "Element-wise ceiling.";
+    "Ceiling function.";
 
 doc truncate
-    "Gives the integral part of every matrix entry. Rounds towards zero.
-
-    Could be defined as
+    "Rounds towards zero. Could be defined as
     
         ceiling(negatives(A)) + floor(positives(A))";
     
 doc round
-    "Rounds every matrix entry to the nearest integer. Halves are rounded up.
+    "Rounds to the nearest integer. Halves are rounded up.
     
     Could be defined as
     
         round(A) = floor(A + 0.5 '.*' unit(A))";
 
-declare_primitive floor(A) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v) -> a*P!u per Q!v;
+declare_primitive floor(A) :: for_unit a: (a) -> a;
 
-declare_primitive ceiling(A) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v) -> a*P!u per Q!v;
+declare_primitive ceiling(A) :: for_unit a: (a) -> a;
 
-declare_primitive truncate(A) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v) -> a*P!u per Q!v;
+declare_primitive truncate(A) :: for_unit a: (a) -> a;
 
-declare_primitive round(A) ::
-  for_index P,Q: for_unit a, P!u, Q!v: (a*P!u per Q!v) -> a*P!u per Q!v;
+declare_primitive round(A) :: for_unit a: (a) -> a;
 
 # ----------------------------------------------------------------------------
 # Factorizations
