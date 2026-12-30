@@ -295,7 +295,7 @@ public class MATLABTranspiler implements Transpiler {
             "endfunction\n" +
             "\n" +
             "\n" +
-            "function num = glbl_base_mexpt(x,y)\n" +
+            "function num = glbl_base_power(x,y)\n" +
             "  num = x^y;\n" +
             "endfunction\n" +
             "\n" +

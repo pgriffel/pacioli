@@ -45,7 +45,7 @@ export
     divide,
     left_divide,
     expt,
-    mexpt,
+    power,
     mmult,
     scale,
     rscale,
@@ -427,16 +427,20 @@ declare_primitive left_divide(A, B) ::
 doc expt
     "Exponent of a number.";
 
-declare_primitive expt(A, n) :: (1, 1) -> 1;
+declare_primitive expt(x, n) :: (1, 1) -> 1;
 
 # ----------------------------------------------------------------------------
 
-doc mexpt
-    "Exponent of a matrix.
-    
-    Argument n must be an integer.";
+doc power
+    "Power of a matrix.
 
-declare_primitive mexpt(A, n) ::
+        power(A, n) = A ⋅ A ⋅ ... ⋅ A (n times)
+    
+    Argument n must be a natural number (including zero).
+    
+    See mexpt. That function supports negative powers";
+
+declare_primitive power(A, n) ::
   for_index P: for_unit P!u: (P!u per P!u, 1) -> P!u per P!u;
 
 # ----------------------------------------------------------------------------
@@ -794,8 +798,7 @@ declare_primitive bottom(n, A) ::
 doc random
     "A random number at least zero and below one.";
 
-declare_primitive random() ::
-  () -> 1;
+declare_primitive random() :: () -> 1;
 
 # ----------------------------------------------------------------------------
 
@@ -825,13 +828,13 @@ doc round
     
         round(A) = floor(A + 0.5 '.*' unit(A))";
 
-declare_primitive floor(A) :: for_unit a: (a) -> a;
+declare_primitive floor(x) :: for_unit a: (a) -> a;
 
-declare_primitive ceiling(A) :: for_unit a: (a) -> a;
+declare_primitive ceiling(x) :: for_unit a: (a) -> a;
 
-declare_primitive truncate(A) :: for_unit a: (a) -> a;
+declare_primitive truncate(x) :: for_unit a: (a) -> a;
 
-declare_primitive round(A) :: for_unit a: (a) -> a;
+declare_primitive round(x) :: for_unit a: (a) -> a;
 
 # ----------------------------------------------------------------------------
 # Factorizations
@@ -896,7 +899,7 @@ declare_primitive cholesky_decomposition ::
 doc eigenvalue_decomposition
    "The eigenvalue decomposition of a matrix.
    
-   A pair of matrices (D, V) such that `A = V '*' D '*' V'^'-1`.
+   A pair of matrices (D, V) such that `A = V '*' D '*' V^-1`.
    
    The input matrix A, and the output matrices D and V are n x n matrices.
    

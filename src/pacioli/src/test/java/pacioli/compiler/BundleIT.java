@@ -51,7 +51,7 @@ class BundleIT {
         // Then its environment should contain 279 values.
         List<ValueInfo> infos = bundle.allValueInfos();
 
-        assertEquals(277, infos.size());
+        assertEquals(278, infos.size());
     }
 
     @Test

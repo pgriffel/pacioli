@@ -129,7 +129,7 @@ export {
   _base_matrix_magnitude,
   _base_matrix_make_matrix,
   _base_matrix_max,
-  _base_matrix_mexpt,
+  _base_matrix_power,
   _base_matrix_min,
   _base_matrix_mmult,
   _base_matrix_mod,

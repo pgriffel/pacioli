@@ -259,7 +259,7 @@ public class PythonTranspiler implements Transpiler {
             "    return x**y\n" +
             "\n" +
             "\n" +
-            "def glbl_base_mexpt(x,y):\n" +
+            "def glbl_base_power(x,y):\n" +
             "    return np.linalg.matrix_power(x, y[0,0])\n" +
             "\n" +
             "\n" +

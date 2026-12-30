@@ -727,14 +727,15 @@ export function _base_matrix_abs(x: RawMatrix): RawMatrix {
   );
 }
 
-export function _base_matrix_mexpt(x: RawMatrix, y: RawMatrix): RawMatrix {
+export function _base_matrix_power(x: RawMatrix, y: RawMatrix): RawMatrix {
   const n = getNumber(y, 0, 0);
   if (n === 0) {
     return _base_matrix_left_identity(x);
   } else if (n === 1) {
     return x;
   } else if (n < 0) {
-    return _base_matrix_mexpt(
+    // Not used, the negative case is handled by mexpt in the standard lib.
+    return _base_matrix_power(
       tagMatrix(
         numeric.inv(getFullNumbers(x)),
         x.nrColumns,
@@ -742,7 +743,6 @@ export function _base_matrix_mexpt(x: RawMatrix, y: RawMatrix): RawMatrix {
         "full",
         x.shape,
       ),
-      // _base_matrix_solve(x, _base_matrix_left_identity(x)),
       _base_matrix_negative(y),
     );
   } else {
@@ -928,7 +928,7 @@ export function _base_matrix_plu_decomposition(x: RawMatrix): RawTuple {
 /**
  * The eigen value decomposition.
  *
- * A = V '*' D '*' V'^'-1
+ * A = V '*' D '*' V^-1
  *
  * All matrices are n x n
  *
@@ -959,7 +959,7 @@ export function _base_matrix_eigenvalue_decomposition(A: RawMatrix): RawTuple {
 /**
  * The eigen value decomposition.
  *
- * A = V '*' D '*' V'^'-1
+ * A = V '*' D '*' V^-1
  *
  * All matrices are n x n
  *

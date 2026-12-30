@@ -55,7 +55,8 @@ export
     set_precision,
     row_coordinates,
     column_coordinates,
-    mapnz;
+    mapnz,
+    mexpt;
 
 # ----------------------------------------------------------------------------
 # Precision
@@ -101,7 +102,7 @@ doc inner
 declare inner ::
   for_index P: for_unit a, b, P!u: (a*P!u, b/P!u) -> a*b;
 
-define inner(x,y) = get(x^T '*' y, _, _);
+define inner(x,y) = get(xᵀ⋅y, _, _);
 
 # ------------------------------------------------------------------------------
 
@@ -112,7 +113,7 @@ doc outer
 declare outer ::
   for_index P, Q: for_unit a, b, P!u, Q!v: (a*P!u, b*Q!v) -> a*b*P!u per Q!v^-1;
 
-define outer(x,y) = x '*' y^T;
+define outer(x,y) = x⋅yᵀ;
 
 # ------------------------------------------------------------------------------
 
@@ -375,7 +376,7 @@ doc kleene
     
     Equals the series
 
-        I + A + A'^'2 + A'^'3 ...";
+        I + A + A^^2 + A^^3 ...";
 
 declare kleene ::
   for_index P: for_unit P!u: (P!u per P!u) -> P!u per P!u;
@@ -389,7 +390,7 @@ doc closure
     
     Equals the series
 
-        A + A'^'2 + A'^'3 ...";
+        A + A^^2 + A^^3 ...";
 
 declare closure ::
   for_index P: for_unit P!u: (P!u per P!u) -> P!u per P!u;
@@ -579,3 +580,17 @@ define mapnz(fun, A) =
   in
     o '.*' _mapnz((x) -> fun(x*u)/o, A '/.' u)
   end;
+
+
+  doc mexpt
+    "Exponent of a matrix.
+
+    A^^n = mexpt(A, n) = A ⋅ A ⋅ ... ⋅ A (n times)
+    
+    Argument n must be an integer.";
+
+declare mexpt ::
+  for_index P: for_unit P!u: (P!u per P!u, 1) -> P!u per P!u;
+
+define mexpt(A, n) =
+  if n < 0 then power(inverse(A), -n) else power(A, n) end;

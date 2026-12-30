@@ -179,8 +179,10 @@ EndOfLineComment     = "#" {InputCharacter}* {LineTerminator}?
 
   "="               { return symbol("eql", EQL, EQL); }
   "~="              { return symbol("appr_eql", APPR_EQL, APPR_EQL); }
-  "≈"              { return symbol("appr_eql", APPR_EQL, APPR_EQL); }
+  "≈"               { return symbol("appr_eql", APPR_EQL, APPR_EQL); }
   "!"               { return symbol("excl", EXCL); }
+  "^^-"             { return symbol("hatneg", MEXPTNEG, MEXPTNEG); }
+  "^^"              { return symbol("mexpt", MEXPT); }
   "^"               { return symbol("hat", HAT, HAT); }
   "-"               { return symbol("neg", NEG, NEG); }
   "->"              { return symbol("to", TO, TO); }
@@ -190,7 +192,6 @@ EndOfLineComment     = "#" {InputCharacter}* {LineTerminator}?
   "*"               { return symbol("mult", MULT); }
   "'*'"             { return symbol("mmult", MMULT); }
   "⋅"               { return symbol("mmult", MMULT); }
-  "'^'"             { return symbol("mexpt", MEXPT); }
   "/"               { return symbol("div", DIV); }
   "'/'"             { return symbol("mdiv", MDIV); }  
   "\\"              { return symbol("leftdiv", LEFTDIV); }

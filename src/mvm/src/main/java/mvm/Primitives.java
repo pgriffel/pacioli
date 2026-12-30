@@ -1017,7 +1017,7 @@ public class Primitives {
             }
         });
 
-        storePrimitive(store, new Primitive("matrix_mexpt") {
+        storePrimitive(store, new Primitive("matrix_power") {
             public PacioliValue apply(List<PacioliValue> params) throws MVMException {
                 Matrix x = (Matrix) params.get(0);
                 Matrix y = (Matrix) params.get(1);

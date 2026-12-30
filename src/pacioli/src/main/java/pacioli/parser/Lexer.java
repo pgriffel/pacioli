@@ -136,21 +136,22 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
     "\1\24\1\25\1\26\1\27\1\30\16\5\1\31\1\32"+
     "\1\33\1\1\1\34\1\35\1\36\1\37\1\40\1\41"+
     "\1\42\1\43\1\44\1\45\1\46\1\47\1\50\1\51"+
-    "\1\52\1\53\1\54\1\1\1\0\1\55\1\2\5\0"+
+    "\1\52\1\53\1\54\1\1\1\0\1\55\1\2\4\0"+
     "\1\56\1\57\1\60\2\0\1\61\1\62\1\50\2\0"+
-    "\2\5\1\63\2\5\1\64\6\5\1\65\1\5\1\66"+
-    "\1\5\1\46\6\5\1\67\1\70\1\71\1\72\1\73"+
-    "\3\0\1\74\1\0\1\75\1\76\3\0\1\77\1\5"+
-    "\1\45\3\5\1\100\1\5\1\101\2\5\1\102\2\5"+
-    "\1\0\1\5\1\103\1\104\6\5\1\105\1\106\1\107"+
-    "\1\0\1\60\1\0\13\5\1\110\2\5\1\111\1\5"+
-    "\3\0\3\5\1\112\1\113\3\5\1\114\12\5\1\0"+
-    "\6\5\3\0\3\5\1\115\1\116\7\5\1\117\5\5"+
-    "\1\0\1\120\1\5\1\121\2\5\1\122\2\0\1\123"+
-    "\1\5\1\124\1\125\1\126\1\127\2\5\1\130\1\131"+
-    "\4\5\1\132\1\133\1\134\3\5\1\0\1\135\1\136"+
-    "\1\5\1\137\1\140\1\141\4\5\1\142\1\143\1\144"+
-    "\2\5\1\145\1\146\1\147\3\5\1\150\5\5\1\151";
+    "\1\63\2\5\1\64\2\5\1\65\6\5\1\66\1\5"+
+    "\1\67\1\5\1\46\6\5\1\70\1\71\1\72\1\73"+
+    "\1\74\3\0\1\75\1\0\1\76\3\0\1\77\1\100"+
+    "\1\5\1\45\3\5\1\101\1\5\1\102\2\5\1\103"+
+    "\2\5\1\0\1\5\1\104\1\105\6\5\1\106\1\107"+
+    "\1\110\1\0\1\60\1\0\13\5\1\111\2\5\1\112"+
+    "\1\5\3\0\3\5\1\113\1\114\3\5\1\115\12\5"+
+    "\1\0\6\5\3\0\3\5\1\116\1\117\7\5\1\120"+
+    "\5\5\1\0\1\121\1\5\1\122\2\5\1\123\2\0"+
+    "\1\124\1\5\1\125\1\126\1\127\1\130\2\5\1\131"+
+    "\1\132\4\5\1\133\1\134\1\135\3\5\1\0\1\136"+
+    "\1\137\1\5\1\140\1\141\1\142\4\5\1\143\1\144"+
+    "\1\145\2\5\1\146\1\147\1\150\3\5\1\151\5\5"+
+    "\1\152";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[277];
@@ -187,13 +188,13 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
     "\0\u09ed\0\232\0\232\0\232\0\232\0\232\0\232\0\232"+
     "\0\232\0\232\0\232\0\232\0\232\0\232\0\232\0\232"+
     "\0\u0a3a\0\232\0\u0a87\0\u0ad4\0\232\0\u0b21\0\u0b6e\0\u0bbb"+
-    "\0\u0c08\0\u0c55\0\u0ca2\0\232\0\232\0\u0cef\0\u0d3c\0\u0302"+
-    "\0\232\0\232\0\u0d89\0\u0dd6\0\u0e23\0\u0e70\0\u0ebd\0\u01ce"+
+    "\0\u0c08\0\u0c55\0\232\0\232\0\u0ca2\0\u0cef\0\u0302\0\232"+
+    "\0\232\0\u0d3c\0\u0d89\0\u0dd6\0\u0e23\0\u0e70\0\u0ebd\0\u01ce"+
     "\0\u0f0a\0\u0f57\0\u0fa4\0\u0ff1\0\u103e\0\u108b\0\u10d8\0\u1125"+
     "\0\u1172\0\u01ce\0\u11bf\0\u120c\0\u1259\0\u01ce\0\u12a6\0\u12f3"+
     "\0\u1340\0\u138d\0\u13da\0\u1427\0\232\0\232\0\232\0\232"+
-    "\0\232\0\u1474\0\u14c1\0\u150e\0\232\0\u155b\0\232\0\232"+
-    "\0\u15a8\0\u15f5\0\u1642\0\232\0\u168f\0\u01ce\0\u16dc\0\u1729"+
+    "\0\232\0\u1474\0\u14c1\0\u150e\0\232\0\u155b\0\232\0\u15a8"+
+    "\0\u15f5\0\u1642\0\232\0\232\0\u168f\0\u01ce\0\u16dc\0\u1729"+
     "\0\u1776\0\u01ce\0\u17c3\0\u01ce\0\u1810\0\u185d\0\u18aa\0\u18f7"+
     "\0\u1944\0\u1991\0\u19de\0\u01ce\0\u01ce\0\u1a2b\0\u1a78\0\u1ac5"+
     "\0\u1b12\0\u1b5f\0\u1bac\0\232\0\232\0\232\0\u1bf9\0\u1bf9"+
@@ -250,11 +251,11 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
     "\1\103\54\101\117\0\1\104\141\0\1\105\65\0\2\10"+
     "\1\4\1\106\111\10\10\0\1\11\12\0\1\11\7\0"+
     "\4\11\4\0\27\11\40\0\1\107\3\0\1\110\1\111"+
-    "\15\0\1\112\1\0\1\113\70\0\1\114\126\0\1\115"+
-    "\107\0\1\116\106\0\1\117\120\0\1\120\1\0\1\24"+
-    "\115\0\1\121\2\0\1\122\105\0\1\72\6\0\1\123"+
-    "\114\0\1\124\114\0\1\77\116\0\1\125\116\0\1\62"+
-    "\1\0\1\63\1\64\66\0\1\11\12\0\1\11\7\0"+
+    "\15\0\1\112\72\0\1\113\126\0\1\114\107\0\1\115"+
+    "\106\0\1\116\120\0\1\117\1\0\1\24\115\0\1\120"+
+    "\2\0\1\121\105\0\1\72\6\0\1\122\114\0\1\123"+
+    "\114\0\1\77\116\0\1\124\116\0\1\62\1\0\1\63"+
+    "\1\64\3\0\1\125\62\0\1\11\12\0\1\11\7\0"+
     "\4\11\4\0\12\11\1\126\14\11\33\0\1\11\12\0"+
     "\1\11\7\0\4\11\4\0\14\11\1\127\3\11\1\130"+
     "\6\11\33\0\1\11\12\0\1\11\7\0\4\11\4\0"+
@@ -278,9 +279,9 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
     "\6\0\1\155\31\0\1\156\16\0\1\157\2\0\1\160"+
     "\1\0\1\161\55\0\1\4\71\0\1\4\124\0\1\100"+
     "\6\0\1\162\110\0\1\163\4\0\1\164\104\0\1\165"+
-    "\6\0\1\166\105\0\1\167\114\0\1\170\125\0\1\116"+
-    "\10\0\1\171\13\0\1\171\44\0\15\172\1\173\77\172"+
-    "\27\0\1\67\1\71\114\0\1\70\115\0\1\174\73\0"+
+    "\6\0\1\166\105\0\1\167\125\0\1\115\10\0\1\170"+
+    "\13\0\1\170\44\0\15\171\1\172\77\171\27\0\1\67"+
+    "\1\71\114\0\1\70\115\0\1\173\103\0\1\174\104\0"+
     "\1\11\12\0\1\11\7\0\4\11\4\0\1\11\1\175"+
     "\25\11\33\0\1\11\12\0\1\11\7\0\4\11\4\0"+
     "\4\11\1\176\22\11\33\0\1\11\12\0\1\11\7\0"+
@@ -308,8 +309,8 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
     "\4\11\33\0\1\11\12\0\1\11\7\0\4\11\4\0"+
     "\5\11\1\222\3\11\1\223\15\11\35\0\1\224\114\0"+
     "\1\66\114\0\1\225\114\0\1\226\120\0\1\227\1\0"+
-    "\1\227\2\0\1\230\71\0\15\172\1\231\77\172\15\0"+
-    "\1\173\4\0\1\4\102\0\1\11\12\0\1\11\7\0"+
+    "\1\227\2\0\1\230\71\0\15\171\1\231\77\171\15\0"+
+    "\1\172\4\0\1\4\102\0\1\11\12\0\1\11\7\0"+
     "\4\11\4\0\13\11\1\232\13\11\33\0\1\11\12\0"+
     "\1\11\7\0\4\11\4\0\11\11\1\233\15\11\33\0"+
     "\1\11\12\0\1\11\7\0\4\11\4\0\12\11\1\234"+
@@ -333,7 +334,7 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
     "\1\261\21\11\33\0\1\11\12\0\1\11\7\0\4\11"+
     "\4\0\17\11\1\262\7\11\33\0\1\11\12\0\1\11"+
     "\7\0\4\11\4\0\12\11\1\263\14\11\46\0\1\230"+
-    "\71\0\15\172\1\231\4\172\1\4\72\172\10\0\1\11"+
+    "\71\0\15\171\1\231\4\171\1\4\72\171\10\0\1\11"+
     "\12\0\1\11\7\0\4\11\4\0\2\11\1\264\24\11"+
     "\33\0\1\11\12\0\1\11\7\0\4\11\4\0\14\11"+
     "\1\265\12\11\33\0\1\11\12\0\1\11\7\0\4\11"+
@@ -487,8 +488,8 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
     "\2\0\2\11\2\1\1\11\2\1\1\11\1\1\3\11"+
     "\1\1\1\11\5\1\1\11\4\1\4\11\17\1\3\11"+
     "\1\1\17\11\1\1\1\11\1\1\1\0\1\11\1\1"+
-    "\5\0\2\11\1\1\2\0\2\11\1\1\2\0\27\1"+
-    "\5\11\3\0\1\11\1\0\2\11\3\0\1\11\15\1"+
+    "\4\0\2\11\1\1\2\0\2\11\1\1\2\0\30\1"+
+    "\5\11\3\0\1\11\1\0\1\11\3\0\2\11\15\1"+
     "\1\0\11\1\3\11\1\0\1\1\1\0\20\1\3\0"+
     "\23\1\1\0\6\1\3\0\22\1\1\0\6\1\2\0"+
     "\1\11\17\1\1\11\3\1\1\0\1\11\13\1\1\11"+
@@ -1039,528 +1040,533 @@ public class Lexer implements java_cup.runtime.Scanner, sym {
 		    error("Illegal character <"+ yytext()+">");
             }
           // fall through
-          case 106: break;
+          case 107: break;
           case 2:
             { /* ignore */
             }
           // fall through
-          case 107: break;
+          case 108: break;
           case 3:
             { return symbol("excl", EXCL);
             }
           // fall through
-          case 108: break;
+          case 109: break;
           case 4:
             { string.setLength(0); yybegin(STRINGSEQ);
             }
           // fall through
-          case 109: break;
+          case 110: break;
           case 5:
             { return symbol("Identifier",IDENTIFIER, yytext());
             }
           // fall through
-          case 110: break;
+          case 111: break;
           case 6:
             { return symbol("mod", MOD);
             }
           // fall through
-          case 111: break;
+          case 112: break;
           case 7:
             { return symbol("(",LPAR);
             }
           // fall through
-          case 112: break;
+          case 113: break;
           case 8:
             { return symbol(")",RPAR);
             }
           // fall through
-          case 113: break;
+          case 114: break;
           case 9:
             { return symbol("mult", MULT);
             }
           // fall through
-          case 114: break;
+          case 115: break;
           case 10:
             { return symbol("plus", PLUS);
             }
           // fall through
-          case 115: break;
+          case 116: break;
           case 11:
             { return symbol("comma",COMMA);
             }
           // fall through
-          case 116: break;
+          case 117: break;
           case 12:
             { return symbol("neg", NEG, NEG);
             }
           // fall through
-          case 117: break;
+          case 118: break;
           case 13:
             { return symbol("div", DIV);
             }
           // fall through
-          case 118: break;
+          case 119: break;
           case 14:
             { return symbol("Natural", NATURAL, yytext());
             }
           // fall through
-          case 119: break;
+          case 120: break;
           case 15:
             { return symbol("colon",COLON);
             }
           // fall through
-          case 120: break;
+          case 121: break;
           case 16:
             { return symbol("semicolon",SEMICOLON);
             }
           // fall through
-          case 121: break;
+          case 122: break;
           case 17:
             { return symbol("le", LE);
             }
           // fall through
-          case 122: break;
+          case 123: break;
           case 18:
             { return symbol("eql", EQL, EQL);
             }
           // fall through
-          case 123: break;
+          case 124: break;
           case 19:
             { return symbol("gt", GT);
             }
           // fall through
-          case 124: break;
+          case 125: break;
           case 20:
             { return symbol("@", AT);
             }
           // fall through
-          case 125: break;
+          case 126: break;
           case 21:
             { return symbol("{",LBRACK);
             }
           // fall through
-          case 126: break;
+          case 127: break;
           case 22:
             { return symbol("leftdiv", LEFTDIV);
             }
           // fall through
-          case 127: break;
+          case 128: break;
           case 23:
             { return symbol("}",RBRACK);
             }
           // fall through
-          case 128: break;
+          case 129: break;
           case 24:
             { return symbol("hat", HAT, HAT);
             }
           // fall through
-          case 129: break;
+          case 130: break;
           case 25:
             { return symbol("{",LBRC);
             }
           // fall through
-          case 130: break;
+          case 131: break;
           case 26:
             { return symbol("|",PIPE);
             }
           // fall through
-          case 131: break;
+          case 132: break;
           case 27:
             { return symbol("}",RBRC);
             }
           // fall through
-          case 132: break;
+          case 133: break;
           case 28:
             { return symbol("diminv", DIMINV);
             }
           // fall through
-          case 133: break;
+          case 134: break;
           case 29:
             { return symbol("reci", RECI);
             }
           // fall through
-          case 134: break;
+          case 135: break;
           case 30:
             { return symbol("trans", TRANS);
             }
           // fall through
-          case 135: break;
+          case 136: break;
           case 31:
             { return symbol("norm", NORM);
             }
           // fall through
-          case 136: break;
+          case 137: break;
           case 32:
             { return symbol("lscale", LSCALE);
             }
           // fall through
-          case 137: break;
+          case 138: break;
           case 33:
             { return symbol("followsfrom", FOLLOWSFROM);
             }
           // fall through
-          case 138: break;
+          case 139: break;
           case 34:
             { return symbol("implies", IMPLIES);
             }
           // fall through
-          case 139: break;
+          case 140: break;
           case 35:
             { return symbol("equiv", EQUIV);
             }
           // fall through
-          case 140: break;
+          case 141: break;
           case 36:
             { return symbol("<-",FROM);
             }
           // fall through
-          case 141: break;
+          case 142: break;
           case 37:
             { return symbol("and", AND);
             }
           // fall through
-          case 142: break;
+          case 143: break;
           case 38:
             { return symbol("or", OR);
             }
           // fall through
-          case 143: break;
+          case 144: break;
           case 39:
             { return symbol("appr_eql", APPR_EQL, APPR_EQL);
             }
           // fall through
-          case 144: break;
+          case 145: break;
           case 40:
             { return symbol("leq", LEQ);
             }
           // fall through
-          case 145: break;
+          case 146: break;
           case 41:
             { return symbol("gtq", GTQ);
             }
           // fall through
-          case 146: break;
+          case 147: break;
           case 42:
             { return symbol("mmult", MMULT);
             }
           // fall through
-          case 147: break;
+          case 148: break;
           case 43:
             { string.append(yytext());
             }
           // fall through
-          case 148: break;
+          case 149: break;
           case 44:
             { yybegin(YYINITIAL); 
                     return symbol("String", STRING, string.toString(), string.length());
             }
           // fall through
-          case 149: break;
+          case 150: break;
           case 45:
             { return symbol("neq", NEQ);
             }
           // fall through
-          case 150: break;
+          case 151: break;
           case 46:
             { return symbol("append", APPEND);
             }
           // fall through
-          case 151: break;
+          case 152: break;
           case 47:
             { return symbol("to", TO, TO);
             }
           // fall through
-          case 152: break;
+          case 153: break;
           case 48:
             { return symbol("Decimal", DECIMAL, yytext());
             }
           // fall through
-          case 153: break;
+          case 154: break;
           case 49:
             { return symbol("dblcln",DBLCLN);
             }
           // fall through
-          case 154: break;
+          case 155: break;
           case 50:
             { return symbol(":=",ASSIGN);
             }
           // fall through
-          case 155: break;
-          case 51:
-            { return symbol("as",AS);
-            }
-          // fall through
           case 156: break;
-          case 52:
-            { return symbol("do",DO);
-            }
-          // fall through
-          case 157: break;
-          case 53:
-            { return symbol("if",IF);
-            }
-          // fall through
-          case 158: break;
-          case 54:
-            { return symbol("in",IN);
-            }
-          // fall through
-          case 159: break;
-          case 55:
-            { string.append('\"');
-            }
-          // fall through
-          case 160: break;
-          case 56:
-            { string.append('\\');
-            }
-          // fall through
-          case 161: break;
-          case 57:
-            { string.append('\n');
-            }
-          // fall through
-          case 162: break;
-          case 58:
-            { string.append('\r');
-            }
-          // fall through
-          case 163: break;
-          case 59:
-            { string.append('\t');
-            }
-          // fall through
-          case 164: break;
-          case 60:
-            { return symbol("mdiv", MDIV);
-            }
-          // fall through
-          case 165: break;
-          case 61:
-            { return symbol("mleftdiv", MLEFTDIV);
-            }
-          // fall through
-          case 166: break;
-          case 62:
+          case 51:
             { return symbol("mexpt", MEXPT);
             }
           // fall through
+          case 157: break;
+          case 52:
+            { return symbol("as",AS);
+            }
+          // fall through
+          case 158: break;
+          case 53:
+            { return symbol("do",DO);
+            }
+          // fall through
+          case 159: break;
+          case 54:
+            { return symbol("if",IF);
+            }
+          // fall through
+          case 160: break;
+          case 55:
+            { return symbol("in",IN);
+            }
+          // fall through
+          case 161: break;
+          case 56:
+            { string.append('\"');
+            }
+          // fall through
+          case 162: break;
+          case 57:
+            { string.append('\\');
+            }
+          // fall through
+          case 163: break;
+          case 58:
+            { string.append('\n');
+            }
+          // fall through
+          case 164: break;
+          case 59:
+            { string.append('\r');
+            }
+          // fall through
+          case 165: break;
+          case 60:
+            { string.append('\t');
+            }
+          // fall through
+          case 166: break;
+          case 61:
+            { return symbol("mdiv", MDIV);
+            }
+          // fall through
           case 167: break;
+          case 62:
+            { return symbol("mleftdiv", MLEFTDIV);
+            }
+          // fall through
+          case 168: break;
           case 63:
             { return symbol("questionmarks", QUESTIONMARKS);
             }
           // fall through
-          case 168: break;
-          case 64:
-            { return symbol("doc",DOC);
-            }
-          // fall through
           case 169: break;
-          case 65:
-            { return symbol("end",END);
+          case 64:
+            { return symbol("hatneg", MEXPTNEG, MEXPTNEG);
             }
           // fall through
           case 170: break;
-          case 66:
-            { return symbol("for",FOR);
+          case 65:
+            { return symbol("doc",DOC);
             }
           // fall through
           case 171: break;
-          case 67:
-            { return symbol("let",LET);
+          case 66:
+            { return symbol("end",END);
             }
           // fall through
           case 172: break;
-          case 68:
-            { return symbol("per",PER);
+          case 67:
+            { return symbol("for",FOR);
             }
           // fall through
           case 173: break;
-          case 69:
-            { return symbol("rscale", RSCALE);
+          case 68:
+            { return symbol("let",LET);
             }
           // fall through
           case 174: break;
-          case 70:
-            { return symbol("lscaledown", LSCALEDOWN);
+          case 69:
+            { return symbol("per",PER);
             }
           // fall through
           case 175: break;
-          case 71:
-            { return symbol("rscaledown",RSCALEDOWN);
+          case 70:
+            { return symbol("rscale", RSCALE);
             }
           // fall through
           case 176: break;
-          case 72:
-            { return symbol("else",ELSE);
+          case 71:
+            { return symbol("lscaledown", LSCALEDOWN);
             }
           // fall through
           case 177: break;
-          case 73:
-            { return symbol("from",QFROM);
+          case 72:
+            { return symbol("rscaledown",RSCALEDOWN);
             }
           // fall through
           case 178: break;
-          case 74:
-            { return symbol("then",THEN);
+          case 73:
+            { return symbol("else",ELSE);
             }
           // fall through
           case 179: break;
-          case 75:
-            { return symbol("Boolean", BOOLEAN, yytext());
+          case 74:
+            { return symbol("from",QFROM);
             }
           // fall through
           case 180: break;
-          case 76:
-            { return symbol("begin",BEGIN);
+          case 75:
+            { return symbol("then",THEN);
             }
           // fall through
           case 181: break;
-          case 77:
-            { return symbol("where",WHERE);
+          case 76:
+            { return symbol("Boolean", BOOLEAN, yytext());
             }
           // fall through
           case 182: break;
-          case 78:
-            { return symbol("while",WHILE);
+          case 77:
+            { return symbol("begin",BEGIN);
             }
           // fall through
           case 183: break;
-          case 79:
-            { return symbol("define",DEFINE);
+          case 78:
+            { return symbol("where",WHERE);
             }
           // fall through
           case 184: break;
-          case 80:
-            { return symbol("export", EXPORT);
+          case 79:
+            { return symbol("while",WHILE);
             }
           // fall through
           case 185: break;
-          case 81:
-            { return symbol("for_op",FOROP);
+          case 80:
+            { return symbol("define",DEFINE);
             }
           // fall through
           case 186: break;
-          case 82:
-            { return symbol("import",IMPORT);
+          case 81:
+            { return symbol("export", EXPORT);
             }
           // fall through
           case 187: break;
-          case 83:
-            { return symbol("in set",FROM_SET);
+          case 82:
+            { return symbol("for_op",FOROP);
             }
           // fall through
           case 188: break;
-          case 84:
-            { return symbol("return",RETURN);
+          case 83:
+            { return symbol("import",IMPORT);
             }
           // fall through
           case 189: break;
-          case 85:
-            { return symbol("select",SELECT);
+          case 84:
+            { return symbol("in set",FROM_SET);
             }
           // fall through
           case 190: break;
-          case 86:
-            { return symbol("lambda", LAMBDA);
+          case 85:
+            { return symbol("return",RETURN);
             }
           // fall through
           case 191: break;
-          case 87:
-            { return symbol("declare",DECLARE);
+          case 86:
+            { return symbol("select",SELECT);
             }
           // fall through
           case 192: break;
-          case 88:
-            { return symbol("defconv",DEFCONV);
+          case 87:
+            { return symbol("lambda", LAMBDA);
             }
           // fall through
           case 193: break;
-          case 89:
-            { return symbol("defdata",DEFDATA);
+          case 88:
+            { return symbol("declare",DECLARE);
             }
           // fall through
           case 194: break;
-          case 90:
-            { return symbol("deftype",DEFTYPE);
+          case 89:
+            { return symbol("defconv",DEFCONV);
             }
           // fall through
           case 195: break;
-          case 91:
-            { return symbol("defunit",DEFUNIT);
+          case 90:
+            { return symbol("defdata",DEFDATA);
             }
           // fall through
           case 196: break;
-          case 92:
-            { return symbol("else if",ELSEIF);
+          case 91:
+            { return symbol("deftype",DEFTYPE);
             }
           // fall through
           case 197: break;
-          case 93:
-            { return symbol("in list",FROM_LIST);
+          case 92:
+            { return symbol("defunit",DEFUNIT);
             }
           // fall through
           case 198: break;
-          case 94:
-            { return symbol("include",INCLUDE);
+          case 93:
+            { return symbol("else if",ELSEIF);
             }
           // fall through
           case 199: break;
-          case 95:
-            { return symbol("defalias",DEFALIAS);
+          case 94:
+            { return symbol("in list",FROM_LIST);
             }
           // fall through
           case 200: break;
-          case 96:
-            { return symbol("defclass",DEFCLASS);
+          case 95:
+            { return symbol("include",INCLUDE);
             }
           // fall through
           case 201: break;
-          case 97:
-            { return symbol("defindex",DEFINDEX);
+          case 96:
+            { return symbol("defalias",DEFALIAS);
             }
           // fall through
           case 202: break;
-          case 98:
-            { return symbol("for_type",FORTYPE);
+          case 97:
+            { return symbol("defclass",DEFCLASS);
             }
           // fall through
           case 203: break;
-          case 99:
-            { return symbol("for_unit",FORUNIT);
+          case 98:
+            { return symbol("defindex",DEFINDEX);
             }
           // fall through
           case 204: break;
-          case 100:
-            { return symbol("in set",FROM_ARRAY);
+          case 99:
+            { return symbol("for_type",FORTYPE);
             }
           // fall through
           case 205: break;
-          case 101:
-            { return symbol("defmatrix",DEFMATRIX);
+          case 100:
+            { return symbol("for_unit",FORUNIT);
             }
           // fall through
           case 206: break;
-          case 102:
-            { return symbol("defrecord",DEFRECORD);
+          case 101:
+            { return symbol("in set",FROM_ARRAY);
             }
           // fall through
           case 207: break;
-          case 103:
-            { return symbol("for_index",FORINDEX);
+          case 102:
+            { return symbol("defmatrix",DEFMATRIX);
             }
           // fall through
           case 208: break;
-          case 104:
-            { return symbol("definstance",DEFINSTANCE);
+          case 103:
+            { return symbol("defrecord",DEFRECORD);
             }
           // fall through
           case 209: break;
-          case 105:
-            { return symbol("declare_primitive",DECLARE_PRIMITIVE);
+          case 104:
+            { return symbol("for_index",FORINDEX);
             }
           // fall through
           case 210: break;
+          case 105:
+            { return symbol("definstance",DEFINSTANCE);
+            }
+          // fall through
+          case 211: break;
+          case 106:
+            { return symbol("declare_primitive",DECLARE_PRIMITIVE);
+            }
+          // fall through
+          case 212: break;
           default:
             zzScanError(ZZ_NO_MATCH);
         }

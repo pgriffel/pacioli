@@ -157,8 +157,8 @@ define gsvd(row_metric, column_metric) =
         R = cholesky_decomposition(row_metric^T)^T,
         C_tr = cholesky_decomposition(column_metric^T),
         C = C_tr^T,
-        R_inv = R'^'-1,
-        C_inv = C'^'-1
+        R_inv = inverse(R),
+        C_inv = inverse(C)
     in
         (A) -> [tuple(s, R_inv '*' v, C_tr '*' w) | (s, v, w) <- singular_value_list(R '*' A '*' C_inv)]
     end;

@@ -152,7 +152,7 @@ define gsvd_suite(
             let 
                 right_metric = right_metric_generator(),
                 svd = gsvd(left_metric_generator(), right_metric),
-                are_orthogonal_right = pairwise_orthogonal(right_metric'^'-1)
+                are_orthogonal_right = pairwise_orthogonal(inverse(right_metric))
             in
                 just(are_orthogonal_right([w | (_, _, w) <- svd(matrix_generator())], precision))
             end)
@@ -186,7 +186,7 @@ define pairwise_orthogonal(metric) =
 declare random_3_by_3_matrix :: () -> Three! per Three!;
 
 define random_3_by_3_matrix() =
-    sum[random_three_vector() '*' random_three_vector()^T |
+    sum[random_three_vector() ⋅ random_three_vector()^T |
             _ <- naturals(random_nat(5) + 1)];
 
 # ------------------------------------------------------------------------------
