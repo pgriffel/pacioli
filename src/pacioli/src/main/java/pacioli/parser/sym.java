@@ -90,6 +90,7 @@ public interface sym {
   public static final int COLON = 45;
   public static final int FORUNIT = 41;
   public static final int DEFALIAS = 12;
+  public static final int NORM = 97;
   public static final int PER = 37;
   public static final int FROM_LIST = 32;
   public static final int DEFINDEX = 8;
@@ -202,7 +203,8 @@ public interface sym {
   "SELECT",
   "QFROM",
   "WHERE",
-  "AS"
+  "AS",
+  "NORM"
   };
 }
 

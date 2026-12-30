@@ -184,7 +184,7 @@ terminal COLON, SEMICOLON, DBLCLN, COMMA, LPAR, RPAR, LBRC, RBRC, LBRACK, RBRACK
 terminal PLUS, MULT, DIV, MOD, MMULT, HAT, NEG, LEFTDIV, MDIV, MEXPT, MLEFTDIV, APPEND;
 terminal RSCALEDOWN, RSCALE, LSCALEDOWN, LSCALE, TRANS, DIMINV, RECI;
 terminal EQL, APPR_EQL, NEQ, EQUIV, LE, GT, LEQ, GTQ, AND, OR, IMPLIES, FOLLOWSFROM;
-terminal String BOOLEAN, NATURAL, DECIMAL, IDENTIFIER, STRING, QUESTIONMARKS, SELECT, QFROM, WHERE, AS;
+terminal String BOOLEAN, NATURAL, DECIMAL, IDENTIFIER, STRING, QUESTIONMARKS, SELECT, QFROM, WHERE, AS, NORM;
 
 
 non terminal ProgramNode                              program;
@@ -526,6 +526,7 @@ expr_no_id ::=
  | expr:e1 OR expr:e2                               {: pacioli.compiler.Location loc = makeLoc(e1xleft, e2xright);
                                                        RESULT = new BranchNode(e1, new ConstNode("true", loc), e2, loc); :}
  | expr:fun exprlist:args                           {: RESULT = new ApplicationNode(fun, args, makeLoc(funxleft, argsxright)); :}
+ | NORM:l expr:e NORM:r                             {: RESULT = new ApplicationNode(new IdentifierNode("norm", makeLoc(lxleft, rxright)), List.of(e), makeLoc(lxleft, rxright)); :}
  | idlist:ids TO expr:b                             {: RESULT = new LambdaNode(freshUnderscores(idNames(ids)), b, makeLoc(idsxleft, bxright)); :}
  | LAMBDA:l id:id expr:b END:e                      {: RESULT = new LambdaNode(freshUnderscores(idNames(List.of(id))), b, makeLoc(lxleft, exright), true); :}
  | IF:i expr:c THEN expr:b if_tail:t                {: RESULT = new BranchNode(c, b, t, makeLoc(ixleft, txright)); :}

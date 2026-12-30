@@ -167,14 +167,19 @@ EndOfLineComment     = "#" {InputCharacter}* {LineTerminator}?
   "in set"          { return symbol("in set",FROM_SET); }
   "in array"        { return symbol("in set",FROM_ARRAY); }
   "<-"              { return symbol("<-",FROM); }
+  "∈"               { return symbol("<-",FROM); }
   "@"               { return symbol("@", AT); }
 
   "^T"              { return symbol("trans", TRANS); }
+  "ᵀ"               { return symbol("trans", TRANS); }
   "^D"              { return symbol("diminv", DIMINV); }
+  "ᴰ"               { return symbol("diminv", DIMINV); }
   "^R"              { return symbol("reci", RECI); }
+  "ᴿ"               { return symbol("reci", RECI); }
 
   "="               { return symbol("eql", EQL, EQL); }
   "~="              { return symbol("appr_eql", APPR_EQL, APPR_EQL); }
+  "≈"              { return symbol("appr_eql", APPR_EQL, APPR_EQL); }
   "!"               { return symbol("excl", EXCL); }
   "^"               { return symbol("hat", HAT, HAT); }
   "-"               { return symbol("neg", NEG, NEG); }
@@ -184,26 +189,36 @@ EndOfLineComment     = "#" {InputCharacter}* {LineTerminator}?
   "+"               { return symbol("plus", PLUS); }
   "*"               { return symbol("mult", MULT); }
   "'*'"             { return symbol("mmult", MMULT); }
+  "⋅"               { return symbol("mmult", MMULT); }
   "'^'"             { return symbol("mexpt", MEXPT); }
   "/"               { return symbol("div", DIV); }
   "'/'"             { return symbol("mdiv", MDIV); }  
   "\\"              { return symbol("leftdiv", LEFTDIV); }
   "'\\'"            { return symbol("mleftdiv", MLEFTDIV); }
   "'.*'"            { return symbol("lscale", LSCALE); }
+  "•"               { return symbol("lscale", LSCALE); }
   "'*.'"            { return symbol("rscale", RSCALE); }
   "'./'"            { return symbol("lscaledown", LSCALEDOWN); }
   "'/.'"            { return symbol("rscaledown",RSCALEDOWN); }
   "%"               { return symbol("mod", MOD); }
   "<="              { return symbol("leq", LEQ); }
+  "≤"               { return symbol("leq", LEQ); }
   ">="              { return symbol("gtq", GTQ); }
+  "≥"               { return symbol("gtq", GTQ); }
   "!="              { return symbol("neq", NEQ); }
   "<"               { return symbol("le", LE); }
   ">"               { return symbol("gt", GT); }
   "<=="             { return symbol("followsfrom", FOLLOWSFROM); }
+  "←"               { return symbol("followsfrom", FOLLOWSFROM); }
   "==>"             { return symbol("implies", IMPLIES); }
+  "→"               { return symbol("implies", IMPLIES); }
   "<=>"             { return symbol("equiv", EQUIV); }
+  "↔"               { return symbol("equiv", EQUIV); }
   "and"             { return symbol("and", AND); }
+  "∧"               { return symbol("and", AND); }
   "or"              { return symbol("or", OR); }
+  "∨"               { return symbol("or", OR); }
+  "‖"               { return symbol("norm", NORM); }
   [?][?][?]             { return symbol("questionmarks", QUESTIONMARKS); }
 
   /* names */
