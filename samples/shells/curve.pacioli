@@ -83,7 +83,7 @@ declare transform_curve ::
     for_unit a,b: (Curve(a), b*Geom3! per Geom3!) -> Curve(a*b);
 
 define transform_curve(curve, matrix) =
-  [ matrix '*' x | x <- curve];
+  [ matrix ⋅ x | x <- curve];
 
 # ----------------------------------------------------------------------------
 
@@ -99,7 +99,7 @@ declare scale_curve ::
     for_unit a,b: (Curve(a), b) -> Curve(a*b);
 
 define scale_curve(curve, factor) =
-  [ factor '.*' x | x <- curve];
+  [ factor • x | x <- curve];
 
 # ----------------------------------------------------------------------------
 
@@ -166,9 +166,9 @@ define compute_rotation(left, top, right, bottom) =
         height = top - bottom
     in
         magnitude(
-            normalized(width) '*' ex^T +
-            normalized(cross_sqrt(width, height)) '*' ey^T +
-            normalized(height) '*' ez^T )
+            normalized(width) ⋅ ex^T +
+            normalized(perpendicular(width, height)) ⋅ ey^T +
+            normalized(height) ⋅ ez^T )
     end;
 
 # ----------------------------------------------------------------------------

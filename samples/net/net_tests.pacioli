@@ -37,9 +37,9 @@ define net_suites = [
 # ------------------------------------------------------------------------------
 
 define test_marking(p0, p1, p2) =
-    p0 '.*' delta(Place@p0) +
-    p1 '.*' delta(Place@p1) +
-    p2 '.*' delta(Place@p2);
+    p0 • delta(Place@p0) +
+    p1 • delta(Place@p1) +
+    p2 • delta(Place@p2);
 
 define inc_p1_and_p2_trace = 
     trace([
@@ -76,8 +76,8 @@ define net_suite = test_suite("Petri net", [
         let
             (net, _, _, _, _) = run_petri_net_trace(test_net, trace([tuple(Transition@t0, 1)]))
         in
-            not(petri_net_enabled(net, 2 '.*' delta(Transition@t1))) and
-            not(petri_net_enabled(net, 2 '.*' delta(Transition@t2)))
+            not(petri_net_enabled(net, 2 • delta(Transition@t1))) and
+            not(petri_net_enabled(net, 2 • delta(Transition@t2)))
         end
     ),
 
@@ -104,7 +104,7 @@ define net_suite = test_suite("Petri net", [
             all[ petri_net_enabled(net, firing)  <=>  i + j <= n |
                     i <- naturals(n),
                     j <- naturals(n),
-                    firing := i '.*' delta(Transition@t1) + j '.*' delta(Transition@t2)]
+                    firing := i • delta(Transition@t1) + j • delta(Transition@t2)]
         end
     )
 ]);

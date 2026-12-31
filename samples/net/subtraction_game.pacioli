@@ -111,7 +111,7 @@ declare subtraction_game ::
 define subtraction_game(n) =
     let 
         initial_marking =
-            n '.*' delta(GameState@pile) + delta(GameState@player_one_to_play),
+            n • delta(GameState@pile) + delta(GameState@player_one_to_play),
 
         pile_consume =
             take_from_pile_player_one + take_from_pile_player_two,

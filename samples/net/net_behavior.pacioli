@@ -57,8 +57,8 @@ define run_petri_net_trace_aux(net, trace, verbose) =
 
         valid := true;
         count := 0;
-        fired := 0 '.*' transition_unit(net);
-        not_fired := 0 '.*' transition_unit(net);
+        fired := 0 • transition_unit(net);
+        not_fired := 0 • transition_unit(net);
 
         for v <- trace do
             
@@ -111,9 +111,9 @@ define print_summary(outcome) =
 
             printf("\nNot fired transitions%d", not_fired);
 
-            printf("\nConsumed%d", petri_net_pre(final_net) '*' fired);
+            printf("\nConsumed%d", petri_net_pre(final_net) ⋅ fired);
 
-            printf("\nProduced%d", petri_net_post(final_net) '*' fired);
+            printf("\nProduced%d", petri_net_post(final_net) ⋅ fired);
         end
     end;
 
@@ -177,7 +177,7 @@ define run_petri_net_random(net, n) =
         todo := simple_trace(enabled_transitions(net));
         i := 0;
         available := 0;
-        total := 0 '.*' transition_unit(net);
+        total := 0 • transition_unit(net);
 
         while todo != [] and i < n do
             
@@ -242,7 +242,7 @@ declare trace ::
     for_index A: for_unit b: (List(Tuple(A, b))) -> List(b*A!);
 
 define trace(events) = 
-    [ amount '.*' delta(transition) | (transition, amount) <- events ];
+    [ amount • delta(transition) | (transition, amount) <- events ];
 
 # ------------------------------------------------------------------------------
 

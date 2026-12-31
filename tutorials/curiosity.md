@@ -150,7 +150,7 @@ the laser ten times.
 With the available data we can compute how much resources the plan
 uses.
 
-    define usage = consumption '*' plan;
+    define usage = consumption ⋅ plan;
 
 The `'*'` operator is the matrix product. The value of `usage` is
 

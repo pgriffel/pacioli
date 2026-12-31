@@ -306,12 +306,15 @@ declare axis_point ::
     for_unit a: (Shell(a)) -> a*Geom3!;
 
 define axis_point(shell) =
-  let body = shell_body(shell) in
-      if body = [] then
-          0 * shell_unit(shell) '.*' |Geom3!|
-      else
-          sum[ curve_nth(0, x) | x <- body] '/.' list_size(body)
-      end
+    let
+        body = shell_body(shell),
+        n = list_size(body)
+    in
+        if n = 0 then
+            0 * shell_unit(shell) • |Geom3!|
+        else
+            1/n • sum[ curve_nth(0, x) | x ∈ body]
+        end
   end;
 
 # ----------------------------------------------------------------------------
