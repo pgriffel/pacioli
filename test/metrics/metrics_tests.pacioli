@@ -48,7 +48,7 @@ define bilinear_form_suite = test_suite("Function bilinear_form",
     let 
         vecs2d = [vector2d(0,0), vector2d(1,1), vector2d(2,-3)],
         vecs3d = [vector3d(0,0,0), vector3d(-1,2,-3)],
-        vecs3d_dim = [|centi:metre| '.*' v | v <- vecs3d]
+        vecs3d_dim = [v * |centi:metre*Geom3!| | v <- vecs3d]
     in [
         test("standard inner equals bilinear_form with identity matrix metric 2d", () ->
             all[inner(v, w) = bilinear_form(left_identity(v))(v, w) | v <- vecs2d, w <- vecs2d]
@@ -72,7 +72,7 @@ define metric_norm_suite = test_suite("Function metric_norm",
     let 
         vecs2d = [vector2d(0,0), vector2d(1,1), vector2d(2,-3)],
         vecs3d = [vector3d(0,0,0), vector3d(-1,2,-3)],
-        vecs3d_dim = [|centi:metre| '.*' v | v <- vecs3d]
+        vecs3d_dim = [v * |centi:metre*Geom3!| | v <- vecs3d]
     in [
         test("standard norm equals norm with identity matrix metric 2d", () ->
             all[norm(v) = metric_norm(left_identity(v))(v) | v <- vecs2d]
@@ -129,7 +129,7 @@ define gsvd_suite(
                 svd = gsvd(left_metric_generator(), right_metric_generator()),
                 A = matrix_generator()
             in
-                just(approximates(A, sum[a '.*' v '*' w^T | (a, v, w) <- svd(A)], precision))
+                just(approximates(A, sum[a • v ⋅ w^T | (a, v, w) <- svd(A)], precision))
             end),
 
         random_test("should give non-negative singular values", () ->

@@ -135,7 +135,7 @@ define to_cartesian3d_suite = test_suite("Function to_cartesian3d", [
     ),
 
     test("should transform correctly with units", () ->
-        to_cartesian3d(4*|metre|, pi*|radian|/2, pi*|radian|) ~= |metre| '.*' vector3d(-4, 0, 0)
+        to_cartesian3d(4*|metre|, pi*|radian|/2, pi*|radian|) ~= vector3d(-4, 0, 0) * |metre*Geom3!|
     )   
 ]);
  

@@ -171,6 +171,7 @@ define quaternion_product(q0, q1) =
   end;
 
 # ----------------------------------------------------------------------------
+
 doc quaternion_inverse
     "The inverse of a quaternion. quaternion_product(q, inverse(q)) = 1";
 
@@ -180,14 +181,13 @@ declare quaternion_inverse ::
 define quaternion_inverse(q) = 
     let
         (r, v) = q,
-        denominator = r^2 + inner(v,v)
+        c = 1/(r^2 + inner(v, v))
     in
-        tuple(r / denominator, -v '/.' denominator)
+        tuple(c * r, -c • v)
     end;
 
-
-
 # ----------------------------------------------------------------------------
+
 doc quaternion_conjugate
     "The conjugate of a quaternion. For some quaternion a + bi + cj + dk it is
     a - bi - cj - dk.";

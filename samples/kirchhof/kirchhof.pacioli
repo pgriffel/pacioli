@@ -79,17 +79,17 @@ define grounded_incidence =
 declare potential :: (volt*Edge!, ampere*Node!) -> volt*Node!;
 declare current :: (volt*Edge!, ampere*Node!) -> ampere*Edge!;
 
-define M1 = grounded_incidence^T '*' diagonal(conductance);
-define M2 = M1 '*' grounded_incidence;
+define M1 = grounded_incidence^T ⋅ diagonal(conductance);
+define M2 = M1 ⋅ grounded_incidence;
 
 define potential(battery, inflow) =
-    M2 '\' (M1 '*' battery - inflow);
+    M2 '\' (M1 ⋅ battery - inflow);
 
 define current(battery, inflow) = 
-    conductance * (battery - grounded_incidence '*' potential(battery, inflow));
+    conductance * (battery - grounded_incidence ⋅ potential(battery, inflow));
 
 define current2(battery, inflow, potential) = 
-    conductance * (battery - grounded_incidence '*' potential);
+    conductance * (battery - grounded_incidence ⋅ potential);
 
 define potential2(battery, inflow) =
     M2 '\' (M1*battery - inflow);
@@ -132,7 +132,7 @@ define solve_system(battery, inflow) =
      let
         potential = potential(battery, inflow)
     in
-        tuple(potential, conductance * (battery - grounded_incidence '*' potential))
+        tuple(potential, conductance * (battery - grounded_incidence ⋅ potential))
     end;
 
 solve_system(my_battery, my_inflow);
@@ -147,8 +147,8 @@ declare check_kirchhof ::
 define check_kirchhof(potential, current, battery, inflow) =
     let
         precision = 12*|decimals|,
-        potential_diff = grounded_incidence '*' potential,
-        net_current = grounded_incidence^T '*' current,
+        potential_diff = grounded_incidence ⋅ potential,
+        net_current = grounded_incidence^T ⋅ current,
         resistor_potential = current / conductance,
         effective_inflow = inflow - delta(ground) * inflow
     in

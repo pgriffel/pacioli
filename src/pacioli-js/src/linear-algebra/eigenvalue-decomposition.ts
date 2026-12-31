@@ -26,7 +26,7 @@ import { hypot, zeroArray, zeroMatrix } from "./util";
  * Check for symmetry, then construct the eigenvalue decomposition
  * Structure to access D and V.
  *
- * A = V '*' D '*' V^-1
+ * A = V ⋅ D ⋅ V^-1
  *
  * Ported from the NIST JAMA library.
  */

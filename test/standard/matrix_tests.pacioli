@@ -71,7 +71,7 @@ define is_zero_suite = test_suite("Function is_zero", [
     ),
 
     test("should be true for zero metre * Foo!unit vector", () ->
-        is_zero(0 '.*' foo)
+        is_zero(0 • foo)
     )
 ]);
 

@@ -179,7 +179,7 @@ defmatrix land_area_raw :: kilo:metre^2 * Continent! = {
     Oceania -> 8510926
 };
 
-define land_area = totalizer '*' land_area_raw;
+define land_area = totalizer ⋅ land_area_raw;
 
 defmatrix population_input :: people * Continent! = {
     Asia -> 4694576167,
@@ -191,7 +191,7 @@ defmatrix population_input :: people * Continent! = {
     Oceania -> 44491724
 };
 
-define population = totalizer '*' population_input;
+define population = totalizer ⋅ population_input;
 
 
 define get_population() = 
@@ -202,8 +202,8 @@ define get_population() =
 
 define test_columns() = 
     tuple(
-        tuple("Land area", c1 * c1 '.*' land_area, just(1)),
-        tuple("Population", c2 '.*' population, just(2)),
+        tuple("Land area", c1 * c1 • land_area, just(1)),
+        tuple("Population", c2 • population, just(2)),
         tuple("Density", population/land_area, 3, true, just(12 * |people/kilo:metre^2|)),
         tuple("Density", population/land_area, just(3), just(true), just(12 * |people/kilo:metre^2|)),
         with_column_total(just(12 * |people/kilo:metre^2|), default_column("Density", population/land_area)),
@@ -317,10 +317,10 @@ define dynamic_columns(c) =
         tuple("Sales", scaled_sales(c), nothing()));
 
 define scaled_amount(c) = 
-    c '.*' amount;
+    c • amount;
 
 define scaled_sales(c) = 
-    c '.*' sales;
+    c • sales;
 
 # ------------------------------------------------------------------------------
 # Cubes I - My nice scene!
@@ -368,8 +368,8 @@ define pathPoints = [
     vector3d( 1, 1, 1)
 ];
 
-define path1 = default_path([2.5 * |metre| '.*' x | x <- pathPoints]);
-define path2 = default_path([5 * |metre| '.*' x | x <- pathPoints]);
+define path1 = default_path([2.5 • x * |metre*Geom3!| | x <- pathPoints]);
+define path2 = default_path([5 • x * |metre*Geom3!| | x <- pathPoints]);
 
 # ------------------------------------------------------------------------------
 # Cubes III - Flying cubes
@@ -416,7 +416,7 @@ define scene1(n, k, f) =
                         tuple(
                             tuple(adj_limit, ang + 1*|radian|, amp),
                             with_scene_meshes(
-                                [ move_mesh(mesh, 2 * limit * amp '.*' vector3d(fsum(xfs, t), fsum(yfs, t), fsum(zfs, t))) |
+                                [ move_mesh(mesh, 2 * limit * amp • vector3d(fsum(xfs, t), fsum(yfs, t), fsum(zfs, t))) |
                                     (mesh, xfs, yfs, zfs) <- fss],
                                 scene))
                     end
@@ -432,7 +432,7 @@ declare make_center_spot_light ::
     for_unit a: (a*Geom3!, candela) -> SpotLight(a, Geom3!);
 
 define make_center_spot_light(position, intensity) =
-    make_spotlight(position, 0 '.*' position, make_color("white"), intensity);
+    make_spotlight(position, 0 • position, make_color("white"), intensity);
 
 define mesh1(name, color_gen) =
     with_mesh_material("Phong", named_cube_mesh(name, 1*|metre|, color_gen()));
@@ -477,7 +477,7 @@ define scene4(arrows, planes, faces, fill, gap, size) =
 define pacioli_plane_coordinates(size) = 
     let
         g = (sqrt(5) + 1) / 2,
-        vec(x, y, z) = size '.*' vector3d(x, y, z)
+        vec(x, y, z) = size • vector3d(x, y, z)
     in
         [ v | x <- [1, -1], y <- [g, -g], v <- [vec(x, y, 0), vec(y, 0, x), vec(0, x, y)] ]
     end;
@@ -541,14 +541,14 @@ define icosahedron_arrows(size) =
         with_arrow_label(format("p%s", i), origin_arrow(v))) | (i, v) <- zip(naturals(12), pacioli_plane_coordinates(size))];
 
 define make_triangle_lines(a, b, c, gap) =
-    let dir = gap '.*' (a + b + c) '/.' 3 in
+    let dir = gap * 1/3 • (a + b + c)  in
         make_path([a + dir, b + dir, c + dir, a + dir], make_color("steelblue"))
     end;
 
 define make_triangle_mesh(a, b, c, gap) =
     let
         color = make_color("blue"),
-        dir = gap '.*' (a + b + c) '/.' 3,
+        dir = gap * 1/3 • (a + b + c),
         v0 = vertex(a + dir, color),
         v1 = vertex(b + dir, color),
         v2 = vertex(c + dir, color)
@@ -580,8 +580,8 @@ define weird_arrows(n, k) =
         ith_vec(i) = vector3d(expt(-0.5, i) * i, expt(0.5, i) * i^2, expt(0.5, i) * i^3)
     in
         [ arrow | i <- naturals(n),
-                  src := c '.*' ith_vec(i),
-                  dst := c '.*' ith_vec(i+1) - src,
+                  src := c • ith_vec(i),
+                  dst := c • ith_vec(i+1) - src,
                   color := let m = mod(i, 3*k) in
                                 if m < k then 
                                     make_color("red")

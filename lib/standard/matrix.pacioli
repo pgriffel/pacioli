@@ -96,7 +96,7 @@ define precision() =
 # ------------------------------------------------------------------------------
 
 doc inner
-    "The inner product between two vectors. The usual product `x^T '*' y`
+    "The inner product between two vectors. The usual product `xᵀ⋅y`
     between two vectors.";
 
 declare inner ::
@@ -107,7 +107,7 @@ define inner(x,y) = get(xᵀ⋅y, _, _);
 # ------------------------------------------------------------------------------
 
 doc outer
-    "The outer product between two vectors. The usual product `x '*' y^T`
+    "The outer product between two vectors. The usual product `x⋅yᵀ`
     between a column and row vector.";
 
 declare outer ::
@@ -120,13 +120,13 @@ define outer(x,y) = x⋅yᵀ;
 declare neg :: 
     for_index D, E: for_unit a, D!b, E!c: (a * D!b per E!c) -> a * D!b per E!c;
 
-define neg(x) = -1 '.*' x;  # duplicate of negative. Which of the two names do we want?
+define neg(x) = -1 • x;  # duplicate of negative. Which of the two names do we want?
 
 # ------------------------------------------------------------------------------
 
 doc norm
     "The norm of a vector. The square root of the inner product
-     `sqrt(x^T '*' x)`
+     `sqrt(inner(x, x))`
      
     The vector must be dimensionally uniform.";
 
@@ -142,7 +142,7 @@ doc normalized
 
 declare normalized :: for_index P: for_unit a: (a*P!) -> a*P!;
 
-define normalized(x) = x '/.' magnitude(norm(x));
+define normalized(x) = x •/ magnitude(norm(x));
 
 # ------------------------------------------------------------------------------
 # Matrix Shape
@@ -175,7 +175,7 @@ doc unit
     
     Is defined as:
 
-        unit(A) = scalar_unit(A) '.*' row_unit(A) per column_unit(A)
+        unit(A) = scalar_unit(A) • row_unit(A) per column_unit(A)
 
     Any matrix A is the product of a magnitude and a unit:
 
@@ -185,7 +185,7 @@ declare unit ::
   for_index P,Q: for_unit a,P!u,Q!v: (a*P!u per Q!v) -> a*P!u per Q!v;
 
 define unit(A) =
-  scalar_unit(A) '.*' row_unit(A) per column_unit(A);
+  scalar_unit(A) • row_unit(A) per column_unit(A);
 
 # ------------------------------------------------------------------------------
 
@@ -313,7 +313,7 @@ declare diagonal3 :: for_index P: for_unit a,P!u: (a*P!u) -> P! per P!;
 
 
 define diagonal(x) =
-  let u = row_unit(x), units = scalar_unit(x) '.*' u per u in
+  let u = row_unit(x), units = scalar_unit(x) • u per u in
     make_matrix([tuple(i,i,get_num(x,i,_)) | i <- row_domain(x)]) * units
   end;
 
@@ -338,7 +338,7 @@ doc right_inverse
     
     In code:
 
-        A '*' right_inverse(A) = left_identity(A)";
+        A ⋅ right_inverse(A) = left_identity(A)";
 
 declare right_inverse ::
   for_index P,Q: for_unit a,P!u,Q!v: (a*P!u per Q!v) -> Q!v per a*P!u;
@@ -352,7 +352,7 @@ doc left_inverse
     
     In code:
 
-        left_inverse(A) '*' A = right_identity(A)";
+        left_inverse(A) ⋅ A = right_identity(A)";
 
 declare left_inverse ::
   for_index P,Q: for_unit a,P!u,Q!v: (a*P!u per Q!v) -> Q!v per a*P!u;
@@ -407,12 +407,12 @@ doc left_division
 
     Defined as:
     
-        left_division(x,y) = inverse(x) '*' y";
+        left_division(x,y) = inverse(x) ⋅ y";
 
 declare left_division :: for_index P,Q,R: for_unit a,b,P!u,Q!v,R!w:
     (a*P!u per Q!v, b*P!u per R!w) -> b*Q!v per a*R!w;
 
-define left_division(x,y) = inverse(x) '*' y;
+define left_division(x,y) = inverse(x) ⋅ y;
 
 # ------------------------------------------------------------------------------
 
@@ -424,12 +424,12 @@ doc right_division
 
     Defined as:
     
-        right_division(x,y) = x '*' inverse(y)";
+        right_division(x,y) = x ⋅ inverse(y)";
 
 declare right_division :: for_index P,Q,R: for_unit a,b,P!u,Q!v,R!w:
     (a*P!u per Q!v, b*R!w per Q!v) -> a*P!u per b*R!w;
 
-define right_division(x,y) = x '*' inverse(y);
+define right_division(x,y) = x ⋅ inverse(y);
 
 # ------------------------------------------------------------------------------
 # Radian functons
@@ -451,7 +451,7 @@ doc acos
 declare acos :: (1) -> radian;
 
 define acos(x) =
-    |radian| '.*' _acos(x);
+     _acos(x) * |radian|;
 
 # ------------------------------------------------------------------------------
 
@@ -461,7 +461,7 @@ doc atan
 declare atan :: (1) -> radian;
 
 define atan(x) =
-    |radian| '.*' _atan(x);
+    _atan(x) * |radian|;
 
 # ------------------------------------------------------------------------------
 
@@ -471,7 +471,7 @@ doc atan2
 declare atan2 :: for_unit a: (a, a) -> radian;
 
 define atan2(x, y) =
-    |radian| '.*' _atan2(x, y);
+    _atan2(x, y) * |radian|;
 
 # ------------------------------------------------------------------------------
 # Compare
@@ -578,7 +578,7 @@ define mapnz(fun, A) =
     u = scalar_unit(A),
     o = scalar_unit(fun(u))
   in
-    o '.*' _mapnz((x) -> fun(x*u)/o, A '/.' u)
+    o • _mapnz((x) -> fun(x*u)/o, 1/u • A)
   end;
 
 

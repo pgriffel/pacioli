@@ -61,7 +61,7 @@ declare make_zero_net ::
     for_index P, T: for_unit a, P!u: (a*P!u per T!, a*P!u per T!) -> PetriNet(a, P!u, T!);
 
 define make_zero_net(pre, post) =
-    make_petri_net(pre, post, 0 * scalar_unit(pre) '.*' row_unit(pre));
+    make_petri_net(pre, post, 0 * scalar_unit(pre) • row_unit(pre));
 
 # ------------------------------------------------------------------------------
 
@@ -104,7 +104,7 @@ declare place_unit ::
 
 define place_unit(net) =
     let pre = petri_net_pre(net) in
-        scalar_unit(pre) '.*' row_unit(pre)
+        scalar_unit(pre) • row_unit(pre)
     end;
 
 # ------------------------------------------------------------------------------
@@ -166,7 +166,7 @@ define fire_petri_net(net, amount) =
     make_petri_net(
         petri_net_pre(net),
         petri_net_post(net),
-            petri_net_marking(net) + petri_net_flow(net) '*' amount);
+            petri_net_marking(net) + petri_net_flow(net) ⋅ amount);
 
 # ------------------------------------------------------------------------------
 
@@ -179,7 +179,7 @@ declare petri_net_enabled ::
       (PetriNet(a, P!u, T!), T!) -> Boole();
 
 define petri_net_enabled(net, amount) =
-  petri_net_pre(net) '*' amount <= petri_net_marking(net);
+  petri_net_pre(net) ⋅ amount <= petri_net_marking(net);
 
 # ------------------------------------------------------------------------------
 # Subnet

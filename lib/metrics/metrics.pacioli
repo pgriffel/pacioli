@@ -35,7 +35,7 @@ export
 # (2) f(u,av+bw) = af(u,v) + bf(u,w)
 #
 # A bilinear form can be represented by a matrix, say M: 
-#     f(v,w) = v^T '*' M '*' w.
+#     f(v,w) = v^T ⋅ M ⋅ w.
 #
 # The derived type of bilinear_form(M) below is:
 #
@@ -66,7 +66,7 @@ doc bilinear_form
     
     The bilinear form functions is defined as   
     
-    `f(v,w) = v^T '*' M '*' w`
+    `f(v,w) = vᵀ ⋅ M ⋅ w`
     ";
 
 declare bilinear_form :: 
@@ -74,7 +74,7 @@ declare bilinear_form ::
         (a/P!u per Q!v) -> (b*P!u, c*Q!v) -> a*b*c;
 
 define bilinear_form(M) =
-    (v, w) -> v^T '*' M '*' w;
+    (v, w) -> vᵀ ⋅ M ⋅ w;
 
 # ------------------------------------------------------------------------------
 # Metric norm
@@ -153,12 +153,12 @@ declare gsvd :: for_index P, Q: for_unit r, c, a, P!u, Q!v:
 
 define gsvd(row_metric, column_metric) =
     let
-        # We need the dual of cholesky: R^T '*' R = row_metric and C^T '*' C = column_metric
+        # We need the dual of cholesky: R^T ⋅ R = row_metric and C^T ⋅ C = column_metric
         R = cholesky_decomposition(row_metric^T)^T,
         C_tr = cholesky_decomposition(column_metric^T),
         C = C_tr^T,
         R_inv = inverse(R),
         C_inv = inverse(C)
     in
-        (A) -> [tuple(s, R_inv '*' v, C_tr '*' w) | (s, v, w) <- singular_value_list(R '*' A '*' C_inv)]
+        (A) -> [tuple(s, R_inv ⋅ v, C_tr ⋅ w) | (s, v, w) <- singular_value_list(R ⋅ A ⋅ C_inv)]
     end;

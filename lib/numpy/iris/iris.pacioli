@@ -1011,10 +1011,10 @@ defmatrix iris_target :: Sample! % Target! = {
 # ------------------------------------------------------------------------------
 
 define iris_entry(a, b, c, d, e) =
-  tuple((a '.*' delta(Feature@"Sepal length") +
-         b '.*' delta(Feature@"Sepal width") +
-         c '.*' delta(Feature@"Petal length") +
-         d '.*' delta(Feature@"Petal width")) * |Feature!unit|,
+  tuple((a • delta(Feature@"Sepal length") +
+         b • delta(Feature@"Sepal width") +
+         c • delta(Feature@"Petal length") +
+         d • delta(Feature@"Petal width")) * |Feature!unit|,
          if e = 0 then
              Target@"Setosa"
          else if e = 1 then

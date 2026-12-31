@@ -107,9 +107,9 @@ declare random_4_by_4_matrix :: () -> Four! per Four!;
 define random_4_by_4_matrix() =
     let n = random_nat(10) in
         if n = 0 then
-            0 '.*' |Four! per Four!|
+            0 • |Four! per Four!|
         else
-            sum[random_four_vector() '*' random_four_vector()^T | _ <- naturals(n)]
+            sum[random_four_vector() ⋅ random_four_vector()^T | _ <- naturals(n)]
         end
     end;
 
@@ -117,9 +117,9 @@ declare random_4_by_3_matrix :: () -> Four! per Three!;
 define random_4_by_3_matrix() =
     let n = random_nat(10) in
         if n = 0 then
-            0 '.*' |Four! per Three!|
+            0 • |Four! per Three!|
         else
-            sum[random_four_vector() '*' random_three_vector()^T | _ <- naturals(n)]
+            sum[random_four_vector() ⋅ random_three_vector()^T | _ <- naturals(n)]
         end
     end;
 
@@ -152,13 +152,14 @@ defunit Bar!unit = {
 };
 
 declare test_vec :: for_unit a: (a, a, a, a, a, a) -> a*Bar!;
+
 define test_vec(v0, v1, v2, v3, v4, v5) =
-    v0 '.*' delta(Bar@v0) +
-    v1 '.*' delta(Bar@v1) +
-    v2 '.*' delta(Bar@v2) +
-    v3 '.*' delta(Bar@v3) +
-    v4 '.*' delta(Bar@v4) +
-    v5 '.*' delta(Bar@v5);
+    v0 • delta(Bar@v0) +
+    v1 • delta(Bar@v1) +
+    v2 • delta(Bar@v2) +
+    v3 • delta(Bar@v3) +
+    v4 • delta(Bar@v4) +
+    v5 • delta(Bar@v5);
 
 defindex Baz = {v0, v1};
 
@@ -170,8 +171,8 @@ defunit Baz!unit = {
 declare test_vec2 :: for_unit a: (a, a) -> a*Baz!;
 
 define test_vec2(v0, v1) =
-    v0 '.*' delta(Baz@v0) +
-    v1 '.*' delta(Baz@v1);
+    v0 • delta(Baz@v0) +
+    v1 • delta(Baz@v1);
 
 
 ########################################

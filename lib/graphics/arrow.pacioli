@@ -84,7 +84,7 @@ declare origin_arrow ::
     for_unit a, Geom3!u: (a*Geom3!u) -> Arrow(a, Geom3!u);
 
 define origin_arrow(vector) =
-    default_arrow(0 '.*' vector, vector);
+    default_arrow(0 • vector, vector);
 
 # ------------------------------------------------------------------------------
 

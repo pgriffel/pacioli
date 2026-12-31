@@ -391,7 +391,7 @@ doc perpendicular
 
     Defined as
     
-        cross(v,w) '/.' sqrt(norm(v) * norm(w))
+        1/sqrt(‖v‖ * ‖w‖) • cross(v, w)
 
     ### Some properties
 
@@ -419,7 +419,7 @@ declare perpendicular ::
     for_unit a: (a*Geom3!, a*Geom3!) -> a*Geom3!;
 
 define perpendicular(v,w) =
-    cross(v,w) '/.' sqrt(norm(v) * norm(w));
+    1/sqrt(‖v‖ * ‖w‖) • cross(v, w);
 
 # ----------------------------------------------------------------------------
 # Volumes and Areas
@@ -498,7 +498,7 @@ doc euler_rotation
     "Creates a rotation matrix from angles in the x, y and z direction.";
 
 define euler_rotation(x_angle, y_angle, z_angle) =
-  z_rotation(z_angle) '*' y_rotation(y_angle) '*' x_rotation(x_angle);
+  z_rotation(z_angle) ⋅ y_rotation(y_angle) ⋅ x_rotation(x_angle);
 
 doc rotation
     "Deprecated. Use euler_rotation instead.";

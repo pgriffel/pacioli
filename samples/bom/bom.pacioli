@@ -107,22 +107,22 @@ declare trade_BoM ::
     Product!trade_unit per Product!trade_unit;
 
 define trade_BoM =
-    conv^D '*' BoM '*' conv;
+    conv^D ⋅ BoM ⋅ conv;
 
 declare product_cost ::
     dollar/Product!trade_unit;
 
 define product_cost =
-    closure(trade_BoM)^T '*' price;
+    closure(trade_BoM)^T ⋅ price;
 
 define ingredient_breakdown =
-    closure(trade_BoM) '*' (delta(Product@PieceOfPie) * |Product!trade_unit|);
+    closure(trade_BoM) ⋅ (delta(Product@PieceOfPie) * |Product!trade_unit|);
 
 define cost_breakdown = 
     ingredient_breakdown * price;
 
 define cost_breakdown_in_percentages = 
-    to_percentage(cost_breakdown '/.' total(cost_breakdown));
+    to_percentage(1/total(cost_breakdown) • cost_breakdown);
 
 # ----------------------------------------------------------------------------
 

@@ -108,8 +108,8 @@ define multiply_matrix_complex(A, B) =
     let
         (re_a, im_a) = A,
         (re_b, im_b) = B,
-        real_part = re_a '*' re_b - im_a '*' im_b,
-        imag_part = re_a '*' im_b + im_a '*' re_b
+        real_part = re_a ⋅ re_b - im_a ⋅ im_b,
+        imag_part = re_a ⋅ im_b + im_a ⋅ re_b
     in
         tuple(real_part, imag_part)
     end;
@@ -226,7 +226,7 @@ define complex_to_real(x) =
     end;
 
 define real_to_complex(x) =
-    tuple(x, 0 '.*' x);
+    tuple(x, 0 • x);
 
 #
 # Complex_sqrt is defined for a quadratic complex scalar, which is a complex scalar whose value is a real scalar.
@@ -398,7 +398,7 @@ define complex_inverse_matrix(c) =
         (re, im) = c
     in
         if parts = [] then 
-            make_matrix_complex(0 '.*' re^D, 0 '.*' im^D)
+            make_matrix_complex(0 • re^D, 0 • im^D)
         else
             list_sum_complex(parts)
         end
@@ -419,9 +419,9 @@ define complex_inverse_matrix_frobenius(c) =
     let
         (r, i) = c,
         inv_r = inverse(r),
-        x = inverse(r + i '*' inv_r '*' i)
+        x = inverse(r + i ⋅ inv_r ⋅ i)
     in
-        tuple(x, -inv_r '*' i '*' x)
+        tuple(x, -inv_r ⋅ i ⋅ x)
     end;
 
 doc complex2str

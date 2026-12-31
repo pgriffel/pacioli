@@ -226,12 +226,12 @@ define expt_suite = test_suite("Function expt", [
         -2 ^ -1 = -1/2),         
 
     test("should be correct matrices without units", () ->
-        let mat = test_vec(1,2,3,4,5,6) '*' test_vec(1,2,3,4,5,6)^T in
+        let mat = test_vec(1,2,3,4,5,6) ⋅ test_vec(1,2,3,4,5,6)^T in
             mat^3 = mat * mat * mat
         end),
 
     test("should be correct for negative powers", () ->
-        let mat = test_vec(1,2,3,4,5,6) '*' test_vec(1,2,3,4,5,6)^T in
+        let mat = test_vec(1,2,3,4,5,6) ⋅ test_vec(1,2,3,4,5,6)^T in
             approximates(mat^-3 * mat^3,  mat^0, 15*|decimals|)
         end),
 
@@ -258,26 +258,26 @@ define mexpt_suite = test_suite("Function mexpt", [
         -2 ^^ -1 = -1/2),    
 
    test("should be correct matrices without units", () ->
-        let mat = test_vec(1,2,3,4,5,6) '*' test_vec(1,2,3,4,5,6)^T in
+        let mat = test_vec(1,2,3,4,5,6) ⋅ test_vec(1,2,3,4,5,6)^T in
             mat^^(1+1+1) = mat ⋅ mat ⋅ mat
         end),
 
     test("should be correct matrices without units", () ->
-        let mat = test_vec(1,2,3,4,5,6) '*' test_vec(1,2,3,4,5,6)^T in
+        let mat = test_vec(1,2,3,4,5,6) ⋅ test_vec(1,2,3,4,5,6)^T in
             mat^^(1-1) =  left_identity(mat)
         end),
  
    test("should be correct for negative powers", () ->
-        let invertible_matrix = test_vec2(1,1) '*' test_vec2(2,1)^T + test_vec2(1,3) '*' test_vec2(5,2)^T in
-            approximates(invertible_matrix^^-3 '*' invertible_matrix^^3, invertible_matrix^^0, 9*|decimals|)
+        let invertible_matrix = test_vec2(1,1) ⋅ test_vec2(2,1)^T + test_vec2(1,3) ⋅ test_vec2(5,2)^T in
+            approximates(invertible_matrix^^-3 ⋅ invertible_matrix^^3, invertible_matrix^^0, 9*|decimals|)
         end),
 
     test("should be correct for matrices with units", () ->
         let
             vec = test_vec(1,2,3,4,5,6) * |Bar!unit|,
-            mat = vec '*' vec^D
+            mat = vec ⋅ vec^D
         in
-            approximates(mat^^3, mat '*' mat '*' mat, 14*|decimals|)
+            approximates(mat^^3, mat ⋅ mat ⋅ mat, 14*|decimals|)
         end)       
 ]);
 
@@ -307,7 +307,7 @@ define plu_suite = test_suite("Function plu", [
             map_maybe(
                 (plu) ->
                     let (P, L, U) = plu in
-                        approximates(P '*' A, L '*' U, precision)
+                        approximates(P ⋅ A, L ⋅ U, precision)
                     end,
                 non_singular_plu(A))
         end),
@@ -335,7 +335,7 @@ define plu_suite = test_suite("Function plu", [
             map_maybe(
                 (plu) ->
                     let (P, _, _) = plu in
-                        P '*' P^T = left_identity(A)
+                        P ⋅ P^T = left_identity(A)
                     end,
                 non_singular_plu(A))
         end)
@@ -371,7 +371,7 @@ define eigenvalue_decomposition_suite = test_suite("Function eigenvalue_decompos
             A = random_4_by_4_matrix()
         in
             let (D, V) = eigenvalue_decomposition(A) in
-                just(approximates(A '*' V, V '*' D, precision))
+                just(approximates(A ⋅ V, V ⋅ D, precision))
             end
         end)
 ]);
@@ -398,7 +398,7 @@ define eigenvalue_list_suite = test_suite("Function eigenvalue_list", [
             let 
                 ts = eigenvalue_list(A)
             in
-                just(all[ approximates(A '*' v, r '.*' v, precision) | (r, _, v) <- eigenvalue_list(A)])
+                just(all[ approximates(A ⋅ v, r • v, precision) | (r, _, v) <- eigenvalue_list(A)])
             end
         end)
 ]);
@@ -431,7 +431,7 @@ define qr_suite = test_suite("Function qr", [
             A = random_4_by_4_matrix(),
             (Q, R) = qr_decomposition(A)
         in
-            just(approximates(A, Q '*' R, precision))
+            just(approximates(A, Q ⋅ R, precision))
         end),
 
     random_test("should give an upper triangular R", () ->
@@ -447,7 +447,7 @@ define qr_suite = test_suite("Function qr", [
             I = left_identity(A),
             (Q, _) = qr_decomposition(A)
         in
-            just(Q '*' Q^T ~= I and Q^T '*' Q ~= I)
+            just(Q ⋅ Q^T ~= I and Q^T ⋅ Q ~= I)
         end)
 ]);
 
@@ -465,36 +465,36 @@ define matrix_inverse_suite =
 
 define inverse_suite(description, matrix_generator, precision) = test_suite(description, [
 
-    random_test("should satisfy A = A '*' inverse(A) '*' A", () ->
+    random_test("should satisfy A = A ⋅ inverse(A) ⋅ A", () ->
         let
             A = matrix_generator(),
             A_inv = inverse(A)
         in
-            just(approximates(A, A '*' A_inv '*' A, precision))
+            just(approximates(A, A ⋅ A_inv ⋅ A, precision))
         end),
     
-    random_test("should satisfy inverse(A) = inverse(A) '*' A '*' inverse(A)", () ->
+    random_test("should satisfy inverse(A) = inverse(A) ⋅ A ⋅ inverse(A)", () ->
         let
             A = matrix_generator(),
             A_inv = inverse(A)
         in
-            just(approximates(A_inv, A_inv '*' A '*' A_inv, precision))
+            just(approximates(A_inv, A_inv ⋅ A ⋅ A_inv, precision))
         end),
     
-    random_test("should satisfy (inverse(A) '*' A)^T = inverse(A) '*' A", () ->
+    random_test("should satisfy (inverse(A) ⋅ A)^T = inverse(A) ⋅ A", () ->
         let
             A = matrix_generator(),
             A_inv = inverse(A)
         in
-            just(is_symmetric(A_inv '*' A, precision))
+            just(is_symmetric(A_inv ⋅ A, precision))
         end),
     
-    random_test("should satisfy (A '*' inverse(A))^T = A '*' inverse(A)", () ->
+    random_test("should satisfy (A ⋅ inverse(A))^T = A ⋅ inverse(A)", () ->
         let
             A = matrix_generator(),
             A_inv = inverse(A)
         in
-            just(is_symmetric(A '*' A_inv, precision))
+            just(is_symmetric(A ⋅ A_inv, precision))
         end)
 ]);
 
@@ -556,7 +556,7 @@ define print_svd(A) =
 
                 condition_number := max_s / min_s;
 
-                result := approximates(A, sum[a '.*' v '*' w^T | (a,v,w) <- triples], precision);
+                result := approximates(A, sum[a • v ⋅ w^T | (a,v,w) <- triples], precision);
 
                 printf("%nCondition number: %.5f, svd correct=%s, precision=%d", condition_number, result, precision);
                 
@@ -564,10 +564,10 @@ define print_svd(A) =
                     printf("%nSingular value: %.30f", s);
                     printf("Left singular vector: %n%.30f", v);
                     printf("Right singular vector: %n%.30f", w);
-                    printf("Diff: %n%.30f", A - sum[a '.*' v '*' w^T | (a,v,w) <- triples]);
+                    printf("Diff: %n%.30f", A - sum[a • v ⋅ w^T | (a,v,w) <- triples]);
                 end
-                printf("Sum %n%.30f", sum[a '.*' v '*' w^T | (a,v,w) <- triples]);
-                printf("Diff: %n%.30f", A - sum[a '.*' v '*' w^T | (a,v,w) <- triples]);
+                printf("Sum %n%.30f", sum[a • v ⋅ w^T | (a,v,w) <- triples]);
+                printf("Diff: %n%.30f", A - sum[a • v ⋅ w^T | (a,v,w) <- triples]);
                 
             end            
         end
@@ -579,7 +579,7 @@ define svd_suite(description, matrix_generator, precision) = test_suite(descript
 
     random_test("should be a proper factorization the matrix", () ->
         let A = matrix_generator() in
-            just(approximates(A, sum[a '.*' v '*' w^T | (a,v,w) <- singular_value_list(A)], precision))
+            just(approximates(A, sum[a • v ⋅ w^T | (a,v,w) <- singular_value_list(A)], precision))
         end),
 
     random_test("should give non-negative singular values", () ->
@@ -624,9 +624,9 @@ defmatrix cholesky_input :: metre^2 * Four!unit per 1/Four!unit = {
 
 define cholesky_suite = test_suite("Cholesky decomposition tests", [
 
-    test("L '*' L^T should approximate A", () ->
+    test("L ⋅ L^T should approximate A", () ->
         let L = cholesky_decomposition(cholesky_input) in
-            L '*' L^T ~= cholesky_input
+            L ⋅ L^T ~= cholesky_input
         end)
 ]);
 
@@ -645,7 +645,7 @@ define solve_suite = test_suite("Function solve", [
                 b = random(),
                 x = solve(a, b)
             in
-                just(approximates( a '*' x, b, precision))
+                just(approximates( a ⋅ x, b, precision))
             end),
    
     random_test("should solve AX=B for square matrices", () ->
@@ -659,12 +659,12 @@ define solve_suite = test_suite("Function solve", [
                 X = solve(A, B)
             in
                 begin
-                    if not(approximates(A^T '*' A '*' X, A^T '*' B, precision)) then
+                    if not(approximates(A^T ⋅ A ⋅ X, A^T ⋅ B, precision)) then
                         printf("A=%30.f", A);
                         printf("svd=%s", singular_value_list(A));
-                        printf("diff=%30.f", A^T '*' A '*' X - A^T '*' B);
+                        printf("diff=%30.f", A^T ⋅ A ⋅ X - A^T ⋅ B);
                     end
-                    return just(approximates(A^T '*' A '*' X, A^T '*' B, precision));
+                    return just(approximates(A^T ⋅ A ⋅ X, A^T ⋅ B, precision));
                 end
             end),
     
@@ -677,7 +677,7 @@ define solve_suite = test_suite("Function solve", [
                 B = random_4_by_3_matrix(),
                 X = solve(A, B)
             in
-                just(approximates(A^T '*' A '*' X, A^T '*' B, precision))
+                just(approximates(A^T ⋅ A ⋅ X, A^T ⋅ B, precision))
             end),
       
     random_test("should solve AX=B when nr column > nr rows", () ->
@@ -689,6 +689,6 @@ define solve_suite = test_suite("Function solve", [
                 B = random_4_by_3_matrix()^T,
                 X = solve(A, B)
             in
-                just(approximates(A^T '*' A '*' X, A^T '*' B, precision))
+                just(approximates(A^T ⋅ A ⋅ X, A^T ⋅ B, precision))
             end)
 ]);

@@ -35,7 +35,7 @@ define shells_suites = [
 ];
 
 define shell_vec(x, y, z) =
-    |milli:metre| '.*' vector3d(x, y, z);
+    vector3d(x, y, z) * |milli:metre*Geom3!|;
 
 define expected_body = [
     [

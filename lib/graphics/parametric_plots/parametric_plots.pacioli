@@ -340,17 +340,17 @@ define plot_delta_arrows(deltas, options, scene) =
 define total_arrows(deltas, color, d) =
     [ with_arrow_color(color, arrow) |
         (pos, du, dv) <- deltas,
-        arrow := default_arrow(pos, d '.*' (du + dv))];
+        arrow := default_arrow(pos, d • (du + dv))];
 
 define partial_arrows(deltas, color, d) =
     [ with_arrow_color(color, arrow) |
         (pos, du, dv) <- deltas,
-        arrow <- [default_arrow(pos, d '.*' du), default_arrow(pos, d '.*' dv)]];
+        arrow <- [default_arrow(pos, d • du), default_arrow(pos, d • dv)]];
 
 define normal_arrows(deltas, color, d) =
     [ with_arrow_color(color, arrow) |
         (pos, du, dv) <- deltas,
-        arrow := default_arrow(pos, d '.*' perpendicular(du, dv))];
+        arrow := default_arrow(pos, d • perpendicular(du, dv))];
 
 # ------------------------------------------------------------------------------
 # Ranges

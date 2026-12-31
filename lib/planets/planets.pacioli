@@ -115,7 +115,7 @@ doc planetary_earthmass
 declare planetary_earthmass :: earthmass*Planet!;
 
 define planetary_earthmass =
-    earthmass_per_yottagram '.*' planetary_mass;
+    earthmass_per_yottagram • planetary_mass;
 
 # ------------------------------------------------------------------------------
 
@@ -148,4 +148,4 @@ declare sidereal_day_length ::
     hour/sidereal_day*Planet!;
 
 define sidereal_day_length =
-    day_length '/.' sidereal_day_per_day;
+    1/sidereal_day_per_day • day_length ;

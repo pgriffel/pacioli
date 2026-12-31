@@ -928,7 +928,7 @@ export function _base_matrix_plu_decomposition(x: RawMatrix): RawTuple {
 /**
  * The eigen value decomposition.
  *
- * A = V '*' D '*' V^-1
+ * A = V ⋅ D ⋅ V^-1
  *
  * All matrices are n x n
  *
@@ -959,7 +959,7 @@ export function _base_matrix_eigenvalue_decomposition(A: RawMatrix): RawTuple {
 /**
  * The eigen value decomposition.
  *
- * A = V '*' D '*' V^-1
+ * A = V ⋅ D ⋅ V^-1
  *
  * All matrices are n x n
  *

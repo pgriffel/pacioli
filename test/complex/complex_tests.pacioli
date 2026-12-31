@@ -139,7 +139,7 @@ define random_complex_4_by_4_matrix() = make_matrix_complex(random_4_by_4_matrix
 # Function complex_inverse
 define inverse_suite(description, matrix_generator, precision) = test_suite(description, [
 
-    random_test("should satisfy A = A '*' inverse(A) '*' A", () ->
+    random_test("should satisfy A = A ⋅ inverse(A) ⋅ A", () ->
         let
             A = matrix_generator(),
             A_inv = complex_inverse_matrix(A)
@@ -147,7 +147,7 @@ define inverse_suite(description, matrix_generator, precision) = test_suite(desc
             just(complex_approximates(A, multiply_matrix_complex(multiply_matrix_complex(A, A_inv), A), precision))
         end),
     
-    random_test("should satisfy inverse(A) = inverse(A) '*' A '*' inverse(A)", () ->
+    random_test("should satisfy inverse(A) = inverse(A) ⋅ A ⋅ inverse(A)", () ->
         let
             A = matrix_generator(),
             A_inv = complex_inverse_matrix(A)

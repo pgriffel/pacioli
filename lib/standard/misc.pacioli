@@ -109,8 +109,8 @@ defconv percent_conv :: percent;
 declare to_percentage :: for_index D,E: (D! per E!) -> percent*D! per E!;
 declare from_percentage :: for_index D,E: (percent*D! per E!) -> D! per E!;
 
-define to_percentage(x) = percent_conv '.*' x;
-define from_percentage(x) = x '/.' percent_conv;
+define to_percentage(x) = percent_conv • x;
+define from_percentage(x) = x •/ percent_conv;
 
 define fraction(x, y) = to_percentage(x / y);
 
@@ -127,13 +127,13 @@ declare approximates_to :: for_index I, J: for_unit a, I!u, J!v:
 
 define approximates(x, y, decs) =
     let diff = abs(x - y) in
-        magnitude(diff) <= support(diff) '/.' expt(10, magnitude(decs))
+        magnitude(diff) <= support(diff) •/ expt(10, magnitude(decs))
     end;
 
 define approximates_to(decs) =
     (x, y) ->
         let diff = abs(x - y) in
-            magnitude(diff) <= support(diff) '/.' expt(10, magnitude(decs))
+            magnitude(diff) <= support(diff) •/ expt(10, magnitude(decs))
         end;
 
 doc approx_equal

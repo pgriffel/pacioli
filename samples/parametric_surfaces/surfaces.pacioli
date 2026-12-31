@@ -342,4 +342,4 @@ declare make_center_spot_light ::
     for_unit a, Geom3!u: (a*Geom3!u, candela) -> SpotLight(a, Geom3!u);
 
 define make_center_spot_light(position, intensity) =
-    make_spotlight(position, 0 '.*' position, make_color("white"), intensity);
+    make_spotlight(position, 0 • position, make_color("white"), intensity);
