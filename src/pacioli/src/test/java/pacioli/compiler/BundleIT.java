@@ -103,7 +103,7 @@ class BundleIT {
                 .collect(Collectors.joining(","));
 
         assertEquals(
-                "bom.pacioli:l84c10-l84c13,bom.pacioli:l103c12-l103c15,bom.pacioli:l109c15-l109c18,bom.pacioli:l132c56-l132c59",
+                "bom.pacioli:l84c10-l84c13,bom.pacioli:l103c12-l103c15,bom.pacioli:l109c13-l109c16,bom.pacioli:l132c56-l132c59",
                 usedNames);
     }
 
@@ -133,7 +133,7 @@ class BundleIT {
                 .collect(Collectors.joining(","));
 
         assertEquals(
-                "bom.pacioli:l37c9-l37c16,bom.pacioli:l48c8-l48c15,bom.pacioli:l59c8-l59c15,bom.pacioli:l71c4-l71c11,bom.pacioli:l71c21-l71c28,bom.pacioli:l77c26-l77c33,bom.pacioli:l84c17-l84c24,bom.pacioli:l84c34-l84c41,bom.pacioli:l100c4-l100c11,bom.pacioli:l100c21-l100c28,bom.pacioli:l106c4-l106c11,bom.pacioli:l106c27-l106c34,bom.pacioli:l112c11-l112c18,bom.pacioli:l118c34-l118c52,bom.pacioli:l118c57-l118c64",
+                "bom.pacioli:l37c9-l37c16,bom.pacioli:l48c8-l48c15,bom.pacioli:l59c8-l59c15,bom.pacioli:l71c4-l71c11,bom.pacioli:l71c21-l71c28,bom.pacioli:l77c26-l77c33,bom.pacioli:l84c17-l84c24,bom.pacioli:l84c34-l84c41,bom.pacioli:l100c4-l100c11,bom.pacioli:l100c21-l100c28,bom.pacioli:l106c4-l106c11,bom.pacioli:l106c27-l106c34,bom.pacioli:l112c11-l112c18,bom.pacioli:l118c32-l118c50,bom.pacioli:l118c55-l118c62",
                 usedNames);
 
     }
