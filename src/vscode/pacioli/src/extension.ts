@@ -26,8 +26,13 @@
 import { ChildProcess, spawn } from "child_process";
 import {
   commands,
+  CompletionItem,
+  CompletionItemKind,
   ExtensionContext,
   languages,
+  Range,
+  Selection,
+  SnippetString,
   tasks,
   Uri,
   window,
@@ -40,6 +45,11 @@ import {
   PacioliTaskProvider,
 } from "./task-provider";
 import { PacioliOutputPanel } from "./output-panel";
+import {
+  findUnicodeInput,
+  findUnicodeInputPrefix,
+  UNICODE_INPUTS,
+} from "./unicode-input";
 
 type CompileTarget = "mvm" | "javascript" | "lean" | "leaner" | "leanest";
 
@@ -104,6 +114,110 @@ export function activate(context: ExtensionContext) {
     return sent;
   }
   context.subscriptions.push(outputPanel);
+
+  context.subscriptions.push(
+    languages.registerCompletionItemProvider(
+      { language: "pacioli" },
+      {
+        provideCompletionItems(document, position) {
+          const offset = document.offsetAt(position);
+          const inputPrefix = findUnicodeInputPrefix(
+            document.getText(),
+            offset,
+          );
+          if (!inputPrefix) {
+            return [];
+          }
+
+          const range = new Range(
+            document.positionAt(inputPrefix.start),
+            position,
+          );
+          return Object.entries(UNICODE_INPUTS)
+            .filter(([shorthand]) =>
+              shorthand.startsWith(inputPrefix.prefix),
+            )
+            .map(([shorthand, symbol], index) => {
+              const item = new CompletionItem(
+                `\\${shorthand}`,
+                CompletionItemKind.Operator,
+              );
+              item.detail = symbol;
+              item.filterText = `\\${shorthand}`;
+              item.sortText = String(index).padStart(2, "0");
+              item.range = range;
+              item.insertText =
+                shorthand === "norm"
+                  ? new SnippetString("‖$0‖")
+                  : symbol;
+              return item;
+            });
+        },
+      },
+      "\\",
+    ),
+  );
+
+  context.subscriptions.push(
+    workspace.onDidChangeTextDocument((event) => {
+      const editor = window.activeTextEditor;
+      const change = event.contentChanges[0];
+      if (
+        event.document.languageId !== "pacioli" ||
+        event.contentChanges.length !== 1 ||
+        !editor ||
+        editor.document !== event.document ||
+        !change ||
+        change.rangeLength !== 0 ||
+        change.text.length === 0
+      ) {
+        return;
+      }
+
+      const end = change.rangeOffset + change.text.length;
+      const match = findUnicodeInput(event.document.getText(), end);
+      if (!match) {
+        return;
+      }
+
+      const startPosition = event.document.positionAt(match.start);
+      const endPosition = event.document.positionAt(match.end);
+
+      editor
+        .edit((edit) => {
+          edit.replace(new Range(startPosition, endPosition), match.text);
+        })
+        .then(
+          (applied) => {
+            if (!applied) {
+              window.showErrorMessage(
+                "Could not replace shorthand with Unicode symbol.",
+              );
+              return;
+            }
+
+            const cursor = event.document.positionAt(
+              match.start + match.cursorOffset,
+            );
+            const version = event.document.version;
+            setTimeout(() => {
+              if (
+                editor.document === event.document &&
+                event.document.version === version
+              ) {
+                editor.selection = new Selection(cursor, cursor);
+              }
+            }, 0);
+          },
+          (error: unknown) => {
+            const message =
+              error instanceof Error ? error.message : String(error);
+            window.showErrorMessage(
+              `Failed to insert Unicode symbol: ${message}`,
+            );
+          },
+        );
+  }));
 
   const runPacioliCommand = async (
     menuCommand: MenuCommand,

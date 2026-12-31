@@ -16,6 +16,33 @@ This extension offers editor support for the Pacioli language. Visit [Pacioli on
 - Menus for compiling and running .pacioli files
 - Task definition for Pacioli commands
 
+### Unicode input
+
+In Pacioli code, type a backslash followed by a shorthand to insert its Unicode
+symbol. Typing `\` opens a completion list of available shorthands; choose one
+to insert its symbol. For example, `\tr` becomes `ᵀ`. Shorthands are not
+converted inside strings or comments. For `\norm`, the extension inserts `‖‖`
+and places the cursor between the bars.
+
+| Shorthand | Symbol |
+| --- | --- |
+| `\tr` | `ᵀ` |
+| `\reci` | `ᴿ` |
+| `\diminv` | `ᴰ` |
+| `\leq` | `≤` |
+| `\geq` | `≥` |
+| `\norm` | `‖‖` |
+| `\approx` | `≈` |
+| `\in` | `∈` |
+| `\and` | `∧` |
+| `\or` | `∨` |
+| `\imp` | `→` |
+| `\gets` | `←` |
+| `\iff` | `↔` |
+| `\smul` | `•` |
+| `\times` | `×` |
+| `\cdot` | `⋅` |
+
 ![Command menu](menu.png)
 
 ## Requirements
