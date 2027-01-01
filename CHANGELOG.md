@@ -1,14 +1,14 @@
 # Changelog
 
-## [0.6.3] ?
+## [0.7.0] ?
 
-- Experimental support for Unicode symbols
+### Changed
+
+- Support for Unicode symbols
 - Experimental translation to Lean
 - Added sets and the Set type
 - Improved types for local variables in vs-code hover.
 - Added BigNum
-
-### Changed
 
 ## [0.6.2] 2026-05-23
 

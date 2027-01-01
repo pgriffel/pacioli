@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.6.0] ?
+## [0.7.0]
+
+- Updates for Pacioli 0.7
+
+## [0.6.0] 2026-12-05
 
 ### Changed
 
