@@ -334,7 +334,7 @@
             var shellLength = Pacioli.fun("model", "shell_current_size").call(shell).number()
 
             // Determine what is still missing given the target
-            var infoLength = shell.info[0].length
+            var infoLength = shell.info.items[0].items.length
             var missingInfo = shellLength + 1 - infoLength
             var missingSegments = target - shellLength
 
@@ -343,7 +343,7 @@
 
                 var r = Math.min(missingInfo, n)
 
-                shell.info = Pacioli.fun("model", "extend_shell_info").call(shell, shell.info, Pacioli.num(r))
+                shell.info = Pacioli.fun("info", "extend_shell_info").call(shell, shell.info, Pacioli.num(r))
 
                 updateInfo();
                 requestAnimationEvent(n)
@@ -381,8 +381,8 @@
 
             // Add the shell's segments
             var meshes = Pacioli.fun("model", "shell_meshes").call(shell)
-            for (var i = 0; i < meshes.length; i++) {
-                space.addMesh(meshes[i], graphics);
+            for (var i = 0; i < meshes.items.length; i++) {
+                space.addMesh(meshes.items[i], graphics);
             }
 
             // Add the shell's initial and final curve
@@ -397,7 +397,7 @@
             // Add the requested meshes
             var meshes = Pacioli.fun("model", "shell_meshes").call(shell)
             for (var i = 0; i < n; i++) {
-                space.addMesh(meshes[meshes.length - i - 1], graphics);
+                space.addMesh(meshes.items[meshes.items.length - i - 1], graphics);
             }
 
             // Update the screen
