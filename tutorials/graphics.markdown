@@ -216,9 +216,9 @@ Create utility function `make_center_spot_light`.
     define make_center_spot_light(angle, distance, color, intensity) =
         let
             direction = vector3d(sin(angle), cos(angle), 0.5),
-            position = distance '.*' direction
+            position = distance • direction
         in
-            make_spotlight(position, 0 '.*' position, color, intensity)
+            make_spotlight(position, 0 • position, color, intensity)
         end;
 
 It creates a light with the give color and intensity that points at the origin.

@@ -111,7 +111,7 @@ incidence matrix. Add the following code
 
 ```
 define grounded_incidence =
-  incidence '*' diagonal(complement(delta(ground)));
+  incidence ⋅ diagonal(complement(delta(ground)));
 ```
 
 The type is
@@ -160,8 +160,8 @@ First define matrices A'C and A'CA. Let's name them `M1` and
 matrix from the conductance vector.
 
 ```
-define M1 = grounded_incidence^T '*' diagonal(conductance);
-define M2 = M1 '*' grounded_incidence;
+define M1 = grounded_incidence^T ⋅ diagonal(conductance);
+define M2 = M1 ⋅ grounded_incidence;
 ```
 
 Type inference gives the following types
@@ -188,10 +188,10 @@ back-substitution gives the current.
 
 ```
 define potential(battery, inflow) =
-  M2 '\' (M1 '*' battery - inflow);
+  M2 \\ (M1 ⋅ battery - inflow);
 
 define current(battery, inflow) =
-  conductance * (battery - grounded_incidence '*' potential(battery, inflow));
+  conductance * (battery - grounded_incidence ⋅ potential(battery, inflow));
 ```
 
 The inferred types are

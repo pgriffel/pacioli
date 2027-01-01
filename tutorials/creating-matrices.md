@@ -86,7 +86,7 @@ Another way to create dimensionless matrices is function `delta`. It creates a d
 
     define start_position_alt =
         let
-            mag = 10 '.*' delta(Space@x) + 10 '.*' delta(Space@y)
+            mag = 10 • delta(Space@x) + 10 • delta(Space@y)
         in
             mag * |Space!unit|
         end;
@@ -94,7 +94,7 @@ Another way to create dimensionless matrices is function `delta`. It creates a d
 Note that for the geometry library this is more typically written using a basis as follows
 
     let (ex, ey, ez) = basid3d in
-        (10 '.*' ex + 10 '.*' ey) * |Geom3!unit|
+        (10 • ex + 10 • ey) * |Geom3!unit|
     end;
 
 The basis provides the delta vectors.

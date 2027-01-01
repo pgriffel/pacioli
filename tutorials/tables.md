@@ -148,7 +148,7 @@ Add the following Pacioli code for the day length on the planets.
     declare total_hours :: (day) -> hour*Planet!;
 
     define total_hours(days) =
-        days '.*' day_length;
+        days • day_length;
 
 Add the following to the HTML
 
@@ -189,9 +189,9 @@ must yield a tuple. Each tuple element is a column.
 
     define relative_day_columns(earth_days) =
         let
-            hours = earth_days '.*' day_length,
-            solar_days = hours '/.' hour_per_day,
-            sidereal_days = sidereal_day_per_day '.*' solar_days
+            hours = earth_days • day_length,
+            solar_days = hours •/ hour_per_day,
+            sidereal_days = sidereal_day_per_day • solar_days
         in
             tuple(
                 tuple("Hours", hours),
