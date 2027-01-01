@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -60,12 +60,12 @@ type ParseResult = {
 export function parseDimNum(
   expr: string,
   baseCallback: (name: string) => SIUnit,
-  scaledBaseCallback: (prefix: string, input: string) => SIUnit
+  scaledBaseCallback: (prefix: string, input: string) => SIUnit,
 ): DimNum {
   const result = parseDimNumRec(
     tokenize(expr, dimNumTokens),
     baseCallback,
-    scaledBaseCallback
+    scaledBaseCallback,
   );
 
   if (result.rest.length === 0) {
@@ -81,7 +81,7 @@ export function parseDimNum(
 function parseDimNumRec(
   tokens: Token[],
   baseCallback: (name: string) => SIUnit,
-  scaledBaseCallback: (prefix: string, input: string) => SIUnit
+  scaledBaseCallback: (prefix: string, input: string) => SIUnit,
 ): ParseResult {
   if (tokens.length === 0) {
     throw new Error("Expected unit");
@@ -127,7 +127,7 @@ function parseDimNumRec(
 function parseTerm(
   tokens: Token[],
   baseCallback: (name: string) => SIUnit,
-  scaledBaseCallback: (prefix: string, input: string) => SIUnit
+  scaledBaseCallback: (prefix: string, input: string) => SIUnit,
 ): ParseResult {
   if (tokenize.length === 0) {
     throw new Error("Expected unit term");
@@ -146,11 +146,11 @@ function parseTerm(
       const unit = parseDimNumRec(
         tokens.slice(1),
         baseCallback,
-        scaledBaseCallback
+        scaledBaseCallback,
       );
       if (unit.rest.length === 0) {
         throw new Error(
-          "missing closing parenthesis opening at " + head.position
+          "missing closing parenthesis opening at " + head.position,
         );
       } else {
         if (unit.rest[0].tag === "right") {
@@ -158,7 +158,7 @@ function parseTerm(
           rest = unit.rest.slice(1);
         } else {
           throw new Error(
-            "Missing closing parenthesis opening at " + head.position
+            "Missing closing parenthesis opening at " + head.position,
           );
         }
       }

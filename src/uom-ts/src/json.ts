@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -40,7 +40,7 @@ export interface UoMJSON {
 
 export function unitFromJSON<T extends UOMBase>(
   json: { powers: UoMTermJson[] },
-  baseCallback: (prefix: string, name: string) => UOM<T> | undefined
+  baseCallback: (prefix: string, name: string) => UOM<T> | undefined,
 ): UOM<T> {
   // Check that the powers field is present
   if (!json.powers) {
@@ -55,7 +55,7 @@ export function unitFromJSON<T extends UOMBase>(
     }
     if (!term.base.name) {
       throw new Error(
-        "expected name in the base of the powers of unit json " + json
+        "expected name in the base of the powers of unit json " + json,
       );
     }
 
@@ -66,7 +66,7 @@ export function unitFromJSON<T extends UOMBase>(
     if (!unit) {
       throw new Error(
         "Cannot create unit from json. Base callback returned invalid base for " +
-          term.base.name
+          term.base.name,
       );
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,5 +23,5 @@
 package pacioli.symboltable.info;
 
 public sealed interface TypeInfo extends Info
-                permits ParametricInfo, UnitInfo, IndexSetInfo, TypeVarInfo, ClassInfo {
+        permits ParametricInfo, UnitInfo, IndexSetInfo, TypeVarInfo, ClassInfo {
 }

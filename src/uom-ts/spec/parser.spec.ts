@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -29,7 +29,7 @@ describe("parser", () => {
     it("should parse a unit ", () => {
       const output = testContext
         .parseDimNum(
-          "12.3 * second * 10 ^ 1  *  kilo:gram ^ 2 / (kelvin)  * 14 ^5 "
+          "12.3 * second * 10 ^ 1  *  kilo:gram ^ 2 / (kelvin)  * 14 ^5 ",
         )
         .toText();
 

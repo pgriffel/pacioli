@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -43,7 +43,7 @@ export type Token = {
  */
 export function tokenize(
   expr: string,
-  spec: { tag: string; regex: string }[]
+  spec: { tag: string; regex: string }[],
 ): Token[] {
   // Added whitespace around the token regexes and add and end of file token
   const tokens = spec
@@ -78,7 +78,7 @@ export function tokenize(
 function matchRegexes(
   input: string,
   regexes: { tag: string; regex: RegExp }[],
-  position: number
+  position: number,
 ): Token | undefined {
   // Loop over the regular expressions
   for (let i = 0; i < regexes.length; i++) {

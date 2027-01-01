@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -29,7 +29,7 @@ export class Prefix {
   constructor(
     public power: number,
     public name: string,
-    public symbol: string
+    public symbol: string,
   ) {}
 
   /**

@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -134,9 +134,7 @@ export function activate(context: ExtensionContext) {
             position,
           );
           return Object.entries(UNICODE_INPUTS)
-            .filter(([shorthand]) =>
-              shorthand.startsWith(inputPrefix.prefix),
-            )
+            .filter(([shorthand]) => shorthand.startsWith(inputPrefix.prefix))
             .map(([shorthand, symbol], index) => {
               const item = new CompletionItem(
                 `\\${shorthand}`,
@@ -147,9 +145,7 @@ export function activate(context: ExtensionContext) {
               item.sortText = String(index).padStart(2, "0");
               item.range = range;
               item.insertText =
-                shorthand === "norm"
-                  ? new SnippetString("‖$0‖")
-                  : symbol;
+                shorthand === "norm" ? new SnippetString("‖$0‖") : symbol;
               return item;
             });
         },
@@ -217,7 +213,8 @@ export function activate(context: ExtensionContext) {
             );
           },
         );
-  }));
+    }),
+  );
 
   const runPacioliCommand = async (
     menuCommand: MenuCommand,

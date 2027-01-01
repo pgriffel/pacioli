@@ -1,6 +1,6 @@
 package com.github.pgriffel.mvm_api.values;
 /*
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal

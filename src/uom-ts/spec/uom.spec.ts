@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -38,7 +38,7 @@ export function arbitraryUOM(): fc.Arbitrary<SIUnit> {
   return fc
     .array(arbitrarySIBase())
     .map((terms) =>
-      terms.map(UOM.fromBase).reduce((x, y) => x.mult(y), SIUnit.ONE)
+      terms.map(UOM.fromBase).reduce((x, y) => x.mult(y), SIUnit.ONE),
     );
 }
 
@@ -61,7 +61,7 @@ describe("UOM", () => {
           expect(term.base.prefix).to.equal(base.prefix);
 
           expect(uom.power(term.base)).to.equal(1);
-        })
+        }),
       );
     });
   });
@@ -76,24 +76,24 @@ describe("UOM", () => {
           // Then the power, base and prefix should be correct for all names from the FIRST unit
           for (const term of uomA.bases()) {
             expect(uom.power(term)).to.equal(
-              uomA.power(term) + uomB.power(term)
+              uomA.power(term) + uomB.power(term),
             );
           }
 
           // Then the power, base and prefix should be correct for all names from the SECOND unit
           for (const term of uomB.bases()) {
             expect(uom.power(term)).to.equal(
-              uomA.power(term) + uomB.power(term)
+              uomA.power(term) + uomB.power(term),
             );
           }
 
           // Then the power, base and prefix should be correct for all names from the PRODUCT
           for (const term of uom.bases()) {
             expect(uom.power(term)).to.equal(
-              uomA.power(term) + uomB.power(term)
+              uomA.power(term) + uomB.power(term),
             );
           }
-        })
+        }),
       );
     });
   });
@@ -117,7 +117,7 @@ describe("UOM", () => {
 
           // From I and II follows that the bases names are the same
           // for uom and exp
-        })
+        }),
       );
     });
   });
@@ -131,7 +131,7 @@ describe("UOM", () => {
 
           // Then the result is the same as an exponent with power -1
           expect(reci.equals(uom.expt(-1))).to.equal(true);
-        })
+        }),
       );
     });
   });
@@ -145,7 +145,7 @@ describe("UOM", () => {
 
           // Then the result is the same as multiplying with the reciprocal
           expect(div.equals(uomA.mult(uomB.reciprocal()))).to.equal(true);
-        })
+        }),
       );
     });
   });
@@ -170,7 +170,7 @@ describe("UOM", () => {
 
           // Then the power, base and prefix should be correct for all names from the SECOND unit
           expect(uomA.equals(uomB)).to.equal(powersEqual);
-        })
+        }),
       );
     });
   });
@@ -187,7 +187,7 @@ describe("UOM", () => {
 
           // This stronger condition holds for the current implementation
           expect(uom.isDimensionless()).to.equal(uom.terms().length === 0);
-        })
+        }),
       );
     });
   });

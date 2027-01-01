@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -93,7 +93,11 @@ suite("Extension Test Suite", () => {
   });
 
   test("converts code after a comment or string", () => {
-    for (const prefix of ['# comment\n', '"string" + ', '/* comment */ "x" + ']) {
+    for (const prefix of [
+      "# comment\n",
+      '"string" + ',
+      '/* comment */ "x" + ',
+    ]) {
       const input = `${prefix}\\tr`;
       const match = findUnicodeInput(input, input.length);
 
@@ -166,14 +170,13 @@ suite("Extension Test Suite", () => {
       content: "\\",
     });
     await vscode.window.showTextDocument(document);
-    const completions = await vscode.commands.executeCommand<
-      vscode.CompletionList
-    >(
-      "vscode.executeCompletionItemProvider",
-      document.uri,
-      new vscode.Position(0, 1),
-      "\\",
-    );
+    const completions =
+      await vscode.commands.executeCommand<vscode.CompletionList>(
+        "vscode.executeCompletionItemProvider",
+        document.uri,
+        new vscode.Position(0, 1),
+        "\\",
+      );
 
     assert.ok(completions);
     assert.deepStrictEqual(

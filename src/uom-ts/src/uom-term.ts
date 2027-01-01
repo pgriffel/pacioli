@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -47,7 +47,10 @@ export class UOMTerm<T extends UOMBase> {
    * @param base The term's base
    * @param power The term's power
    */
-  private constructor(public readonly base: T, public readonly power: number) {}
+  private constructor(
+    public readonly base: T,
+    public readonly power: number,
+  ) {}
 
   /**
    * The term's name is the name of the base.

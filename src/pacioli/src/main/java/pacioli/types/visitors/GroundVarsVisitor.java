@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  */
 package pacioli.types.visitors;
 

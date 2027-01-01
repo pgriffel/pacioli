@@ -1,5 +1,5 @@
 ﻿/**
- * Copyright 2026 Paul Griffioen
+ * Copyright 2027 Paul Griffioen
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -21,11 +21,8 @@
  */
 
 import type { PacioliValue } from "../values/pacioli-value";
-import type {
-  NumberAttributes} from "./pacioli-number-component";
-import {
-  PacioliNumberComponent,
-} from "./pacioli-number-component";
+import type { NumberAttributes } from "./pacioli-number-component";
+import { PacioliNumberComponent } from "./pacioli-number-component";
 
 /**
  * Attributes shared by all Pacioli chart components.
