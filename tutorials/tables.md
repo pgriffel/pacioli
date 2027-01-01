@@ -2,7 +2,7 @@
 title: Pacioli Tables
 ---
 
-<script type="text/javascript" src="{{ site.bundle_url }}"></script>
+<script type="text/javascript" src="/pacioli/js/pacioli.bundle.js"></script>
 <script type="text/javascript" src="tables.js"></script>
 
 # Tables

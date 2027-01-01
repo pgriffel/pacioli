@@ -4,7 +4,7 @@ title: 3D Graphics
 
 <script
     type="text/javascript"
-    src="{{ site.bundle_url }}">
+    src="/pacioli/js/pacioli.bundle.js">
 </script>
 <script
     type="text/javascript" 

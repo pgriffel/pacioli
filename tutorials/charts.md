@@ -2,7 +2,7 @@
 title: Pacioli Charts
 ---
 
-<script type="text/javascript" src="{{ site.bundle_url }}"></script>
+<script type="text/javascript" src="/pacioli/js/pacioli.bundle.js"></script>
 <script type="text/javascript" src="charts.js"></script>
 
 # Charts

@@ -1,309 +1,295 @@
 
-
-Pacioli.compute_u_$standard_matrix_kleene = function () {
-    return new Pacioli.FunctionType(new Pacioli.GenericType("Tuple", [Pacioli.createMatrixType(Pacioli.ONE, '_P_', Pacioli.unitFromVarName('_P!u_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1))]), Pacioli.createMatrixType(Pacioli.ONE, '_P_', Pacioli.unitFromVarName('_P!u_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1)));
+Pacioli._standard_matrix_set_precision = function (lcl_n) {
+return Pacioli._base_system__set_precision(
+Pacioli._base_matrix_magnitude(
+lcl_n));
 }
 
-Pacioli.$standard_matrix_kleene = function (lcl_x) {
-return Pacioli.$standard_matrix_inverse(
-Pacioli.$base_matrix_minus(
-Pacioli.$base_matrix_left_identity(
-lcl_x), 
-lcl_x));
-}
-
-
-Pacioli.compute_u_$standard_matrix_closure = function () {
-    return new Pacioli.FunctionType(new Pacioli.GenericType("Tuple", [Pacioli.createMatrixType(Pacioli.ONE, '_P_', Pacioli.unitFromVarName('_P!u_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1))]), Pacioli.createMatrixType(Pacioli.ONE, '_P_', Pacioli.unitFromVarName('_P!u_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1)));
-}
-
-Pacioli.$standard_matrix_closure = function (lcl_x) {
-return Pacioli.$base_matrix_minus(
-Pacioli.$standard_matrix_kleene(
-lcl_x), 
-Pacioli.$base_matrix_left_identity(
-lcl_x));
-}
-
-
-Pacioli.compute_u_$standard_matrix_delta = function () {
-    return new Pacioli.FunctionType(new Pacioli.GenericType("Tuple", ['_P_']), Pacioli.createMatrixType(Pacioli.ONE, '_P_', Pacioli.ONE, new Pacioli.IndexType([]), Pacioli.ONE));
-}
-
-Pacioli.$standard_matrix_delta = function (lcl_p) {
-return Pacioli.$base_matrix_make_matrix(
-[Pacioli.$base_base_tuple(
-lcl_p, 
-Pacioli.fetchValue('$base_matrix', '_'), 
-Pacioli.initialNumbers(1, 1, [[0, 0, 1]]))]);
-}
-
-
-Pacioli.compute_u_$standard_misc_to_percentage = function () {
-    return new Pacioli.FunctionType(new Pacioli.GenericType("Tuple", [Pacioli.createMatrixType(Pacioli.ONE, '_D_', Pacioli.ONE, '_E_', Pacioli.ONE)]), Pacioli.createMatrixType(Pacioli.unitType('percent').expt(1), '_D_', Pacioli.ONE, '_E_', Pacioli.ONE));
-}
-
-Pacioli.$standard_misc_to_percentage = function (lcl_x) {
-return Pacioli.$base_matrix_scale(
-Pacioli.fetchValue('$standard_misc', 'percent_conv'), 
-lcl_x);
-}
-
-
-Pacioli.compute_u_$standard_matrix_inverse = function () {
-    return new Pacioli.FunctionType(new Pacioli.GenericType("Tuple", [Pacioli.createMatrixType(Pacioli.unitFromVarName('_a_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1), '_Q_', Pacioli.unitFromVarName('_Q!v_').expt(1))]), Pacioli.createMatrixType(Pacioli.unitFromVarName('_a_').expt(-1), '_Q_', Pacioli.unitFromVarName('_Q!v_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1)));
-}
-
-Pacioli.$standard_matrix_inverse = function (lcl_x) {
-return Pacioli.$standard_matrix_right_inverse(
-lcl_x);
-}
-
-
-Pacioli.compute_u_$standard_misc_printf = function () {
-    return new Pacioli.FunctionType(Pacioli.typeFromVarName('_t_'), new Pacioli.GenericType("Void", []));
-}
-
-Pacioli.$standard_misc_printf = function (...lcl_args) {
-return Pacioli.$base_io_print(
-Pacioli.$base_base_apply(
-Pacioli.fetchValue('$base_string', 'format'), 
-lcl_args));
-}
-
-
-Pacioli.compute_u_$standard_matrix_right_inverse = function () {
-    return new Pacioli.FunctionType(new Pacioli.GenericType("Tuple", [Pacioli.createMatrixType(Pacioli.unitFromVarName('_a_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1), '_Q_', Pacioli.unitFromVarName('_Q!v_').expt(1))]), Pacioli.createMatrixType(Pacioli.unitFromVarName('_a_').expt(-1), '_Q_', Pacioli.unitFromVarName('_Q!v_').expt(1), '_P_', Pacioli.unitFromVarName('_P!u_').expt(1)));
-}
-
-Pacioli.$standard_matrix_right_inverse = function (lcl_A) {
-return Pacioli.$base_matrix_solve(
+Pacioli._standard_matrix_right_inverse = function (lcl_A) {
+return Pacioli._base_matrix_solve(
 lcl_A, 
-Pacioli.$base_matrix_left_identity(
+Pacioli._base_matrix_left_identity(
 lcl_A));
 }
 
-
-Pacioli.compute_u_$standard_matrix_set_precision = function () {
-    return new Pacioli.FunctionType(new Pacioli.GenericType("Tuple", [Pacioli.createMatrixType(Pacioli.unitType('decimals').expt(1), new Pacioli.IndexType([]), Pacioli.ONE, new Pacioli.IndexType([]), Pacioli.ONE)]), new Pacioli.GenericType("Void", []));
+Pacioli._standard_matrix_inverse = function (lcl_x) {
+return Pacioli._standard_matrix_right_inverse(
+lcl_x);
 }
 
-Pacioli.$standard_matrix_set_precision = function (lcl_n) {
-return Pacioli.$base_system__set_precision(
-Pacioli.$base_matrix_magnitude(
-lcl_n));
-}
-Pacioli.compute_sbase_mole = function () { return {symbol: "mol"}};
-Pacioli.compute_sbase_metre = function () { return {symbol: "m"}};
-Pacioli.compute_sbase_crate = function () {
-    return {definition: Pacioli.DimNum.fromNumber(0.025, Pacioli.unit('metre').expt(3)), symbol: "crt"}
-}
-Pacioli.compute_sbase_ampere = function () { return {symbol: "A"}};
-Pacioli.compute_sbase_second = function () { return {symbol: "s"}};
-Pacioli.compute_sbase_minute = function () {
-    return {definition: Pacioli.DimNum.fromNumber(60, Pacioli.unit('second').expt(1)), symbol: "min"}
-}
-Pacioli.compute_sbase_hour = function () {
-    return {definition: Pacioli.DimNum.fromNumber(60, Pacioli.unit('minute').expt(1)), symbol: "hr"}
-}
-Pacioli.compute_sbase_day = function () {
-    return {definition: Pacioli.DimNum.fromNumber(24, Pacioli.unit('hour').expt(1)), symbol: "d"}
-}
-Pacioli.compute_sbase_pi = function () {
-    return {definition: Pacioli.DimNum.fromNumber(3.141592653589793, Pacioli.ONE), symbol: "pi"}
-}
-Pacioli.compute_sbase_piece = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.ONE), symbol: "pc"}
-}
-Pacioli.compute_sbase_becquerel = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('second').expt(-1)), symbol: "Bq"}
-}
-Pacioli.compute_sbase_gram = function () { return {symbol: "g"}};
-
-Pacioli.compute_index_bom_Product = function () {return Pacioli.makeIndexSet('index_bom_Product', 'Product', [ "Butter","Flour","Pastry","Apples","Sugar","ApplePie","PieceOfPie","CrateOfApples" ])}
-Pacioli.compute_sbase_pie = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.ONE), symbol: "pie"}
-}
-Pacioli.compute_vbase_bom_Product_unit = function () { return {units: { 'ApplePie': Pacioli.unit('pie').expt(1), 'PieceOfPie': Pacioli.unit('piece').expt(1), 'Butter': Pacioli.unit('gram').expt(1), 'Flour': Pacioli.unit('gram').expt(1), 'Pastry': Pacioli.unit('kilo:gram').expt(1), 'Apples': Pacioli.unit('gram').expt(1), 'CrateOfApples': Pacioli.unit('crate').expt(1), 'Sugar': Pacioli.unit('gram').expt(1) }}};
-Pacioli.compute_sbase_newton = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('second').expt(-2).mult(Pacioli.unit('kilo:gram').expt(1).mult(Pacioli.unit('metre').expt(1)))), symbol: "N"}
-}
-Pacioli.compute_sbase_joule = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.unit('newton').expt(1).mult(Pacioli.unit('metre').expt(1))), symbol: "J"}
-}
-Pacioli.compute_sbase_watt = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('second').expt(-1).mult(Pacioli.unit('joule').expt(1))), symbol: "W"}
-}
-Pacioli.compute_sbase_volt = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('ampere').expt(-1).mult(Pacioli.unit('watt').expt(1))), symbol: "V"}
-}
-Pacioli.compute_sbase_coulomb = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.unit('second').expt(1).mult(Pacioli.unit('ampere').expt(1))), symbol: "C"}
-}
-Pacioli.compute_sbase_farad = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('coulomb').expt(1).mult(Pacioli.unit('volt').expt(-1))), symbol: "F"}
-}
-Pacioli.compute_sbase_weber = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.unit('second').expt(1).mult(Pacioli.unit('volt').expt(1))), symbol: "Wb"}
-}
-Pacioli.compute_sbase_henry = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('ampere').expt(-1).mult(Pacioli.unit('weber').expt(1))), symbol: "H"}
-}
-Pacioli.compute_sbase_pascal = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('newton').expt(1).mult(Pacioli.unit('metre').expt(-2))), symbol: "Pa"}
-}
-Pacioli.compute_sbase_kelvin = function () { return {symbol: "K"}};
-Pacioli.compute_sbase_degree_celcius = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.unit('kelvin').expt(1)), symbol: "°C"}
-}
-Pacioli.compute_sbase_steradian = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.ONE), symbol: "sr"}
+Pacioli._standard_matrix_kleene = function (lcl_x) {
+return Pacioli._standard_matrix_inverse(
+Pacioli._base_matrix_minus(
+Pacioli._base_matrix_left_identity(
+lcl_x), 
+lcl_x));
 }
 
-Pacioli.compute_index_$base_matrix_One = function () {return Pacioli.makeIndexSet('index_$base_matrix_One', 'One', [ "_" ])}
-Pacioli.compute_sbase_ohm = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('ampere').expt(-1).mult(Pacioli.unit('volt').expt(1))), symbol: "Ω"}
+Pacioli._standard_matrix_closure = function (lcl_x) {
+return Pacioli._base_matrix_minus(
+Pacioli._standard_matrix_kleene(
+lcl_x), 
+Pacioli._base_matrix_left_identity(
+lcl_x));
 }
-Pacioli.compute_sbase_tesla = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('weber').expt(1).mult(Pacioli.unit('metre').expt(-2))), symbol: "T"}
+
+Pacioli.compute__base_matrix__ = function () {
+return Pacioli._coords(0,1,[]);
 }
-Pacioli.compute_sbase_radian = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.ONE), symbol: "rad"}
-}
-Pacioli.compute_sbase_degree = function () {
-    return {definition: Pacioli.DimNum.fromNumber(0.0055555555555555555555556, Pacioli.unit('radian').expt(1).mult(Pacioli.unit('pi').expt(1))), symbol: "°"}
-}
-Pacioli.compute_sbase_candela = function () { return {symbol: "cd"}};
-Pacioli.compute_sbase_lumen = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('steradian').expt(-1).mult(Pacioli.unit('candela').expt(1))), symbol: "lm"}
-}
-Pacioli.compute_sbase_lux = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('lumen').expt(1).mult(Pacioli.unit('metre').expt(-2))), symbol: "lx"}
-}
-Pacioli.compute_sbase_dollar = function () { return {symbol: "$"}};
-Pacioli.compute_sbase_decimals = function () { return {symbol: "decs"}};
-Pacioli.compute_sbase_foot = function () {
-    return {definition: Pacioli.DimNum.fromNumber(0.3048, Pacioli.unit('metre').expt(1)), symbol: "'"}
-}
-Pacioli.compute_sbase_katal = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('second').expt(-1).mult(Pacioli.unit('mole').expt(1))), symbol: "kat"}
-}
-Pacioli.compute_sbase_litre = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1, Pacioli.unit('deci:metre').expt(3)), symbol: "l"}
-}
-Pacioli.compute_sbase_gray = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('kilo:gram').expt(-1).mult(Pacioli.unit('joule').expt(1))), symbol: "Gy"}
+
+Pacioli._standard_matrix_delta = function (lcl_p) {
+return Pacioli._base_matrix_make_matrix(
+Pacioli.tagList([Pacioli._base_base_tuple(
+lcl_p, 
+Pacioli.fetchValue('_base_matrix', '_'), 
+Pacioli._const(1))]));
 }
 Pacioli.compute_sbase_percent = function () {
-    return {definition: Pacioli.DimNum.fromNumber(0.01, Pacioli.ONE), symbol: "%"}
+return {definition: Pacioli._dimnum(0.01, []), symbol: "%"}
+
+}
+
+Pacioli.compute__standard_misc_percent_conv = function () {
+return Pacioli._mat([[0,0,100.0000000000000000000000000]], [['percent',1]], [], [], [], []);
+}
+
+Pacioli._standard_misc_to_percentage = function (lcl_x) {
+return Pacioli._base_matrix_scale(
+Pacioli.fetchValue('_standard_misc', 'percent_conv'), 
+lcl_x);
+}
+
+Pacioli._standard_misc_printf = function (...varargs) {
+const lcl_args = Pacioli.tagList(varargs);return Pacioli._base_io_print(
+Pacioli._base_base_apply(
+Pacioli.fetchValue('_base_string', 'format'), 
+lcl_args));
+}
+Pacioli.compute_sbase_mole = function () {
+return {symbol: "mol"}
+}
+Pacioli.compute_sbase_metre = function () {
+return {symbol: "m"}
+}
+Pacioli.compute_sbase_ampere = function () {
+return {symbol: "A"}
+}
+Pacioli.compute_sbase_second = function () {
+return {symbol: "s"}
+}
+Pacioli.compute_sbase_minute = function () {
+return {definition: Pacioli._dimnum(60, [['second',1]]), symbol: "min"}
+
+}
+Pacioli.compute_sbase_hour = function () {
+return {definition: Pacioli._dimnum(60, [['minute',1]]), symbol: "hr"}
+
+}
+Pacioli.compute_sbase_day = function () {
+return {definition: Pacioli._dimnum(24, [['hour',1]]), symbol: "d"}
+
+}
+Pacioli.compute_sbase_pi = function () {
+return {definition: Pacioli._dimnum(3.141592653589793, []), symbol: "pi"}
+
+}
+Pacioli.compute_sbase_becquerel = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['second',-1]]), symbol: "Bq"}
+
+}
+Pacioli.compute_sbase_gram = function () {
+return {symbol: "g"}
+}
+Pacioli.compute_sbase_newton = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['kilo:gram',1],['second',-2],['metre',1]]), symbol: "N"}
+
+}
+Pacioli.compute_sbase_joule = function () {
+return {definition: Pacioli._dimnum(1, [['newton',1],['metre',1]]), symbol: "J"}
+
+}
+Pacioli.compute_sbase_watt = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['joule',1],['second',-1]]), symbol: "W"}
+
+}
+Pacioli.compute_sbase_volt = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['watt',1],['ampere',-1]]), symbol: "V"}
+
+}
+Pacioli.compute_sbase_coulomb = function () {
+return {definition: Pacioli._dimnum(1, [['second',1],['ampere',1]]), symbol: "C"}
+
+}
+Pacioli.compute_sbase_farad = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['coulomb',1],['volt',-1]]), symbol: "F"}
+
+}
+Pacioli.compute_sbase_weber = function () {
+return {definition: Pacioli._dimnum(1, [['volt',1],['second',1]]), symbol: "Wb"}
+
+}
+Pacioli.compute_sbase_henry = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['weber',1],['ampere',-1]]), symbol: "H"}
+
+}
+
+Pacioli.compute_index__base_matrix_One = function () {
+return Pacioli._index('index__base_matrix_One', 'One', Pacioli.tagList([ "_" ]))
+}
+Pacioli.compute_sbase_pascal = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['newton',1],['metre',-2]]), symbol: "Pa"}
+
+}
+Pacioli.compute_sbase_kelvin = function () {
+return {symbol: "K"}
+}
+Pacioli.compute_sbase_degree_celcius = function () {
+return {definition: Pacioli._dimnum(1, [['kelvin',1]]), symbol: "°C"}
+
+}
+Pacioli.compute_sbase_steradian = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, []), symbol: "sr"}
+
+}
+Pacioli.compute_sbase_ohm = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['volt',1],['ampere',-1]]), symbol: "Ω"}
+
+}
+Pacioli.compute_sbase_tesla = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['weber',1],['metre',-2]]), symbol: "T"}
+
+}
+Pacioli.compute_sbase_radian = function () {
+return {definition: Pacioli._dimnum(1, []), symbol: "rad"}
+
+}
+Pacioli.compute_sbase_degree = function () {
+return {definition: Pacioli._dimnum(0.0055555555555555555555556, [['pi',1],['radian',1]]), symbol: "°"}
+
+}
+Pacioli.compute_sbase_candela = function () {
+return {symbol: "cd"}
+}
+Pacioli.compute_sbase_lumen = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['candela',1],['steradian',-1]]), symbol: "lm"}
+
+}
+Pacioli.compute_sbase_lux = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['lumen',1],['metre',-2]]), symbol: "lx"}
+
+}
+Pacioli.compute_sbase_dollar = function () {
+return {symbol: "$"}
+}
+Pacioli.compute_sbase_decimals = function () {
+return {symbol: "decs"}
+}
+Pacioli.compute_sbase_foot = function () {
+return {definition: Pacioli._dimnum(0.3048, [['metre',1]]), symbol: "'"}
+
+}
+Pacioli.compute_sbase_katal = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['second',-1],['mole',1]]), symbol: "kat"}
+
+}
+Pacioli.compute_sbase_litre = function () {
+return {definition: Pacioli._dimnum(1, [['deci:metre',3]]), symbol: "l"}
+
+}
+Pacioli.compute_sbase_gray = function () {
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['kilo:gram',-1],['joule',1]]), symbol: "Gy"}
+
 }
 Pacioli.compute_sbase_inch = function () {
-    return {definition: Pacioli.DimNum.fromNumber(0.0254, Pacioli.unit('metre').expt(1)), symbol: "\""}
+return {definition: Pacioli._dimnum(0.0254, [['metre',1]]), symbol: "\""}
+
 }
 Pacioli.compute_sbase_siemens = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('ampere').expt(1).mult(Pacioli.unit('volt').expt(-1))), symbol: "S"}
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['volt',-1],['ampere',1]]), symbol: "S"}
+
 }
-Pacioli.compute_sbase_hertz = function () { return {symbol: "Hz"}};
-Pacioli.compute_vbase_bom_Product_trade_unit = function () { return {units: { 'ApplePie': Pacioli.unit('pie').expt(1), 'PieceOfPie': Pacioli.unit('piece').expt(1), 'Butter': Pacioli.unit('kilo:gram').expt(1), 'Flour': Pacioli.unit('kilo:gram').expt(1), 'Pastry': Pacioli.unit('kilo:gram').expt(1), 'Apples': Pacioli.unit('kilo:gram').expt(1), 'CrateOfApples': Pacioli.unit('crate').expt(1), 'Sugar': Pacioli.unit('kilo:gram').expt(1) }}};
+Pacioli.compute_sbase_hertz = function () {
+return {symbol: "Hz"}
+}
 Pacioli.compute_sbase_sievert = function () {
-    return {definition: Pacioli.DimNum.fromNumber(1.0000000000000000000000000, Pacioli.unit('kilo:gram').expt(-1).mult(Pacioli.unit('joule').expt(1))), symbol: "Sv"}
+return {definition: Pacioli._dimnum(1.0000000000000000000000000, [['kilo:gram',-1],['joule',1]]), symbol: "Sv"}
+
+}
+Pacioli.compute_sbase_crate = function () {
+return {definition: Pacioli._dimnum(0.025, [['metre',3]]), symbol: "crt"}
+
+}
+Pacioli.compute_sbase_piece = function () {
+return {definition: Pacioli._dimnum(1, []), symbol: "pc"}
+
 }
 
-Pacioli.compute_u_bom_BoM = function () {
-    return Pacioli.createMatrixType(Pacioli.ONE, new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_unit', 0).expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_unit', 0).expt(1));
+Pacioli.compute_index_bom_Product = function () {
+return Pacioli._index('index_bom_Product', 'Product', Pacioli.tagList([ "Butter","Flour","Pastry","Apples","Sugar","ApplePie","PieceOfPie","CrateOfApples" ]))
 }
+Pacioli.compute_sbase_pie = function () {
+return {definition: Pacioli._dimnum(1, []), symbol: "pie"}
+
+}
+Pacioli.compute_vbase_bom_Product_trade_unit = function() { return Pacioli._uvec('vbase_bom_Product_trade_unit','index_bom_Product',[['ApplePie', [['pie',1]]], ['PieceOfPie', [['piece',1]]], ['Butter', [['kilo:gram',1]]], ['Flour', [['kilo:gram',1]]], ['Pastry', [['kilo:gram',1]]], ['Apples', [['kilo:gram',1]]], ['CrateOfApples', [['crate',1]]], ['Sugar', [['kilo:gram',1]]]]); };
+Pacioli.compute_vbase_bom_Product_unit = function() { return Pacioli._uvec('vbase_bom_Product_unit','index_bom_Product',[['ApplePie', [['pie',1]]], ['PieceOfPie', [['piece',1]]], ['Butter', [['gram',1]]], ['Flour', [['gram',1]]], ['Pastry', [['kilo:gram',1]]], ['Apples', [['gram',1]]], ['CrateOfApples', [['crate',1]]], ['Sugar', [['gram',1]]]]); };
+
+Pacioli.compute_bom_price = function () {
+return Pacioli._mat([[7,0,100],[1,0,0.80],[0,0,2.00],[4,0,0.50]], [['dollar',1]], ['index_bom_Product'], [['vbase_bom_Product_trade_unit',0,-1]], [], []);
+}
+
 Pacioli.compute_bom_BoM = function () {
-  return Pacioli.initialNumbers(8, 8, [[7,3,0.00005],[0,2,360.0],[1,2,550.0],[2,5,0.4],[3,5,750.0],[4,5,225.0],[0,5,115.0],[5,6,0.125]]);
+return Pacioli._mat([[7,3,0.00005],[0,2,360.0],[1,2,550.0],[2,5,0.4],[3,5,750.0],[4,5,225.0],[0,5,115.0],[5,6,0.125]], [], ['index_bom_Product'], [['vbase_bom_Product_unit',0,1]], ['index_bom_Product'], [['vbase_bom_Product_unit',0,1]]);
 }
 
-Pacioli.compute_u_bom_conv = function () {
-    return Pacioli.createMatrixType(Pacioli.ONE, new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_unit', 0).expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_trade_unit', 0).expt(1));
-}
 Pacioli.compute_bom_conv = function () {
-  return Pacioli.initialNumbers(8, 8, [[0,0,1000.0000000000000000000000000],[1,1,1000.0000000000000000000000000],[2,2,1.0000000000000000000000000],[3,3,1000.0000000000000000000000000],[4,4,1000.0000000000000000000000000],[5,5,1.0000000000000000000000000],[6,6,1.0000000000000000000000000],[7,7,1.0000000000000000000000000]]);
+return Pacioli._mat([[0,0,1000.0000000000000000000000000],[1,1,1000.0000000000000000000000000],[2,2,1.0000000000000000000000000],[3,3,1000.0000000000000000000000000],[4,4,1000.0000000000000000000000000],[5,5,1.0000000000000000000000000],[6,6,1.0000000000000000000000000],[7,7,1.0000000000000000000000000]], [], ['index_bom_Product'], [['vbase_bom_Product_unit',0,1]], ['index_bom_Product'], [['vbase_bom_Product_trade_unit',0,1]]);
 }
 
-Pacioli.compute_u_bom_trade_BoM = function () {
-    return Pacioli.createMatrixType(Pacioli.ONE, new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_trade_unit', 0).expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_trade_unit', 0).expt(1));
-}
 Pacioli.compute_bom_trade_BoM = function () {
-  return Pacioli.$base_matrix_mmult(
-Pacioli.$base_matrix_mmult(
-Pacioli.$base_matrix_dim_inv(
+return Pacioli._base_matrix_mmult(
+Pacioli._base_matrix_mmult(
+Pacioli._base_matrix_dim_inv(
 Pacioli.fetchValue('bom', 'conv')), 
 Pacioli.fetchValue('bom', 'BoM')), 
 Pacioli.fetchValue('bom', 'conv'));
 }
 
-Pacioli.compute_u_$standard_misc_percent_conv = function () {
-    return Pacioli.createMatrixType(Pacioli.unitType('percent').expt(1), new Pacioli.IndexType([]), Pacioli.ONE, new Pacioli.IndexType([]), Pacioli.ONE);
-}
-Pacioli.compute_$standard_misc_percent_conv = function () {
-  return Pacioli.initialNumbers(1, 1, [[0,0,100.0000000000000000000000000]]);
-}
-
-Pacioli.compute_u_$base_matrix__ = function () {
-    return new Pacioli.IndexType([]);
-}
-Pacioli.compute_$base_matrix__ = function () {
-  return Pacioli.createCoordinates([]);
-}
-
-Pacioli.compute_u_bom_ingredient_breakdown = function () {
-    return Pacioli.createMatrixType(Pacioli.ONE, new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_trade_unit', 0).expt(1), new Pacioli.IndexType([]), Pacioli.ONE);
-}
-Pacioli.compute_bom_ingredient_breakdown = function () {
-  return Pacioli.$base_matrix_mmult(
-Pacioli.$standard_matrix_closure(
-Pacioli.fetchValue('bom', 'trade_BoM')), 
-Pacioli.$base_matrix_multiply(
-Pacioli.$standard_matrix_delta(
-Pacioli.createCoordinates([['PieceOfPie','index_bom_Product']])), 
-Pacioli.oneNumbersFromShape(Pacioli.createMatrixType(Pacioli.ONE, new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_trade_unit', 0).expt(1), new Pacioli.IndexType([]), Pacioli.ONE))));
-}
-
-Pacioli.compute_u_bom_price = function () {
-    return Pacioli.createMatrixType(Pacioli.unitType('dollar').expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_trade_unit', 0).expt(-1), new Pacioli.IndexType([]), Pacioli.ONE);
-}
-Pacioli.compute_bom_price = function () {
-  return Pacioli.initialNumbers(8, 1, [[7,0,100],[1,0,0.80],[0,0,2.00],[4,0,0.50]]);
-}
-
-Pacioli.compute_u_bom_cost_breakdown = function () {
-    return Pacioli.createMatrixType(Pacioli.unitType('dollar').expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.ONE, new Pacioli.IndexType([]), Pacioli.ONE);
-}
-Pacioli.compute_bom_cost_breakdown = function () {
-  return Pacioli.$base_matrix_multiply(
-Pacioli.fetchValue('bom', 'ingredient_breakdown'), 
-Pacioli.fetchValue('bom', 'price'));
-}
-
-Pacioli.compute_u_bom_product_cost = function () {
-    return Pacioli.createMatrixType(Pacioli.unitType('dollar').expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_trade_unit', 0).expt(-1), new Pacioli.IndexType([]), Pacioli.ONE);
-}
 Pacioli.compute_bom_product_cost = function () {
-  return Pacioli.$base_matrix_mmult(
-Pacioli.$base_matrix_transpose(
-Pacioli.$standard_matrix_closure(
+return Pacioli._base_matrix_mmult(
+Pacioli._base_matrix_transpose(
+Pacioli._standard_matrix_closure(
 Pacioli.fetchValue('bom', 'trade_BoM'))), 
 Pacioli.fetchValue('bom', 'price'));
 }
 
-Pacioli.compute_u_bom_BoM_closure = function () {
-    return Pacioli.createMatrixType(Pacioli.ONE, new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_unit', 0).expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.unitVectorType('vbase_bom_Product_unit', 0).expt(1));
-}
-Pacioli.compute_bom_BoM_closure = function () {
-  return Pacioli.$standard_matrix_closure(
-Pacioli.fetchValue('bom', 'BoM'));
+Pacioli.compute_bom_ingredient_breakdown = function () {
+return Pacioli._base_matrix_mmult(
+Pacioli._standard_matrix_closure(
+Pacioli.fetchValue('bom', 'trade_BoM')), 
+Pacioli._base_matrix_multiply(
+Pacioli._standard_matrix_delta(
+Pacioli._coords(6,8,[['PieceOfPie','index_bom_Product']])), 
+Pacioli._unitmat([], ['index_bom_Product'], [['vbase_bom_Product_trade_unit',0,1]], [], [])));
 }
 
-Pacioli.compute_u_bom_cost_breakdown_in_percentages = function () {
-    return Pacioli.createMatrixType(Pacioli.unitType('percent').expt(1), new Pacioli.IndexType(['index_bom_Product']), Pacioli.ONE, new Pacioli.IndexType([]), Pacioli.ONE);
+Pacioli.compute_bom_cost_breakdown = function () {
+return Pacioli._base_matrix_multiply(
+Pacioli.fetchValue('bom', 'ingredient_breakdown'), 
+Pacioli.fetchValue('bom', 'price'));
 }
+
 Pacioli.compute_bom_cost_breakdown_in_percentages = function () {
-  return Pacioli.$standard_misc_to_percentage(
-Pacioli.$base_matrix_scale_down(
-Pacioli.fetchValue('bom', 'cost_breakdown'), 
-Pacioli.$base_matrix_total(
-Pacioli.fetchValue('bom', 'cost_breakdown'))));
+return Pacioli._standard_misc_to_percentage(
+Pacioli._base_matrix_scale(
+Pacioli._base_matrix_divide(
+Pacioli._const(1), 
+Pacioli._base_matrix_total(
+Pacioli.fetchValue('bom', 'cost_breakdown'))), 
+Pacioli.fetchValue('bom', 'cost_breakdown')));
+}
+
+Pacioli.compute_bom_BoM_closure = function () {
+return Pacioli._standard_matrix_closure(
+Pacioli.fetchValue('bom', 'BoM'));
 }
