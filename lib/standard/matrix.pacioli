@@ -402,7 +402,7 @@ define closure(x) = kleene(x) - left_identity(x);
 doc left_division
     "Left division of matrices. Matrix division means multiplying with the inverse.
 
-    Corresponds with operator `'\\'`. Expression `A '\\' B`
+    Corresponds with operator `\\\\`. Expression `A \\\\ B`
     is parsed as `left_division(A, B)`.
 
     Defined as:
@@ -419,7 +419,7 @@ define left_division(x,y) = inverse(x) ⋅ y;
 doc right_division
     "Division of matrices. Matrix division means multiplying with the inverse.
 
-    Corresponds with operator `'/'`. Expression `A '/' B`
+    Corresponds with operator `//`. Expression `A // B`
     is parsed as `right_division(A, B)`.
 
     Defined as:
