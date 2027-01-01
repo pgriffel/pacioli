@@ -83,7 +83,7 @@ define M1 = grounded_incidence^T ⋅ diagonal(conductance);
 define M2 = M1 ⋅ grounded_incidence;
 
 define potential(battery, inflow) =
-    M2 '\' (M1 ⋅ battery - inflow);
+    M2 \\ (M1 ⋅ battery - inflow);
 
 define current(battery, inflow) = 
     conductance * (battery - grounded_incidence ⋅ potential(battery, inflow));
@@ -92,7 +92,7 @@ define current2(battery, inflow, potential) =
     conductance * (battery - grounded_incidence ⋅ potential);
 
 define potential2(battery, inflow) =
-    M2 '\' (M1*battery - inflow);
+    M2 \\ (M1*battery - inflow);
 
 # ----------------------------------------------------------------------------
 # A case

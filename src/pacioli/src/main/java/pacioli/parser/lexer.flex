@@ -193,9 +193,9 @@ EndOfLineComment     = "#" {InputCharacter}* {LineTerminator}?
   ".*"              { return symbol("mmult", MMULT); }
   "⋅"               { return symbol("mmult", MMULT); }
   "/"               { return symbol("div", DIV); }
-  "'/'"             { return symbol("mdiv", MDIV); }  
+  "//"              { return symbol("mdiv", MDIV); }  
   "\\"              { return symbol("leftdiv", LEFTDIV); }
-  "'\\'"            { return symbol("mleftdiv", MLEFTDIV); }
+  "\\\\"            { return symbol("mleftdiv", MLEFTDIV); }
   "_*"              { return symbol("lscale", LSCALE); }
   "•"               { return symbol("lscale", LSCALE); }
   "•/"              { return symbol("rscaledown",RSCALEDOWN); }
