@@ -195,10 +195,16 @@ public class PrimitivesDocumentation {
             // Get the arguments from the function definition if it exists. This
             // should work for the standard lib
             if (info.hasDeclaredType()) {
-                ExpressionNode body = info.definition().get().body;
-                if (body instanceof LambdaNode) {
-                    LambdaNode lambda = (LambdaNode) body;
-                    args = lambda.arguments;
+                if (info.definition().isPresent()) {
+                    ExpressionNode body = info.definition().get().body;
+                    if (body instanceof LambdaNode) {
+                        LambdaNode lambda = (LambdaNode) body;
+                        args = lambda.arguments;
+                    }
+                } else {
+                    if (info.declaration().isPresent()) {
+                        args = info.declaration().get().argumentNames().orElse(null);
+                    }
                 }
             }
 
